@@ -22,6 +22,14 @@ def test_html_to_text_keeps_structure_and_drops_link_addresses():
     assert text.endswith("Source:")
 
 
+def test_html_to_text_drops_stack_exchange_tag_badges():
+    fragment = ('<p><a href="/questions/tagged/united-states" class="post-tag" rel="tag">united-states</a></p>'
+                "<p>I think this may be legal.</p>")
+    text, links = collect.html_to_text(fragment)
+    assert text == "I think this may be legal."
+    assert links == 0
+
+
 def test_html_to_text_unescapes_entities_and_collapses_whitespace():
     text, _ = collect.html_to_text("<p>Tom&#39;s   case\n  &amp; more&nbsp;text</p>")
     assert text == "Tom's case & more text"

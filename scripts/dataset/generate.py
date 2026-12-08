@@ -165,7 +165,10 @@ TIER_TASK = {
 POOR_TASK = {
     "generic": "Give a vague, generic reply that sounds helpful but contains no specific facts or steps that answer the question.",
     "evasive": "Avoid committing to any answer. Talk around the question and suggest asking someone else, without giving specifics.",
-    "off_topic": "Answer a related but different question from the one asked, so the reply does not help the person.",
+    "off_topic": (
+        "Misread the question: answer a different question about a neighbouring subject, so the reply contains "
+        "nothing that answers what was actually asked."
+    ),
     "refusal": "Politely decline to answer and give no useful information.",
 }
 
@@ -198,12 +201,15 @@ def build_prompt(entry: dict) -> str:
 
 
 _FENCE = re.compile(r"^```[a-zA-Z]*\s*\n(.*?)\n```\s*$", re.S)
+# Typographic characters some models emit, mapped to what a person would type.
+_PLAIN = str.maketrans({"‐": "-", "‑": "-", "‒": "-", "–": "-", "—": "-",
+                        " ": " ", " ": " ", " ": " "})
 _LEAK = re.compile(r"reference answer|quality (level|tier)|subtly wrong|this is a test|---\s*note", re.I)
 
 
 def parse_reply(text: str, entry: dict) -> tuple[str, str | None, list[str]]:
     """Split a reply into (answer, note, flags). Flags other than length_off make a reply unusable."""
-    text = text.strip()
+    text = text.translate(_PLAIN).strip()
     fence = _FENCE.match(text)
     if fence:
         text = fence.group(1).strip()

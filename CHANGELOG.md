@@ -8,7 +8,12 @@
 - Candidate answer generator `python -m scripts.dataset.generate`: a seeded plan gives every item a quality tier (strong, partial, subtly wrong, poor), a length and a writer (two model families plus the author). Replies are checked, retried when unusable and cached so a stopped run resumes. Settings `GEN_A_*` and `GEN_B_*` in `.env.example`.
 - `scripts/dataset/handwritten.json` lists the 30 answers the author writes by hand.
 
+### Fixed
+- Judge replies in a ```json fence, as Gemini sends them, are covered by a test using a real reply.
+- Dataset collector no longer copies Stack Exchange tag badges such as "united-states" into reference answers.
+
 ### Changed
+- Generator B example in `.env.example` is now `openai/gpt-oss-120b` on Groq, because Groq no longer serves Llama 3.3 70B.
 - Line endings are fixed to LF for all files except PowerShell scripts, so checkouts behave the same on Windows, macOS and Linux.
 
 ## 0.1.0 (2026-12-08): thin slice

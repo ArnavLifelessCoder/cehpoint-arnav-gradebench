@@ -16,6 +16,21 @@ def test_parse_verdict_accepts_common_shapes(text, score):
     assert v.score == score and v.error is None
 
 
+def test_parse_verdict_real_gemini_reply():
+    # Exact reply from gemini-2.5-flash on seed-law-002 (2026-12-08): fenced JSON with
+    # apostrophes and single-quoted phrases inside the rationale. 17 of 24 replies had this shape.
+    text = (
+        '```json\n{"rationale": "The candidate\'s answer states that verbal agreements are binding with agreement, '
+        "which is generally true, but misses the critical legal exception of the Statute of Frauds which requires "
+        "certain contracts to be in writing. Additionally, claiming they 'count the same as a written contract, you "
+        "just need witnesses' is legally inaccurate regarding the evidentiary difficulties and specific legal "
+        'requirements of oral agreements.", "score": 3}\n```'
+    )
+    v = parse_verdict(text, 1, 5)
+    assert v.score == 3 and v.error is None
+    assert v.rationale.startswith("The candidate's answer states") and "'count the same" in v.rationale
+
+
 @pytest.mark.parametrize("text", ['{"score": 7}', "I think it is good", "", '{"score": 3.5}'])
 def test_parse_verdict_rejects(text):
     v = parse_verdict(text, 1, 5)

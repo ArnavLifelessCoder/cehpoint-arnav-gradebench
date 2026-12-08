@@ -130,6 +130,7 @@ class _TextExtractor(HTMLParser):
         self._link_start: int | None = None
         self._skip = 0
         self._pre = 0
+        self._tag_badges = 0  # open <a class="post-tag"> elements
 
     def handle_starttag(self, tag, attrs):  # noqa: ANN001
         if tag in _SKIP_TAGS:
@@ -154,6 +155,9 @@ class _TextExtractor(HTMLParser):
         elif tag == "pre":
             self._pre += 1
             self.parts.append("\n\n")
+        elif tag == "a" and "post-tag" in (dict(attrs).get("class") or "").split():
+            self._skip += 1  # Stack Exchange tag badge such as [united-states], not part of the prose
+            self._tag_badges += 1
         elif tag == "a" and dict(attrs).get("href"):
             self._link_start = len(self.parts)
         elif tag in ("td", "th"):
@@ -176,6 +180,9 @@ class _TextExtractor(HTMLParser):
         elif tag == "pre":
             self._pre = max(self._pre - 1, 0)
             self.parts.append("\n\n")
+        elif tag == "a" and self._tag_badges:
+            self._tag_badges -= 1
+            self._skip = max(self._skip - 1, 0)
         elif tag == "a" and self._link_start is not None:
             self.links_removed += 1
             if _BARE_URL.match("".join(self.parts[self._link_start:])):

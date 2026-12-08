@@ -64,6 +64,11 @@ def test_parse_reply_handles_fences_notes_and_labels():
     assert flags == []
 
 
+def test_parse_reply_normalises_typographic_dashes_and_spaces():
+    answer, _, _ = gen.parse_reply("A caption‑on phone costs — nothing.", _entry(tier="strong"))
+    assert answer == "A caption-on phone costs - nothing."
+
+
 def test_parse_reply_flags_problems():
     _, _, flags = gen.parse_reply("Short.", _entry())
     assert "missing_note" in flags and "length_off" in flags
