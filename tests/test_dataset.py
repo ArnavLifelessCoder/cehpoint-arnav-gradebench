@@ -96,7 +96,12 @@ def test_spot_check_sheet_round_trip_and_no_overwrite(tmp_path, bundled):
     rows[1]["resolution"] = "Regenerated."
     section = assemble.spot_check_section(rows)
     assert "Checked by: A. Reviewer, 2 items." in section
-    assert "Reads as complete. Resolution: Regenerated." in section
+    assert "Reads as complete. History: Regenerated." in section
+    assert "changed after the first check" not in section
+
+    rows[0]["resolution"] = "First check: no. Regenerated."
+    section = assemble.spot_check_section(rows)
+    assert f"`{rows[0]['external_id']}` ({rows[0]['quality_tier']}): " in section.split("now match:")[1]
 
 
 def test_spot_check_verdicts():

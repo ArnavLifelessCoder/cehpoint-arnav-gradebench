@@ -16,6 +16,8 @@
 - IRS tax references no longer end with "Subcategory" and "Category" labels.
 - A cached generated answer is made again when its question or reference text has changed.
 - Stricter generator wording for partial, subtly wrong and refusal answers, after the spot check found answers that missed their tier.
+- All model-written partial answers were regenerated with the stricter wording.
+- The spot-check results in `DATA_SOURCES.md` describe the answers as shipped and list what changed after the first check.
 - Judge replies in a ```json fence, as Gemini sends them, are covered by a test using a real reply.
 - Generated answers that copy long runs of the reference are rejected and regenerated, so a changed fact cannot be found by comparing text.
 - Cancel and change order references name a 'Cancel Order' or 'Change Order' option instead of repeating 'Order History'.

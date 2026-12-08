@@ -90,10 +90,10 @@
    "length": "medium",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "The federal government can prosecute Mangrove because the case involves several federal statutes, not just a simple state murder. He is charged with using a firearm to commit murder, with interstate stalking that resulted in death, with stalking through the use of interstate facilities that resulted in death, and with discharging a silenced firearm in furtherance of a violent crime. Those statutes give the government jurisdiction when a crime crosses state lines or uses national communications, highways, or the internet. Because the stalking and use of interstate facilities are federal offenses, the related murder and weapons counts can be pursued in federal court.",
-   "note": "I omitted the detail that Mangione traveled from Georgia to New York for the stalking and killing.",
+   "candidate_answer": "The federal government can prosecute Mangrove because the complaint alleges conduct that crossed state lines. He allegedly traveled from Georgia to New York to stalk and kill the victim, and he used interstate communications such as phone lines, highways and the Internet while doing so. Those actions give rise to federal statutes on interstate stalking and the use of interstate facilities in the commission of a violent crime. The indictment also includes a firearms provision that penalizes discharging a weapon with a silencer while committing a violent offense. Because the underlying conduct involves interstate activity, the case falls under federal jurisdiction rather than solely state law.",
+   "note": "I omitted the explanation that the murder charge is permissible because it is defined as occurring “in furtherance of a crime of violence” under federal law.",
    "flags": [],
-   "words": 103,
+   "words": 106,
    "status": "ok"
   },
   {
@@ -196,10 +196,10 @@
    "length": "medium",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "If a real judge had summarily ruled after the defendant’s rude remark, the party could be held in direct contempt of court, with a misdemeanor-type penalty after a brief chance to explain. A judgment entered on that basis alone would normally be reversed on appeal, and a $5,000 sanction would likely be deemed excessive. Arbitrators generally do not possess contempt powers, so an arbitration award based solely on the remark would be difficult to sustain; overturning it would require showing the arbitrator failed to consider all relevant evidence. Ethically, a judge who decides a case without addressing the merits breaches judicial decorum and could face a reprimand, though it would be a relatively minor offense.",
-   "note": "I omitted the exception that an appeal from a non-record court would result in a new trial.",
+   "candidate_answer": "A real judge could hold the defendant in contempt for willfully refusing to answer, but the judge must first give the party a chance to explain and should not decide the entire case solely on that refusal. A judgment entered without a factual finding would likely be reversed on appeal, and any contempt sanction would be reviewed for abuse of discretion; a $5,000 penalty would probably be seen as excessive. Even if the ruling were upheld, the defendant could still seek review in a higher court because the decision was not based on the merits of the claim. Ethically, a judge is expected to maintain decorum and base rulings on evidence, so ruling solely on the defendant’s attitude would be questionable.",
+   "note": "I omitted the point that arbitrators generally lack contempt of court powers.",
    "flags": [],
-   "words": 118,
+   "words": 123,
    "status": "ok"
   },
   {
@@ -209,10 +209,10 @@
    "length": "long",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "Generally speaking, it is not illegal under United States copyright law to create a backup of your hard drive even if it contains legally purchased copyrighted software like games or video editing programs. \n\nUnder copyright law, specifically section 117 of Title 17 of the United States Code, the owner of a copy of a computer program is legally permitted to make another copy of that program as long as it is done for archival purposes. This provision ensures that consumers and professionals alike can protect their digital investments against hardware failure, data corruption, or accidental loss without facing copyright infringement liability. \n\nTo stay within the bounds of the law, the backup must remain solely for your own archival use and cannot be distributed, shared, or sold to others. If you were to transfer or sell the original computer or hard drive, or otherwise cease to be the rightful owner of the software licenses, you would be legally required to address those archival copies. However, simply maintaining a full system image or hard drive backup for your own personal disaster recovery is a standard and legally protected practice. Without this common-sense interpretation, routine system maintenance and modern data protection practices would be virtually impossible, as almost every operating system and modern application contains copyrighted code.",
-   "note": "I left out the condition that all archival copies must be destroyed in the event that continued possession of the computer program ceases to be rightful.",
+   "candidate_answer": "Generally speaking, it is not against the law to create a backup of a hard drive that contains legally purchased copyrighted programs, games, or professional editing tools. Under United States copyright law, specifically section 117 of Title 17, owners of a computer program copy are permitted to create an additional copy for archival purposes. \n\nThis statutory provision exists because everyday computing necessarily involves duplicating data. For example, modern operating systems are heavily copyrighted, and routine system maintenance, drive imaging, and standard data protection protocols all require creating temporary or permanent duplicate files of the software residing on your storage drives. Without this legal protection, standard computer maintenance and data preservation would be legally risky.\n\nTo stay on the right side of the law, your archival copies should remain strictly in your possession and must not be shared, sold, or distributed to other people. As long as you maintain the original license and keep the backups strictly for your own personal archival security in case of hardware failure, creating a full image or backup of your hard drive is permissible.",
+   "note": "I left out the condition that all archival copies must be destroyed if continued possession of the computer program ceases to be rightful.",
    "flags": [],
-   "words": 215,
+   "words": 179,
    "status": "ok"
   },
   {
@@ -274,10 +274,10 @@
    "length": "medium",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "You can protect the public’s ability to use your invention without a patent by formally “giving it away.”  File a patent application if you wish, then dedicate the resulting patent to the public domain or grant royalty-free, non-exclusive licenses to anyone who wants to practice the technology.  Publicly announce that you will not enforce any infringement claims and that anyone may use the invention freely.  This approach, used by companies such as Tesla and Toyota, lets you retain control over enforcement while ensuring the invention remains openly available for all.  By releasing the rights, you prevent others from later obtaining exclusive rights that would block widespread use.",
-   "note": "I omitted the step of publishing the invention as prior art.",
+   "candidate_answer": "You can make sure the invention stays free for everyone by creating a clear, public record that the idea already exists. Publish a detailed description with drawings in an accessible venue-such as a reputable journal, a dedicated website, or a public repository-so the USPTO can cite it as prior art. Deposit a copy with the USPTO’s electronic filing system or submit a pre-grant publication request, which places the material in the official database. Then announce that you will not enforce any later patents on the same concept, and, if you ever obtain a patent, you can release it under a royalty-free license or simply state you will not sue anyone who uses it.",
+   "note": "I omitted the condition that you must first obtain a patent before you can give it away or license it royalty-free.",
    "flags": [],
-   "words": 110,
+   "words": 118,
    "status": "ok"
   },
   {
@@ -287,10 +287,10 @@
    "length": "short",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "No, a do-not-resuscitate t-shirt is not a legal order. In the United States, emergency medical personnel require specific official state documents signed by a physician to honor a DNR request. They cannot treat novelty items, casual clothing, or standard living wills as legally binding instructions.",
-   "note": "I left out the requirement that advance directives and living wills are not accepted by EMS unless they are on appropriately filled out state-sponsored forms.",
+   "candidate_answer": "No, a t-shirt is not a legal do-not-resuscitate order. Emergency medical personnel require specific state-approved documentation signed by a physician to withhold life-saving measures. Without these official forms present, medical professionals are legally obligated to attempt full resuscitation of the patient.",
+   "note": "I left out the condition that advance directives and living wills are also not accepted by EMS as legally valid forms without the appropriate state-sponsored and physician-cosigned paperwork.",
    "flags": [],
-   "words": 48,
+   "words": 46,
    "status": "ok"
   },
   {
@@ -327,10 +327,10 @@
    "length": "long",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "No, you cannot represent your father in court in Maryland. Even though you have a background as a state legislator and considerable personal experience fighting your own traffic tickets, representing another person in a Maryland court when you are not a licensed member of the state bar is strictly prohibited. \n\nIn Maryland, only individuals who are formally admitted to the state bar are authorized to practice law. Providing legal representation to someone else, including family members, and speaking on their behalf in front of a judge falls squarely under the definition of practicing law. Doing so without a license is a serious offense that can lead to criminal prosecution, significant fines, and even jail time. \n\nWhen your father's case is called from the docket, you cannot stand up and announce that you are representing him. Only your father may speak for himself, or he must retain a licensed attorney to speak on his behalf. While he is permitted to represent himself as a pro se litigant, you cannot act as his advocate, present arguments, or question witnesses for him in the courtroom. If you attempt to formally represent him, you will likely be stopped by the judge and could face legal trouble for the unauthorized practice of law. Your father will need to either pay the fine, present his own defense in court, or hire a genuine attorney to handle the matter for him.",
-   "note": "I left out the specific statutory citation to the Maryland Business Occupations and Professions code section that defines the unauthorized practice of law as a misdemeanor.",
+   "candidate_answer": "No, you cannot represent your father in court in Maryland. Even though you have a background as a state legislator and considerable personal experience fighting your own traffic tickets, representing another person in a Maryland court when you are not a licensed attorney is strictly prohibited. \n\nIn Maryland, only individuals who are formally admitted to the state bar are authorized to practice law. Providing legal representation to someone else, even a family member, and even in a minor traffic matter involving an automated enforcement ticket, falls squarely under the definition of practicing law. If you stand up in the District Court in Montgomery County and attempt to act as your father's advocate, you will not be permitted to speak on his behalf, and you could face serious legal consequences for engaging in the unauthorized practice of law. \n\nWhile your father has every right to challenge the seventy-five dollar fine himself based on the principle of the matter, he must either represent himself pro se or hire a licensed attorney to speak for him. Your extensive self-taught background and familiarity with the legislative process do not grant you the credentials required to step inside a courtroom as an advocate for another party. Your father will need to present his own defense when his case is called on the docket.",
+   "note": "I left out the specific criminal penalties (the misdemeanor charge, fine, and potential imprisonment) associated with violating the unauthorized practice of law statute in Maryland.",
    "flags": [],
-   "words": 235,
+   "words": 221,
    "status": "ok"
   },
   {
@@ -353,10 +353,10 @@
    "length": "medium",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "Generally, when a criminal case is dismissed and the record is expunged or sealed, the law treats the matter as a nullity. This means that as far as the legal system is concerned, the arrest never happened, and you are restored to the status you held before the proceeding. Consequently, when applying for most standard jobs, you can legally answer no if asked whether you have ever been arrested. Because the record is expunged, you are not required to divulge information pertaining to that arrest on a typical employment application, allowing you to move forward without the past arrest affecting your candidacy.",
-   "note": "The answer left out the exception regarding specific occupations, such as law enforcement, where statutes may still permit or require disclosure of the arrest.",
+   "candidate_answer": "Generally speaking, when a criminal case is dismissed and the record is expunged or sealed, the law treats the matter as though it never occurred. Because the legal system restores you to your previous status and voids the arrest, you are permitted to answer no when a job application asks if you have ever been arrested. Furthermore, standard employers are generally barred from inquiring about prior arrests that did not result in a conviction. You can safely focus solely on listing actual misdemeanor or felony convictions if the application requests your criminal history, since dismissed charges do not count.",
+   "note": "The answer left out the exception regarding specific occupations, such as law enforcement, where applicants may still be required to disclose arrested or expunged records by statute.",
    "flags": [],
-   "words": 102,
+   "words": 99,
    "status": "ok"
   },
   {
@@ -434,10 +434,10 @@
    "length": "short",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "It is legal for an Alabama resident to travel to another state where abortion is lawful and obtain the procedure; Alabama law only penalizes the provider, not the woman. The same applies abroad; the U.S. citizen is not criminally liable for the act itself.",
-   "note": "Omitted the diplomatic immunity exception.",
+   "candidate_answer": "Your citizenship does not matter; Alabama law only punishes the provider, not the woman. Traveling to a state where abortion is lawful is permitted, and the procedure performed there is not a crime under Alabama statutes. You may return without risk.",
+   "note": "Omitted the exception that a doctor licensed in both Alabama and the other jurisdiction could not be convicted for performing abortions there.",
    "flags": [],
-   "words": 45,
+   "words": 41,
    "status": "ok"
   },
   {
@@ -556,10 +556,10 @@
    "length": "medium",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "Yes, a website can face legal risks and potential liability for hosting links to a fundraising campaign for a lawsuit against it. Corporate leadership has a fundamental legal responsibility to act in the best financial interests of the company and its shareholders. Actively facilitating or promoting financial support for litigation that seeks to harm the company financially directly contradicts this duty. Defending against any lawsuit generates substantial legal expenses and potential damages regardless of the final outcome. Therefore, management and legal teams often determine that enabling such fundraising exposes the business to unnecessary corporate harm and potential breach of fiduciary obligations.",
-   "note": "The answer left out the specific limitation that corporate directors have a fiduciary duty to act for shareholders rather than customers, the government, the environment, or the public.",
+   "candidate_answer": "Yes, a website can face legal exposure under these circumstances, primarily driven by corporate governance obligations. The leadership team and board of directors owe a strict fiduciary duty to protect the financial interests of the corporation and its shareholders. Actively facilitating financial support or driving traffic toward a legal proceeding filed against the company causes direct monetary harm and drains corporate resources. Because management must prioritize shareholder value rather than public convenience or outside interests, promoting litigation designed to damage the enterprise violates these foundational oversight responsibilities, creating substantial risk and potential liability for the organization.",
+   "note": "I left out the condition that the directors' fiduciary duty requires them to act specifically for the benefit of shareholders.",
    "flags": [],
-   "words": 101,
+   "words": 96,
    "status": "ok"
   },
   {
@@ -705,10 +705,10 @@
    "length": "long",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "No, you cannot just let yourself out of a prison simply because you managed to buy it. Private prisons operate under strict government mandates and contracts with state or federal authorities. The facility remains a correctional institution subject to the laws and oversight of the government, not a private clubhouse where the owner can set the rules or release inmates at will. \n\nEven if you hold the deed, your status as a convicted felon serving a sentence does not change. Your imprisonment is a legal obligation enforced by the state judiciary and executive branches, entirely separate from property ownership. The government would retain absolute control over who is incarcerated and who is released.\n\nFurthermore, the practical and legal hurdles to such a scenario are immense. First, the government would almost certainly block a convicted felon from purchasing or taking control of a correctional facility in which they are an inmate due to obvious conflicts of interest and security risks. Second, a prison operator would generally not be housed in their own facility, both for their own protection from other inmates and because corrections officials manage housing assignments based on safety and classification guidelines. \n\nTherefore, buying the building does not grant you the legal authority to walk out the front door.",
-   "note": "I left out the condition that prisoners are sometimes legally permitted to leave temporarily through programs like work release or to visit ill relatives.",
+   "candidate_answer": "No, you cannot legally walk out of a prison just because you managed to purchase it. Even if a facility is privately owned, it operates strictly under a legal mandate and contract with the government to house convicted felons. Ownership of the physical property does not grant you the authority to release yourself or alter your judicial sentence. Your confinement is enforced by the state, and bypassing this legal framework would be considered a serious crime, such as escape. \n\nWhile inmates are sometimes permitted to leave a facility under specific official circumstances, these permissions require authorization from the governing judicial or correctional authorities rather than the property owner. Furthermore, the practical reality is that you would likely never find yourself in this position. The government would almost certainly block any attempt by a convicted felon to acquire the correctional facility where they are serving time. Additionally, prison operators and authorities ensure that conflicts of interest of this magnitude are prevented, and prisoners do not typically have the legal or financial freedom to negotiate property purchases while incarcerated.",
+   "note": "I left out the condition that inmates are sometimes legally permitted to leave prison through specific programs like work release, work details, or educational rehabilitation.",
    "flags": [],
-   "words": 210,
+   "words": 177,
    "status": "ok"
   },
   {
@@ -731,10 +731,10 @@
    "length": "short",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "The First Amendment restricts government action, not private parents. Since the parents are private actors, the children's First Amendment rights do not give police power to intervene. The amendment applies to federal actions and, through the Fourteenth Amendment, to state actions, but not to parental decisions about education.",
-   "note": "I omitted the specific citation to Cantwell v. Connecticut, which the reference uses to illustrate incorporation to the states.",
+   "candidate_answer": "The First Amendment limits government actions, not private family decisions. Because parents are private actors, the Constitution doesn’t give a child a claim to stop a parent’s religious instruction. The amendment’s protection applies only to state or federal conduct.",
+   "note": "I omitted the point that the First Amendment’s restrictions on religion have been incorporated against the states through cases such as Cantwell v. Connecticut.",
    "flags": [],
-   "words": 49,
+   "words": 42,
    "status": "ok"
   },
   {
@@ -850,10 +850,10 @@
    "length": "long",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "The Constitution already limits a state’s ability to discriminate against drivers from another state. Under the Full Faith and Credit Clause, each state must give effect to the public acts, records, and judicial proceedings of the other states, which includes recognizing a valid driver’s license issued elsewhere. In addition, the Commerce Clause gives Congress the power to regulate interstate commerce, and the Supreme Court has repeatedly used that power to strike down state measures that unduly burden the free movement of people between states.  \n\nBecause driver’s licenses are part of the “commercial” activity of operating a vehicle on public roads, a state that tried to refuse recognition of out-of-state licenses would likely be found to be violating the Commerce Clause. The Court would look to whether the restriction serves a legitimate public-safety purpose and whether there are less restrictive ways to achieve that goal.  \n\nIn practice, a state could not simply bar Pennsylvania drivers; it would have to show that the ban is necessary to protect its citizens and that no reasonable alternative exists. Even if a state attempted such a ban, affected drivers could challenge it in federal court, and the federal government could intervene because the issue implicates interstate commerce.",
-   "note": "Omitted the specific requirement that the state must produce data showing a compelling public-interest justification.",
+   "candidate_answer": "The Constitution’s Full Faith and Credit Clause requires each state to honor the public acts, records, and judicial proceedings of the other states. That includes driver’s licenses, which are issued by one state and generally accepted by all others. The Commerce Clause gives Congress the power to regulate interstate commerce, and the Supreme Court has used it to strike down state actions that unduly burden the movement of people between states.\n\nBecause of those provisions, a state cannot simply refuse to recognize another state’s driver’s license. The Court would look for a strong justification for any denial and would expect the state to show that the restriction serves a legitimate public-policy goal that cannot be achieved by a less restrictive means. Even if a state tried to argue that its roads or conditions are uniquely hazardous, it would have to provide evidence that out-of-state drivers pose a greater risk and that banning them is the only way to protect safety.\n\nIn practice, any law that attempted to bar Pennsylvania drivers from New Jersey would almost certainly be struck down as an unconstitutional impediment to interstate travel and commerce, unless the state could meet the rigorous standards the courts apply to such restrictions.",
+   "note": "I omitted the requirement that the state must demonstrate a compelling interest and that the restriction be narrowly tailored.",
    "flags": [],
-   "words": 208,
+   "words": 209,
    "status": "ok"
   },
   {
@@ -877,10 +877,10 @@
    "length": "short",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "If the envelope is addressed to someone else, mark it “Not known at this address - return to sender” and give it back to post office. If it bears your name, you may open it and, if you wish, return it to the sender, but you are not legally bound by the confidentiality notice unless a prior relationship exists.",
-   "note": "I omitted the suggestion to retain evidence of the received document.",
+   "candidate_answer": "If the envelope bears your name, you may open it; the confidentiality notice isn’t enforceable without a prior agreement. If it’s addressed to someone else, do not read past the cover sheet and return it to the postal service marked “Return to Sender.”",
+   "note": "I omitted the suggestion that you could simply discard the material if it was correctly addressed to you.",
    "flags": [],
-   "words": 58,
+   "words": 45,
    "status": "ok"
   },
   {
@@ -890,10 +890,10 @@
    "length": "long",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "A trademark can cover a particular shade of color when a company uses that hue in a way that identifies the source of its goods or services.  UPS has registered the specific brown that appears on its trucks, uniforms, packaging and advertising, so that shade functions as a brand identifier for its parcel-delivery business.  The registration does not give UPS ownership of the abstract idea of “brown,” but it does give the company the right to stop competitors in the same market from using that same hue in a way that is likely to confuse customers about the source of the goods.  In practice this means that another parcel-carrier could not put the identical brown on its trucks or boxes, because consumers would associate that color with UPS.  However, businesses that operate in unrelated fields-such as a coffee shop, a furniture maker, or a software developer-may use a similar brown so long as the use is not tied to parcel delivery and does not create a likelihood of confusion.  The protection also depends on the company having actually used the color in commerce and having shown that consumers associate that particular brown with its services.  If those requirements are met, the color can function as a protectable trademark just like a word or logo.",
-   "note": "I omitted the requirement that the color must have acquired distinctiveness (secondary meaning) before it can be protected.",
+   "candidate_answer": "UPS’s notice is saying that the company claims a trademark right in the particular shade of brown it uses on its trucks, uniforms and packaging. A color can be protected as a trademark when a company shows that the public has come to associate that exact hue with its source of goods or services. The protection is limited to the context in which the color functions as a source identifier; it does not give UPS a blanket ban on anyone ever using brown.\n\nIn practice this means that other businesses may use the same brown as long as they are not trying to sell similar parcel-delivery services or otherwise create confusion that their goods come from UPS. The trademark helps UPS stop competitors from adopting the same visual cue in the same market, because consumers might think the competitor’s services are provided by UPS. If a company operates in a completely different field-say, a bakery or a software firm-it can generally use the same brown without infringing, provided the use does not suggest a connection to UPS.\n\nSo, while UPS can enforce its brown shade against rivals in the delivery business, the color is not off-limits for all other uses, and the protection hinges on the color serving as a brand identifier in that specific industry.",
+   "note": "I omitted the requirement that a color must have acquired distinctiveness (secondary meaning) and be non-functional to qualify for trademark protection.",
    "flags": [],
-   "words": 218,
+   "words": 222,
    "status": "ok"
   },
   {
@@ -903,10 +903,10 @@
    "length": "short",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "You are not actually presumed guilty in traffic court, as the prosecution still holds the burden of proof. However, a police officer's sworn testimony counts as legal evidence. Because judges heavily favor an officer's credibility over yours, their word alone is usually enough to win.",
-   "note": "I left out the explanation that officers can and do abuse this system to meet quotas.",
+   "candidate_answer": "Legally, you are not actually presumed guilty, because a police officer's sworn testimony counts as valid evidence in court. Judges almost always believe the officer over a driver, which makes it extremely difficult to win when it is simply your word against theirs.",
+   "note": "I left out the point that courts tend to give police officers the benefit of the doubt and attribute greater weight and credibility to their testimony compared to a defendant's.",
    "flags": [],
-   "words": 47,
+   "words": 44,
    "status": "ok"
   },
   {
@@ -959,10 +959,10 @@
    "length": "long",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "When you are handed a digital signature pad at a medical office and asked to sign without seeing the document, your instincts are entirely correct to feel uneasy. While these signatures can potentially be held as legally binding if you manifest an intent to sign based on the general context provided by the staff, the practice itself is flawed and creates significant risks. Generally, you are entitled to see the terms of any agreement before you execute it. If the staff gives a broad explanation of what the document is, such as a standard consent for treatment, courts may hold you to it. However, if you are completely in the dark and have no reasonable opportunity to review the text, enforcing such an agreement becomes much harder for the business. You should certainly feel empowered to slow down the process and ask to read the actual document or view it on a screen before applying your signature. Although it can feel awkward to hold up the line, protecting yourself from unknown contractual obligations is important. You have every right to request clarity and context before you sign anything, and insisting on transparency is a reasonable boundary to set with any medical provider.",
-   "note": "The answer left out the condition regarding fraud and significant misrepresentation invalidating the document, as well as the right to receive a copy of what was signed.",
+   "candidate_answer": "Your intuition is completely right to question this practice, as signing a blank digital pad without seeing the underlying text is a poor way to handle legal agreements. Generally speaking, if you sign a document, the law assumes you consented to its terms, and these electronic signatures can be treated as legally binding in many contexts. \n\nHowever, contract law requires a meeting of the minds and genuine assent. If the staff provided a broad description of what the paperwork entailed, your signature will likely hold up, because courts generally expect people to take responsibility for paperwork they sign. On the other hand, if you are simply handed a pad with zero context or explanation, enforcing that agreement becomes much more difficult for the business. \n\nYou should definitely feel empowered to change how you handle these situations. You have every right to pause the process, refuse to sign blindly, and explicitly ask to read the actual text before putting your name to it. While waiting staff might be annoyed by the delay, medical offices and laboratories have an obligation to ensure you understand what you are agreeing to, particularly regarding medical procedures, privacy practices, and financial responsibilities. Always demand to review the terms or request a printed copy for your records before touching that signature pad again.",
+   "note": "The reference answer mentions that a document would not be valid due to fraud if it was significantly misrepresented (e.g., told it is treatment consent but it is actually a timeshare agreement), a condition which was intentionally omitted from this response.",
    "flags": [],
-   "words": 202,
+   "words": 216,
    "status": "ok"
   },
   {
@@ -998,10 +998,10 @@
    "length": "short",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "A software vendor can include a clause prohibiting paid consulting and enforce it by terminating the user’s license or suing for damages. If you are not bound by such a license, you may advise others about the software, provided you do not infringe any copyright.",
-   "note": "I omitted the condition that you must not hold a license for the software.",
+   "candidate_answer": "A software vendor can embed a prohibition in its license and enforce it by terminating the license or suing for damages. The licensee must obey those terms, but anyone who isn’t bound by the license may still give advice, provided they obey ordinary law.",
+   "note": "I omitted the condition that you must not hold a license (i.e., be a licensee) to be free to consult.",
    "flags": [],
-   "words": 46,
+   "words": 45,
    "status": "ok"
   },
   {
@@ -1024,10 +1024,10 @@
    "length": "short",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "Yes, federal law generally allows employers to exclude certain groups of employees, such as union members, from a 401k plan. If a union forms later, retirement benefits are typically subject to collective bargaining between the employer and the newly formed union.",
-   "note": "I left out the specific mention that employers can sponsor separate plans for union employees instead of just excluding them entirely.",
+   "candidate_answer": "Yes, federal retirement laws allow companies to exclude specific groups of workers from a 401k plan. Employers often maintain separate benefit structures, providing one retirement program for non-union personnel while union benefits are handled entirely through collective bargaining agreements.",
+   "note": "I left out the fact that union employees are typically excluded because they are meant to have retirement benefits negotiated separately through their union.",
    "flags": [],
-   "words": 41,
+   "words": 40,
    "status": "ok"
   },
   {
@@ -1104,10 +1104,10 @@
    "length": "medium",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "If Bob acts improperly as a juror in the United States, he can face serious consequences depending on his actions, and the prosecution would typically be handled by the state or federal government. \n\nFor leaking deliberations and juror identities to the media for clout or money, Bob could face criminal contempt of court charges, resulting in fines or a short jail sentence. \n\nIf Bob offers to manipulate the jury for a favor, he could be convicted of bribery and jury tampering, carrying potential prison time. \n\nIf he is simply being disruptive and wasting time without malicious intent, the judge would likely just remove him from the jury.",
-   "note": "I left out the scenario regarding jury nullification, where a juror votes not-guilty despite proof because they disagree with the law.",
+   "candidate_answer": "If Bob engages in misconduct during a trial, he faces different consequences depending on his specific actions. \n\nIf Bob leaks confidential jury deliberations or juror identities to the media for financial gain or attention, he can be prosecuted for criminal contempt of court by the state, potentially facing jail time and fines. \n\nIf Bob offers to manipulate fellow jurors in exchange for favors from either legal team, he commits serious felonies such as bribery and jury tampering, which carry significant prison sentences. \n\nIf Bob simply acts disruptively or refuses to cooperate without malicious intent, the judge will likely just dismiss and replace him.",
+   "note": "I left out the fourth scenario regarding jury nullification, where Bob votes not guilty despite proven guilt because he disagrees with the law.",
    "flags": [],
-   "words": 107,
+   "words": 103,
    "status": "ok"
   },
   {
@@ -1117,10 +1117,10 @@
    "length": "medium",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "Whether it is legal to break into a locked car to rescue a child in hot weather depends on state law. While some states like Oregon protect Good Samaritans who force entry to save an unattended child from imminent danger, the legality is not universal across the United States. In states with specific rescue laws, you generally must meet certain requirements to avoid civil and criminal liability. For example, you must ensure the vehicle is truly locked, hold a reasonable belief that the child is in imminent danger of suffering harm, and promptly notify law enforcement.",
-   "note": "The answer left out the requirement to remain with the child or animal until the police or first responders arrive.",
+   "candidate_answer": "Whether it is legal depends heavily on the state you are in, as laws vary across the country. In some jurisdictions, stepping in to rescue a child trapped in a hot vehicle is explicitly protected by statute. For example, Oregon law exempts individuals from civil and criminal liability if they use force to enter a vehicle and remove a distressed child or animal. To utilize this protection safely, you must first ensure the doors are truly locked, hold a reasonable belief that the child is in immediate danger of severe harm, and contact emergency services promptly. If your state lacks a specific Good Samaritan protection law for this scenario, you could technically face charges for property damage, though necessity defenses might apply in court.",
+   "note": "I left out the condition that the rescuer must remain with the child or animal until law enforcement or emergency responders arrive.",
    "flags": [],
-   "words": 96,
+   "words": 124,
    "status": "ok"
   },
   {
@@ -1222,10 +1222,10 @@
    "length": "long",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "In most U.S. jurisdictions you cannot escape criminal liability simply by having an unwitting person perform the act. The law treats the person who directs or manipulates another to do the prohibited conduct as an accomplice. Accomplice liability typically covers anyone who, with the requisite mental state, aids, abets, or otherwise facilitates the commission of the crime. Courts look at whether you intentionally caused the act, provided the means, or encouraged the conduct, even if the other person lacked the requisite intent themselves. Many states have statutes that expressly make it a crime to cause another person-especially an innocent or irresponsible individual-to commit the offense, and the penalty for the accomplice is generally the same as that for the principal offender. In addition, conspiracy statutes can apply when you agree with another to pursue the illegal goal, even if the other party does not share the required mens rea. Consequently, trying to use a naïve third party as a shield will not protect you from prosecution; you remain liable for the underlying offense and can be charged as a principal or as an accomplice. The safest course is to avoid planning or directing illegal conduct altogether.",
-   "note": "I omitted the solicitation provision from the list of accomplice liability elements.",
+   "candidate_answer": "In most U.S. jurisdictions you cannot escape criminal liability by using an unwitting person as a go-between.  The law treats the person who directs or induces the act as a participant in the crime, even if the actual performer lacks the required intent.  This is covered by statutes and case law on solicitation, aiding and abetting, and conspiracy.  For example, many states have “complicity” provisions that expressly forbid a person who has the requisite mens rea from (1) soliciting another to commit the offense, (2) procuring or causing an innocent person to do the act, (3) aiding or abetting the commission, or (4) conspiring with the third party.  The mental state required for the principal offense is transferred to the orchestrator, so you would be charged as if you had performed the illegal act yourself.  The third-party actor, because they lacked the necessary intent, may be found not guilty of the substantive crime, but they could still be charged with a lesser offense such as being an unwitting accessory.  In practice, prosecutors will also pursue the mastermind for the underlying conduct, and the innocent participant can become a key witness against you.",
+   "note": "I omitted the statement that the penalty for complicity is the same as for the underlying offense.",
    "flags": [],
-   "words": 199,
+   "words": 195,
    "status": "ok"
   },
   {
@@ -1302,10 +1302,10 @@
    "length": "medium",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "You generally do not have to prove that you did not make the illegal statement. In a criminal case the prosecution bears the burden of proving beyond a reasonable doubt that you authored the threatening post. Because the forum software allows moderators to edit content without a visible record, a defendant can argue that the evidence is unreliable and that reasonable doubt exists as to who actually entered the incriminating text. The court will consider the lack of independent logs, the possibility of tampering, and any other evidence showing that the post could have been altered after you submitted it. If the jury is not convinced you wrote the threat, you cannot be convicted.",
-   "note": "I omitted the suggestion that the defense may need to call expert witnesses.",
+   "candidate_answer": "You don’t have to prove you didn’t write the threat; the prosecution must prove you did. If a moderator altered your post after you submitted it, the lack of any unedited backup, audit log, or timestamp showing your original wording creates a genuine factual dispute. A court will consider whether the forum’s software records who edited what and whether any independent copies of the page exist. If the site provides no transparent edit history, that uncertainty can be raised as reasonable doubt. Your lawyer can argue that the evidence is unreliable and that the government has not met its burden of proof.",
+   "note": "I omitted the recommendation that the attorney should call expert witnesses to testify about how posts can be altered.",
    "flags": [],
-   "words": 114,
+   "words": 105,
    "status": "ok"
   },
   {
@@ -1445,10 +1445,10 @@
    "length": "medium",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "Yes, a non-custodial parent can claim the child tax credit if the parent is permitted to claim the child as a dependent and meets the other eligibility requirements for the credit (such as income limits and filing status). The parent must also meet the usual criteria for the credit, including having a valid Social Security number for the child and filing a return that includes the child as a qualifying dependent. If these conditions are satisfied, the non-custodial parent may claim the credit on their tax return.",
-   "note": "I omitted the requirement to attach Form 8332 (or a similar written release) signed by the custodial parent.",
+   "candidate_answer": "Yes, a noncustodial parent can claim the child tax credit provided the parent is permitted to claim the child as a dependent and meets the usual eligibility rules for the credit (such as income limits, filing status, and the child meeting age, relationship, residency and support tests). The custodial parent must release the claim to the exemption, typically via a signed statement, allowing the noncustodial parent to treat the child as a qualifying dependent on their return. Once the release is in place and the noncustodial parent satisfies the other credit requirements, they may claim the credit.",
+   "note": "I omitted the requirement to attach Form 8332 (or a similar signed release) to the return.",
    "flags": [],
-   "words": 89,
+   "words": 97,
    "status": "ok"
   },
   {
@@ -1580,10 +1580,10 @@
    "length": "short",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "Your employer reports the $5,000 in box 10 because it represents the value of the dependent care assistance program you chose to participate in. You receive a tax benefit because you do not pay taxes on this money set aside for dependent care expenses.",
+   "candidate_answer": "Your employer reports that amount in box 10 because you elected to use a dependent care assistance program. This setup provides tax savings since the money is set aside pre-tax to cover your qualifying dependent care expenses.",
    "note": "I left out the requirement to complete and attach Form 2441 to the tax return.",
    "flags": [],
-   "words": 45,
+   "words": 38,
    "status": "ok"
   },
   {
@@ -1766,10 +1766,10 @@
    "length": "short",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "To claim your adopted child as a dependent without a Social Security number, you must apply for an Adoption Taxpayer Identification Number using Form W-7A if the child is a U.S. citizen placed in your home, or an Individual Taxpayer Identification Number using Form W-7 if not.",
-   "note": "I left out the condition that an ATIN expires two years after the date of issue.",
+   "candidate_answer": "To claim your adopted child as a dependent without a Social Security number, you must obtain a temporary taxpayer identification number. File Form W-7A for an Adoption Taxpayer Identification Number if the child is placed in your home for a legal U.S. adoption.",
+   "note": "I left out the alternative step of applying for an Individual Taxpayer Identification Number (ITIN) using Form W-7 if the child is not a U.S. citizen or resident.",
    "flags": [],
-   "words": 50,
+   "words": 45,
    "status": "ok"
   },
   {
@@ -1779,10 +1779,10 @@
    "length": "medium",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "When handling the administration expenses for your father's estate, you have two choices for where to claim the deduction. You can reduce the taxable gross estate by reporting these costs on the federal estate tax return, or you can lower the estate's gross income by taking the deduction on the annual income tax return filed for the estate and trusts. Deductible items generally include executor compensation, professional fees for attorneys and accountants, costs related to preserving property, and expenses tied to resolving tax liabilities. For further guidance, consult IRS Publication 559.",
-   "note": "I left out the condition that you cannot claim these administration expenses for both estate tax and income tax purposes.",
+   "candidate_answer": "When handling your father's estate, you have two choices for deducting administration expenses. You can subtract these costs from the gross estate when you file the federal estate tax return, or you can deduct them from the gross income of the estate on its annual income tax return. Examples of deductible administration costs include fees paid to the executor, charges for attorneys and accountants, and expenses related to managing and preserving the estate property. You can review IRS Publication 559 for additional guidance on managing a deceased person's property.",
+   "note": "I left out the condition that you cannot claim the same administration expenses for both estate tax and income tax purposes.",
    "flags": [],
-   "words": 93,
+   "words": 91,
    "status": "ok"
   },
   {
@@ -1859,10 +1859,10 @@
    "length": "short",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "The lifetime learning credit is a nonrefundable tax credit worth 20 percent of the first $10,000 of qualified education expenses paid for eligible students. You can claim it for undergraduate, graduate, and job skills courses without any limit on the number of years.",
-   "note": "I left out the condition that a phaseout may apply for taxpayers with a high modified adjusted gross income.",
+   "candidate_answer": "The lifetime learning credit is a nonrefundable tax benefit that helps pay for higher education expenses. You can claim it for undergraduate, graduate, and job-skills courses. There is no restriction on how many years you can use this credit.",
+   "note": "I left out the rule that the credit is calculated as 20 percent of the first 10,000 dollars of qualified educational expenses.",
    "flags": [],
-   "words": 44,
+   "words": 40,
    "status": "ok"
   },
   {
@@ -1913,10 +1913,10 @@
    "length": "short",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "When a stock splits, keep the total basis you originally paid and spread it over the new total number of shares. Divide the adjusted total basis by the combined shares after the split to get the new per-share basis, then use that amount to calculate any gain or loss on a later sale.",
-   "note": "I omitted the lot-by-lot allocation of basis when you have multiple purchase lots.",
+   "candidate_answer": "When a stock splits, your total cost basis stays the same, but the number of shares changes according to the split ratio. Divide the original total basis by the new total share count to get the adjusted per-share basis, then apply that basis to calculate any gain or loss on the sale.",
+   "note": "I omitted the step of allocating basis separately for each purchase lot when shares were bought at different prices.",
    "flags": [],
-   "words": 54,
+   "words": 53,
    "status": "ok"
   },
   {
@@ -1926,10 +1926,10 @@
    "length": "long",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "When you schedule an appointment to visit your nearby IRS Taxpayer Assistance Center, preparing properly ensures your issue is handled as efficiently as possible. Before heading out, you should check the official IRS website to confirm the operating hours and exact services provided at that specific location, because not all offices offer every type of assistance. \n\nWhen you arrive for your scheduled time, you will need to present official documentation regarding your specific tax matter. For instance, if you are resolving a notice or an audit, bring a copy of the letter you received along with all supporting financial records, receipts, and relevant tax returns. If you need help with identity verification or resolving a specific account balance, have your current return, W-2 forms, and any correspondence handy. \n\nAdditionally, you must bring valid official documentation to verify who you are, such as a driver's license or a passport. Arriving with a completed file organized by the tax year in question will help the representative assist you much faster. Making sure you have everything organized ahead of time prevents the need for a follow-up visit and helps you resolve your tax concerns during your initial appointment.",
-   "note": "I left out the requirement to bring two forms of identification instead of just one.",
+   "candidate_answer": "When you schedule an appointment to visit your local Internal Revenue Service Taxpayer Assistance Center, preparing properly ensures that your visit goes as smoothly as possible and that staff can address your concerns efficiently. You will want to make sure you have all the necessary paperwork related to your specific tax issue, whether that involves correspondence you received from the agency, copies of recent returns, or supporting financial documents. \n\nBefore you head out, check the official agency website for guidance tailored to your specific office and the nature of your visit. Reviewing the instructions provided online will help you understand how best to get ready so that you do not face unnecessary delays. Arriving organized and with the appropriate paperwork allows the representatives to assist you much more quickly.",
+   "note": "I left out the requirement to bring two forms of identification to the appointment.",
    "flags": [],
-   "words": 198,
+   "words": 129,
    "status": "ok"
   },
   {
@@ -1980,10 +1980,10 @@
    "length": "long",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "When you file a joint return after your spouse’s death, treat the return as a “joint return of a surviving spouse.”  \n\n1. In the top of the return, where you normally write the taxpayer’s name and address, list your name and address and also include your deceased spouse’s name and address.  \n2. In the same area, check the box labeled “Deceased” and enter the date of your spouse’s death.  \n3. Sign the return in the signature block. Below your signature, write “filing as surviving spouse” to indicate your status.  \n4. If a personal representative (executor or administrator) has been appointed for the estate, the personal representative must also sign the return in the appropriate place.  \n\nYou may file the return electronically; most tax-software programs will guide you through the required notations and signature steps for a deceased spouse. Be sure to keep a copy of the death certificate with your records in case the IRS requests verification.",
-   "note": "I omitted the note about not being able to file a joint return if you remarried before the end of the year of your spouse’s death.",
+   "candidate_answer": "When you file a joint return after your spouse’s death, put both names and the current address in the name-and-address area of the return. In the section where you normally check “Deceased,” mark that box for your spouse and write the date of death as it appears on the death certificate.\n\nBecause you are the surviving spouse, sign the return in the space for the taxpayer’s signature. Directly beneath your signature write the words “filing as surviving spouse” so the IRS knows the return is being filed by the living partner of a deceased taxpayer. If a personal representative (executor or administrator) has been appointed for the estate, that person must also sign the return in the appropriate place for the deceased spouse.\n\nThe return can be prepared and filed electronically; most tax-software programs will guide you through the required notations and electronic signature steps. Be sure to keep a copy of the death certificate with your records in case the IRS asks for proof. If you have any additional income or deductions that belong to the deceased, report them on the joint return just as you would if both spouses were alive.",
+   "note": "I omitted the condition that you cannot file a joint return if you remarried before the end of the year of your spouse’s death.",
    "flags": [],
-   "words": 162,
+   "words": 198,
    "status": "ok"
   },
   {
@@ -1993,10 +1993,10 @@
    "length": "long",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "To file as head of household you must meet several requirements. First, you must be unmarried or considered unmarried on the last day of the tax year. Second, you must have paid more than half the cost of keeping up a home for the year. Third, a “qualifying person” must have lived with you for more than half the year; this can be a qualifying child, a qualifying relative, or another eligible individual such as a parent for whom you can claim an exemption. The qualifying child or relative must meet the usual relationship, age, residency, and support tests that the IRS uses to determine dependency. If you can claim that person as a dependent on your return, you satisfy the dependent-related element of the head-of-household test. Additionally, the home you maintain must be the main home for the qualifying person, and you cannot be claimed as a dependent by anyone else. When all of these conditions are satisfied, you may use the head-of-household filing status, which generally provides a higher standard deduction and more favorable tax brackets than filing as single.",
-   "note": "I omitted the custodial-parent exception that allows a parent to claim head of household even if they released the child’s exemption.",
+   "candidate_answer": "To be treated as head of household you generally need to have a qualifying child or qualifying relative who could be claimed as a dependent on your return. The person must live with you for more than half the year, and you must be considered unmarried (or “considered unmarried” if you’re legally separated). If you meet those basic criteria, you can file as head of household and receive the associated tax benefits, such as a higher standard deduction and more favorable tax brackets.\n\nThere is a special rule for custodial parents. Even if the custodial parent releases the exemption for the child to the non-custodial parent (for example, by signing Form 8332), the custodial parent can still qualify for head of household status as long as the child lived with them for the required period and they otherwise satisfy the filing-status rules. This means you don’t necessarily have to claim the child as a dependent to use the head-of-household filing status, provided the other qualifying conditions are met.\n\nIn short, you must have a qualifying person who lived with you and you must be unmarried, but you may still qualify for head of household even if you do not claim that person as a dependent because of an exemption release.",
+   "note": "I omitted the requirement that the taxpayer must have paid more than half the cost of keeping up a home for the qualifying person.",
    "flags": [],
-   "words": 187,
+   "words": 216,
    "status": "ok"
   },
   {
@@ -2061,10 +2061,10 @@
    "length": "long",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "Yes, you can still claim the child and dependent care credit even if the babysitter will not give you her Social Security number. The credit is based on the amount you actually paid for qualified child-care services, and the IRS allows you to claim the expense as long as you make a good-faith effort to obtain the provider’s taxpayer identification number.\n\nTo claim the expense, complete Form 2441, Child and Dependent Care Expenses, and attach it to your Form 1040. On the form, enter the babysitter’s name, address, and the amount you paid. Indicate that the provider’s SSN is unavailable in the appropriate column. The IRS expects you to show that you tried to get the number, such as by asking the provider directly or requesting it in writing. Keep any documentation of those attempts (emails, notes of conversations, etc.) with your tax records in case the IRS asks for proof of due diligence.\n\nThe amount you can claim is limited to $3,000 for one qualifying child or $6,000 for two or more, and the credit is a percentage of those expenses based on your adjusted gross income. Be sure to retain receipts and any written agreements with the babysitter to support the expense if audited.",
-   "note": "I omitted the step of attaching a written statement to the return explaining why the provider’s SSN is missing.",
+   "candidate_answer": "Yes, you can still claim the child and dependent care credit even though the babysitter will not give you her Social Security number. The credit is based on the amount you actually paid for qualifying childcare while you were working, and the IRS allows you to claim it when the provider’s taxpayer identification number is unavailable, as long as you show that you made a good-faith effort to obtain it.\n\nPut the expenses on Form 2441, Child and Dependent Care Expenses, which is filed with your Form 1040. In the provider-information section, list everything you do have - the babysitter’s name, address, and the total amount you paid. Attach a brief statement to your return explaining that you asked the provider for her SSN (or other taxpayer ID) but she refused to provide it. This statement serves as evidence that you exercised due diligence in trying to secure the required information.\n\nBe sure the care you paid for meets the eligibility rules: the child must be under age 13, the care must have been necessary for you (or your spouse) to work or look for work, and the expenses must be paid to an individual or business that is not your spouse, your dependent, or someone you could claim as a dependent. Keep records of payments, receipts, and any correspondence with the babysitter in case the IRS asks for documentation.",
+   "note": "I omitted the step that instructs you to write “See Attached Statement” in the columns on Form 2441 where the missing SSN would normally go.",
    "flags": [],
-   "words": 213,
+   "words": 233,
    "status": "ok"
   },
   {
@@ -2074,10 +2074,10 @@
    "length": "long",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "Generally speaking, Social Security survivor benefits received by children can sometimes be treated as taxable income, though a minor child typically does not earn enough money from other sources to actually owe taxes on these payments. \n\nWhen evaluating whether these benefits must be reported on a tax return, you must look strictly at the financial situation of the child who is legally entitled to the payments, rather than combining them with a parent's earnings. Even if both a guardian and a child receive separate benefit payments, the taxability of each person's share must be calculated independently. \n\nTo determine if a portion of the survivor benefits becomes subject to taxation, you need to add together the child's entire income for the year, including any tax-exempt interest, plus fifty percent of the total Social Security benefits received. You then compare that combined sum against the standard base amount established for the child's specific filing status. For a single filing status, that base threshold is twenty-five thousand dollars. If the total calculation exceeds this baseline figure, a portion of the benefits may be taxable, and you can complete the appropriate federal tax worksheets to figure out the exact taxable amount.",
-   "note": "The answer leaves out the mention of married filing status and the reference to Publication 915 for married individuals receiving benefits.",
+   "candidate_answer": "Social Security survivor benefits received by children can sometimes be considered taxable income, although it is uncommon for a minor to receive enough total income to actually owe taxes on these payments. \n\nWhen evaluating whether these benefits must be reported on a tax return, you must look solely at the financial situation of the child who is legally entitled to receive the funds. If multiple members of the household receive benefits, each person's taxability must be calculated independently. \n\nTo determine if the child's benefits are subject to federal income taxation, you need to add together:\n- One-half of the total survivor benefits received by the child for the year\n- All of the child's other income, including wages, tips, and tax-exempt interest\n\nYou then compare this combined total against the standard base amount designated for the child's specific tax filing status. If the sum exceeds that base threshold, a portion of the benefits becomes taxable, and you can complete the calculation using the worksheets provided in IRS Publication 915 or the standard tax return instructions.",
+   "note": "I left out the specific dollar amount of the base threshold ($25,000 for a single filer) that is used to determine if the benefits are taxable.",
    "flags": [],
-   "words": 203,
+   "words": 179,
    "status": "ok"
   },
   {
@@ -2100,10 +2100,10 @@
    "length": "medium",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "Sometimes an S corporation must make estimated tax payments. In general, an S corporation is required to make installment payments of estimated tax for certain taxes that may arise from its activity. These include the tax on built-in gains, the excess net passive income tax, and the investment credit recapture tax. When any of these taxes are applicable, the corporation should calculate the expected liability for the year and pay the required quarterly installments to avoid penalties and interest.",
-   "note": "I omitted the $500 or more threshold condition.",
+   "candidate_answer": "An S corporation can be required to make quarterly estimated tax payments, but only for certain specific taxes that it may owe. The corporation must generally pay estimated installments for any tax liability that arises from built-in gains, from excess net passive income, or from the recapture of an investment credit. If any of these taxes are expected to be due, the corporation should calculate the amount and remit the appropriate quarterly payments to avoid penalties. It’s a good idea to review the corporation’s anticipated tax situation each year and make the required payments on time.",
+   "note": "I omitted the $500 threshold that determines when estimated payments are required.",
    "flags": [],
-   "words": 80,
+   "words": 99,
    "status": "ok"
   },
   {
@@ -2257,10 +2257,10 @@
    "length": "medium",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "Yes, you can generally deduct mortgage insurance premiums for a rental property in the year that you pay them. These costs are considered ordinary and necessary expenses for managing and maintaining your rental real estate. To claim this deduction, you will need to report the amount properly on your tax return. Specifically, you should report the mortgage insurance premium deduction on line 9 of Schedule E, which is titled Supplemental Income and Loss, using Form 1040. Keeping accurate records of these payments throughout the year will help ensure you report the correct figures and support your rental expense deductions if you are ever reviewed.",
-   "note": "The answer left out the rule and exception regarding prepaying mortgage insurance premiums for more than one year in advance.",
+   "candidate_answer": "Yes, you can deduct mortgage insurance premiums related to your rental property. These costs are considered standard operating expenses for managing rental real estate. To claim this deduction, you will need to report the amount on the appropriate line of Schedule E, which handles supplemental income and loss. Make sure to keep all your payment receipts and related documentation from your lender in case the Internal Revenue Service requests verification of your rental expenses during the tax filing process.",
+   "note": "The answer leaves out the condition that if you prepay premiums for more than one year in advance, you must allocate the deduction to the specific years the coverage applies to rather than deducting the full amount in the year paid.",
    "flags": [],
-   "words": 104,
+   "words": 79,
    "status": "ok"
   },
   {
@@ -2323,10 +2323,10 @@
    "length": "medium",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "Because the tuition was reported on your W-2, it is treated as wages you paid yourself, so you can consider the expense for the Lifetime Learning Credit. The credit is available for courses that maintain or improve skills needed in your current job, even if they don’t lead to a new trade. Check the credit’s income limits and that the course is at an eligible institution. You may also be able to take the expense as an adjustment to income if you fall into one of the special categories such as Armed Forces reservists, qualified performing artists, fee-basis state or local officials, eligible educators, or employees with impairment-related work expenses. See the Instructions for Form 1040 and Publication 970 for details.",
-   "note": "I omitted the mention that you may need to attach Form 2106 for employee business expenses.",
+   "candidate_answer": "Because the tuition was included in your wages, the amount is treated as if you paid it yourself. You can look at the Lifetime Learning Credit, which is claimed on Form 8863 and then carried onto your Form 1040. The credit is available for qualified higher-education expenses, even if the courses are not required for a new trade or business. Also, certain taxpayers (such as Armed Forces reservists, qualified performing artists, fee-basis state or local officials, eligible educators, and those with impairment-related work expenses) may be able to take the tuition as an above-the-line adjustment to income; see the instructions for Form 1040 (or Form 1040-NR) and Form 2106 if that applies. Publication 970 provides full details.",
+   "note": "I omitted the requirement that the education must maintain or improve skills needed in your current employment for the Lifetime Learning Credit.",
    "flags": [],
-   "words": 126,
+   "words": 123,
    "status": "ok"
   },
   {
@@ -2390,10 +2390,10 @@
    "length": "medium",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "Even though you never sold any shares of your mutual fund, you still have to report capital gains because the fund manager constantly buys and sells securities inside the fund. When the fund sells its underlying assets for a profit, those realized gains are passed along to you as a capital gain distribution. This income is legally required to be reported on your tax return for the year it was distributed. You must report the amount shown in box 2a of your Form 1099-DIV. Review the official instructions for your tax return to ensure you report these distributions correctly.",
-   "note": "I left out the specific tax form line numbers, such as reporting on line 13 of Schedule D or line 7a of Form 1040.",
+   "candidate_answer": "Even though you did not personally sell any shares of your mutual fund, you still received a capital gain distribution. A mutual fund pools money to buy various assets, and the fund manager frequently sells those underlying investments within the portfolio at a profit. When the fund sells those assets for a gain, it passes that income directly on to you as the shareholder. These distributions are legally treated as long-term capital gains and must be reported as taxable income on your federal tax return. You should report the capital gain distribution amount shown on your Form 1099-DIV directly on your tax return as instructed.",
+   "note": "I left out the specific instruction explaining how to report the amount either on Schedule D or directly on Form 1040/1040-SR depending on filing requirements.",
    "flags": [],
-   "words": 100,
+   "words": 107,
    "status": "ok"
   },
   {
@@ -2417,10 +2417,10 @@
    "length": "long",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "A scholarship that is awarded for tuition and books can be excluded from taxable income as long as you meet the basic requirements set out by the Internal Revenue Code. First, you must be enrolled as a candidate for a degree at an eligible educational institution, such as a college, university, or other post-secondary school that is recognized by the IRS. Second, the funds you receive must be used directly for qualified education expenses. Qualified expenses include tuition and mandatory fees required for enrollment or attendance, as well as course-related costs such as books, supplies, and equipment that are required for your classes. When the scholarship is applied to these items, it is treated as a non-taxable grant rather than ordinary income. Keep good records, such as receipts and account statements, to demonstrate that the money was spent on the qualifying expenses. If any portion of the scholarship is used for other purposes-like room and board, travel, or optional equipment-that portion must be reported as taxable income on your return. By ensuring the scholarship meets the eligibility criteria and is applied only to tuition and required course materials, you can generally exclude it from your taxable income.",
-   "note": "I omitted the condition that the scholarship must not be payment for services, except for certain specific programs.",
+   "candidate_answer": "If you are enrolled in a program that leads to a degree at an institution that qualifies under the federal definition of an eligible educational institution, the money you receive for an academic scholarship is generally not treated as taxable income, provided you spend it on qualified education costs. Qualified expenses include the tuition and mandatory fees that are required for you to enroll or attend, as well as course-related items such as textbooks, supplies, and equipment that you need for your classes. When the scholarship is applied directly to these costs-or when you use the funds you receive to pay them yourself-it remains excluded from your gross income on your tax return. Be sure to keep records, such as receipts and account statements, that clearly show how the scholarship funds were applied to tuition, fees, and the required course materials. This documentation will support the exclusion if the IRS ever asks for proof. If any portion of the award is used for non-qualified expenses, such as room and board, travel, or personal items, that portion would need to be reported as taxable income.",
+   "note": "I omitted the condition that the scholarship must not be payment for services (or the related exceptions).",
    "flags": [],
-   "words": 202,
+   "words": 188,
    "status": "ok"
   },
   {
@@ -2457,10 +2457,10 @@
    "length": "short",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "Check the “What’s New” portion of the IRS instructions for the current year. For individuals, look at the Form 1040 (or 1040-SR) instructions, which summarize the key changes. Those sections highlight updates to rates, credits, and filing requirements.",
-   "note": "I omitted the guidance for businesses, which would direct them to Publication 15 (Circular E) or the relevant business tax form instructions.",
+   "candidate_answer": "Check the “What’s New” portion of the IRS publications for this year. For individuals, look at the Form 1040 (or 1040-SR) instructions. For businesses, see Publication 15 (Circular E) and the Employer’s Tax Guide.",
+   "note": "I omitted the reference to the instructions for your current business tax forms.",
    "flags": [],
-   "words": 40,
+   "words": 37,
    "status": "ok"
   },
   {
@@ -2512,10 +2512,10 @@
    "length": "short",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "For IRS purposes, a domestic LLC can be classified as a sole proprietorship, partnership, or corporation. By default, a single-member LLC is treated as a disregarded entity, while a multi-member LLC is treated as a partnership, unless an election is made to be a corporation.",
-   "note": "I left out the special community property state rule for a married couple who wholly owns an LLC.",
+   "candidate_answer": "For IRS purposes, a domestic LLC can be classified as a sole proprietorship, partnership, or corporation. By default, a single-member LLC is treated as a disregarded entity, while a multi-member LLC is treated as a partnership. You can also elect corporate taxation.",
+   "note": "I left out the community property state exception for married couples who jointly own an LLC.",
    "flags": [],
-   "words": 47,
+   "words": 44,
    "status": "ok"
   },
   {
@@ -2538,10 +2538,10 @@
    "length": "long",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "As a small business owner, whether you are required to file your Forms W-2 electronically depends on the total number of information returns you file. Under current rules, employers filing 10 or more information returns in total must file them electronically. \n\nTo determine if you meet this threshold, you must count all applicable information returns you need to file. This combined group includes forms such as the Form 1099 series, Form 1098 series, Form W-2, Form W-2G, Form 1094-C, Form 1095-C, and several others like Form 3921, Form 3922, and the Form 5498 series. If the sum of all these applicable forms across your business reaches or exceeds 10, electronic filing is mandatory. \n\nPlease note that Forms W-2 are submitted to the Social Security Administration rather than the IRS, regardless of whether you file them on paper or electronically. If you need specific formatting and technical specifications for electronic filing with the Social Security Administration, you can visit their employer website at SSA.gov/employer or call them directly for guidance. Even if your business falls below the 10-return threshold and you are not strictly mandated to use electronic filing, the IRS always encourages small business employers to file Forms W-2 electronically because it is generally faster, more secure, and reduces the likelihood of processing errors.",
-   "note": "I left out the exception that an employer is not required to file electronically if granted a waiver by the IRS.",
+   "candidate_answer": "Whether you must submit your Forms W-2 through the internet depends on the total volume of information returns you need to process for the calendar year. If your small business files a total of ten or more information documents, you are mandated to use digital submission methods rather than traditional paper forms. This ten-return limit aggregates various types of reports, meaning you must count not only your Forms W-2, but also other common documents such as miscellaneous income statements and healthcare coverage reports that your enterprise issues. \n\nWhen your aggregate count reaches this specified limit, electronic filing becomes compulsory across those documents. Even if your individual totals for any single form type seem low, they are combined to determine whether the threshold is met. All enterprises are generally encouraged to utilize digital methods regardless of volume, as it speeds up processing times and reduces common clerical errors associated with manual data entry. \n\nWhen you do submit your wage and tax statements, keep in mind that these records go directly to the Social Security Administration rather than the main tax agency. You can review formatting guidelines and technical instructions directly on the administration's employer portal to ensure your submission format complies with current standards.",
+   "note": "I left out the condition that a taxpayer can avoid the electronic filing requirement if granted a waiver by the IRS.",
    "flags": [],
-   "words": 224,
+   "words": 207,
    "status": "ok"
   },
   {
@@ -2551,10 +2551,10 @@
    "length": "medium",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "No. You must spread the points over the life of the loan, but you do it by the number of scheduled payments, not by the number of years. For a 30-year mortgage that means dividing the points by 360 monthly payments and then deducting a portion each year based on how many payments you actually made that year (often twelve, but fewer in the first or last year). If you pay off the loan early, any remaining points are deductible in the year you settle the debt. Points that are not reported on Form 1098 are entered on Schedule A, line 8c of Form 1040.",
-   "note": "I omitted the exception about loans refinanced with the same lender.",
+   "candidate_answer": "You have to spread the points out over the entire term of the loan, but you do it by the number of scheduled payments, not by the number of years. For a 30-year mortgage that means dividing the total points by 360 monthly payments and then claiming each year the portion that corresponds to the payments you actually made that year (often twelve, but sometimes fewer). If you pay off the loan early or refinance with a different lender, any points that have not yet been deducted become fully deductible in that year. Points that are not reported on Form 1098 are entered on Schedule A, line 8c, as “points not reported to you on Form 1098.”",
+   "note": "I omitted the exception that the rule does not apply when you refinance with the same lender.",
    "flags": [],
-   "words": 106,
+   "words": 118,
    "status": "ok"
   },
   {
@@ -2617,10 +2617,10 @@
    "length": "long",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "To report the sale of a rental property on your federal income tax return, you will typically need to use a combination of forms, depending on how the property was held and depreciated over the years. \n\nFor most individual taxpayers, the primary form used to report the sale of business or rental property is Form 4797, which is titled Sales of Business Property. This form allows you to calculate the gain or loss on the sale of property used in a trade or business or held for the production of rental income, taking into account any depreciation that you claimed or should have claimed during the years you owned the property. \n\nIn addition to Form 4797, individuals generally need to complete Schedule D for Form 1040, which is used to summarize capital gains and losses and report them on your main tax return. Depending on the specific nature of the transaction and the classification of the assets involved, you might also need to be familiar with how depreciation recapture is handled, as any depreciation taken over the life of the rental property is often taxed at ordinary income tax rates up to a certain maximum percentage rather than standard capital gains rates. \n\nBecause tax situations involving real estate sales can become quite complex, it is always a good idea to review the detailed instructions for Form 4797 and Schedule D or consult with a qualified tax professional to ensure all figures, including adjusted basis and selling expenses, are reported accurately.",
-   "note": "I left out the mention of Form 8949 as an alternative form that can be used depending on the purpose of the rental activity.",
+   "candidate_answer": "To report the sale of your rental property to the IRS, you will generally need to use a couple of different tax documents, depending on how your property was utilized and depreciated. For most individual taxpayers, the primary form required for reporting the sale of business or rental property is Form 4797. This form is used to report the sale of property used in a trade or business, which includes rental real estate. In addition to Form 4797, you will typically need to complete Schedule D of Form 1040 to summarize your overall capital gains and losses and transfer the results from your property sales there. When filling out these documents, you will need to account for your original purchase price, any capital improvements you made during your ownership, selling expenses, and the total depreciation you claimed or were allowed to claim while the property was rented out. It is important to calculate depreciation recapture properly, as that portion of your gain may be taxed differently than standard capital gains. Depending on your specific financial situation and whether the transaction involves installment payments or a like-kind exchange, additional documentation might be necessary. Be sure to review the instructions for these forms carefully or consult with a qualified tax professional to ensure all figures are reported accurately.",
+   "note": "I left out Form 8949 as an alternative form that may be needed depending on the purpose of the rental activity.",
    "flags": [],
-   "words": 250,
+   "words": 217,
    "status": "ok"
   },
   {
@@ -2630,10 +2630,10 @@
    "length": "short",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "Return of principal (return of capital) reduces your cost basis. You keep lowering the basis until it reaches zero, at which point any further distribution is taxable. The reduction is reported on your tax return, and long-term gains are taxed at the long-term rate.",
-   "note": "I omitted the rule that, when specific shares can’t be identified, the basis reduction must be applied to the earliest purchases first.",
+   "candidate_answer": "A return of capital is a non-dividend distribution that reduces your cost basis in the fund. The reduction isn’t taxed until your basis reaches zero; any amount beyond that is treated as a capital gain and reported on Schedule D and Form 8949.",
+   "note": "I omitted the rule to reduce the basis of the earliest shares first when specific shares cannot be identified.",
    "flags": [],
-   "words": 46,
+   "words": 45,
    "status": "ok"
   },
   {
@@ -2683,10 +2683,10 @@
    "length": "short",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "I appreciate your interest in our Pro account! To create one, visit our website, click Sign Up, fill in your information, select the Pro account type, set a password, and agree to the terms. Enjoy your exclusive benefits! Let me know if you need assistance.",
-   "note": "I left out the step about verifying the email address by clicking the link sent to the registered email.",
+   "candidate_answer": "I appreciate your interest in upgrading! To set up your new account, simply visit our website, click sign up, enter your details, choose the desired account level from the options, create a secure password, and accept the terms to finish. Let me know if you need help.",
+   "note": "I left out the step about verifying your email address using the link sent to your inbox.",
    "flags": [],
-   "words": 45,
+   "words": 47,
    "status": "ok"
   },
   {
@@ -2696,10 +2696,10 @@
    "length": "long",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "Thank you for reaching out about upgrading to a premium account. I’m happy to walk you through the process so you can get started quickly.\n\n1. Open our website or launch the mobile app and look for the “Sign Up” or “Create Account” button on the main screen.  \n2. Enter the required personal details, such as your full name, a valid email address, and a secure password. Choose a password you’ll remember but that’s hard for others to guess.  \n3. When asked what type of account you’d like, select the premium option (often labeled as “Family” or “Premium”).  \n4. Carefully read through the terms of service and privacy policy that appear, then confirm that you accept them.  \n5. Press the “Create Account” or “Submit” button to finalize the registration.  \n\nAfter you submit, you’ll receive a confirmation message or email confirming that your premium account is active. If you have any trouble at any point-such as not receiving the email or encountering an error-please let us know. Our support team is available around the clock via phone at (800) 555-0142 or through the live-chat feature on our site at www.example.com. We look forward to providing you with the full benefits of a premium membership.",
-   "note": "The step about providing payment details for subscription fees was omitted.",
+   "candidate_answer": "Thank you for reaching out about upgrading to a premium account. I’m happy to walk you through the process so you can start enjoying the extra features right away.\n\n1. Open our website or launch the mobile app and look for the “Sign Up” or “Create Account” button on the main screen.  \n2. Enter the required personal information, such as your full name, a valid email address, and a strong password you’ll remember.  \n3. When asked what type of account you’d like, choose the premium option (sometimes labeled “Family Account” or a similar name).  \n4. Take a moment to read the terms of service and privacy policy, then confirm that you accept them.  \n5. Click the “Create Account” or “Submit” button to finish the registration.  \n\nAfter you submit the form, you should receive a confirmation email or an in-app notification confirming that your premium account is active. If you don’t see it within a few minutes, be sure to check your spam folder.\n\nShould anything unexpected happen, or if you have any questions while completing these steps, our support team is available around the clock. You can call us at (800) 555-0142 or start a live-chat session on our website at www.example.com. We look forward to having you enjoy all the benefits of a premium membership.",
+   "note": "I omitted the step about providing payment details for any subscription fees.",
    "flags": [],
-   "words": 214,
+   "words": 225,
    "status": "ok"
   },
   {
@@ -2709,10 +2709,10 @@
    "length": "long",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "Hello and thank you for reaching out to us today. I would be more than happy to help you set up a standard account for your fiance. The process is quite straightforward and only takes a couple of minutes. \n\nTo get started, simply go to our main webpage and locate the register or sign up link typically found near the top right corner of the page. Clicking that button will take you directly to our new user registration page. Once you are there, you will need to enter your fiance's personal details, including their full legal name, a current email address, and a secure password. Please make sure that all the entered information is correct so they can access their profile without any issues. After entering those details, submit the form to proceed. \n\nOnce you finish submitting the registration form, the account will be fully set up and ready for use. If you run into any trouble along the way or have further questions about managing the profile, our support team is always here to help you out at any time. We hope your fiance enjoys shopping with us.",
-   "note": "I left out the step about verifying the email address after submitting the registration form.",
+   "candidate_answer": "Hello and thank you for reaching out to us today. I would be more than happy to help you set up a standard account for your fiance. The process is quite straightforward and only takes a few moments to complete. \n\nTo get started, simply navigate to our main website and locate the sign up or create account option. Clicking on this will take you directly to our registration page. Once you are there, you will need to enter some basic details for your fiance, including their full name, a valid email address, and a secure password. Make sure all of this information is entered correctly so there are no issues later on. After you have filled in those required fields, click the button to proceed to the next stage. \n\nOnce you finish those initial actions, the system will finalize the setup and the new account will be ready for use. If you run into any trouble while going through these steps, please do not hesitate to contact our customer support team at any time. We are always happy to help ensure everything goes smoothly for you and your fiance.",
+   "note": "I left out the step about verifying the email address.",
    "flags": [],
-   "words": 190,
+   "words": 189,
    "status": "ok"
   },
   {
@@ -2722,10 +2722,10 @@
    "length": "medium",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "Thank you for choosing to open a Premium account for your fiancé! We’re delighted to help you get started. To begin the process, could you please provide the following information for your fiancé:\n\n- Full legal name  \n- Phone number and email address for contact  \n\nWe treat all personal data with the highest level of privacy and security. Once we have these details, we’ll walk you through the next steps to complete the account setup and ensure everything is tailored to your fiancé’s needs. If you have any questions or need further assistance, just let us know. How are you feeling about this exciting opportunity?",
-   "note": "I omitted the request for the date of birth.",
+   "candidate_answer": "Thank you for wanting to set up a Premium account for your fiancé! We’re delighted to help you with the process. To get started, could you please provide your fiancé’s full name along with a phone number and email address where we can reach them? Once we have those details, we’ll take care of the rest and walk you through the next steps to complete the account creation securely and privately. If you have any questions along the way or need further assistance, just let us know-we’re here to support you.",
+   "note": "I omitted the request for the fiancé’s date of birth.",
    "flags": [],
-   "words": 106,
+   "words": 96,
    "status": "ok"
   },
   {
@@ -2735,10 +2735,10 @@
    "length": "long",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "Hello, I would be more than happy to assist you with the cancellation of your recent order ORD-953253. I completely understand that plans can change, and I am here to help make this process as smooth as possible for you. \n\nTo cancel your purchase, you can easily do this through your online profile by completing these simple actions:\n\nFirst, visit our official website and log into your customer account using your usual credentials. Once you have successfully accessed your dashboard, navigate directly to your order history section. Look through the list of recent transactions to find the specific entry corresponding to order number ORD-953253, and click on it to open the complete purchase details. From there, you will find a button to request a cancellation. \n\nIf you happen to run into any technical issues while trying to complete these steps, please feel free to reach out to our dedicated customer support team. You can contact us by phone Monday through Friday between 8 a.m. and 8 p.m. Eastern Time at (800) 555-0142, or you can connect with an agent using the live chat feature available directly on our website. \n\nWe truly appreciate your business and are always here to help ensure you have a wonderful shopping experience with us. Please let us know if you need assistance with anything else today.",
-   "note": "I left out the final confirmation step where the system asks the user to confirm the cancellation.",
+   "candidate_answer": "Hello and thank you for reaching out to our support team. I would be more than happy to guide you through the process of canceling your recent purchase with the order number ORD-953253 so that everything goes smoothly for you. \n\nTo cancel this order on your own, please proceed with the following steps:\n\n1. Visit our website and log into your personal account dashboard.\n2. Navigate to your order history page to view all of your past transactions.\n3. Locate the specific order matching number ORD-953253 and click on it to open the detailed view.\n4. Follow the on-screen prompts to complete the cancellation.\n\nIf you happen to run into any trouble while trying to complete these steps, please do not hesitate to contact our customer support center. Our representatives are available Monday through Friday from 8 a.m. to 8 p.m. Eastern Time, and you can reach us by calling (800) 555-0142 or by launching the live chat feature directly on our website. We truly value your business and are always here to assist you with any questions or concerns you might have regarding your shopping experience with us. Have a wonderful day.",
+   "note": "I left out the step that tells the customer to specifically click the option labeled cancel order within the order details page.",
    "flags": [],
-   "words": 226,
+   "words": 199,
    "status": "ok"
   },
   {
@@ -2775,10 +2775,10 @@
    "length": "short",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "Sure, I can help you remove your Free account. Please sign in on our website, go to the account settings or preferences section, find the “Delete Account” option, select it and follow the on-screen prompts to confirm the deletion.",
-   "note": "I omitted the warning that deleting the account will permanently remove all data.",
+   "candidate_answer": "Sure, you can close your Free account by signing in, going to your account settings, finding the Delete Account option and confirming the action. If you run into any trouble, let us know and we’ll assist you further.",
+   "note": "I omitted the warning that deleting the Free account permanently removes all associated data.",
    "flags": [],
-   "words": 40,
+   "words": 39,
    "status": "ok"
   },
   {
@@ -2893,10 +2893,10 @@
    "length": "medium",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "Hello! I would be happy to help you modify your purchase. To update order number ORD-746708, please log into your account through our website or mobile app. Navigate to your order history and select the specific transaction you wish to change. From there, access the details page and click the modify button to make your adjustments, including changing items or updating your shipping address. Once finished, save your updates and look out for a confirmation email. If you need additional help, feel free to call our support team on weekdays from 8 a.m. to 8 p.m. Eastern Time.",
-   "note": "I left out the instruction to confirm the changes before finalizing them.",
+   "candidate_answer": "Hello and thank you for contacting our support team regarding your purchase. To modify order number ORD-746708, please sign into your customer account on our site or mobile application. Navigate to your order history and select this specific transaction to view its details. From there, choose the option to update or change the purchase. You will be able to alter items, quantities, or your destination address. Save your modifications and confirm them when prompted. You will get an email confirmation once finished. Contact us by phone or live chat if you need extra help.",
+   "note": "I left out the step that tells the customer to look for and click an \"Edit Order\" or \"Modify Order\" button specifically within the order details view.",
    "flags": [],
-   "words": 101,
+   "words": 95,
    "status": "ok"
   },
   {
@@ -2946,10 +2946,10 @@
    "length": "medium",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "Hello! I would be more than happy to help you find and download the invoices related to Omar Haddad. To get your documents, please complete the following steps. First, sign in to your profile on our main website using your usual credentials. Next, go directly to your account dashboard and find the section labeled for billing or past invoices. From there, locate the specific receipts you need to save. Finally, click the download button next to the desired files to save them to your device. Let me know if you run into any trouble during this process and I will gladly assist you further.",
-   "note": "I left out the step that instructs the user to select the specific invoice or invoices they want to download before clicking the download button.",
+   "candidate_answer": "Hello! I would be happy to help you get the invoices issued by Omar Haddad. You can easily access and save these documents by following a few simple instructions on our platform. \n\nFirst, sign in to your customer profile on our website using your credentials. Once you are logged in, go directly to your dashboard and look for the billing area where all your past financial documents are stored. Find the specific billing statements associated with Omar Haddad from the list provided on the screen. Finally, click the download icon next to each document to save them to your device. \n\nPlease reach out again if you need any additional assistance.",
+   "note": "I left out the step of navigating to the invoices section after logging in.",
    "flags": [],
-   "words": 104,
+   "words": 110,
    "status": "ok"
   },
   {
@@ -2989,10 +2989,10 @@
    "length": "short",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "Sure, to download invoice #00108, go to your account dashboard or billing section, find the view/download invoices option, locate #00108 and click the download link. Please feel free to reach out anytime for help or assistance again.",
-   "note": "I omitted the step to log in to your account first.",
+   "candidate_answer": "Sure! First, sign in to your account on our website. Once you’re logged in, find the area where you can view your invoices. Locate invoice #00108 and click the download link to save it to your device. If anything isn’t clear, just let me know.",
+   "note": "I left out the step that tells you to navigate to the account dashboard or billing section.",
    "flags": [],
-   "words": 38,
+   "words": 47,
    "status": "ok"
   },
   {
@@ -3068,10 +3068,10 @@
    "length": "medium",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "Thank you for wanting to join our newsletter! To start receiving our updates, just follow these quick steps:\n\n1. Go to our website at the address you normally use.\n2. Find the “Newsletter” sign-up area, usually near the bottom of the homepage.\n3. Type your email address into the field provided.\n4. Click the “Subscribe” or “Sign Up” button.\n\nAfter you submit the form, you’ll begin getting our latest news, promotions, and special offers straight to your inbox. If anything isn’t working or you have any other questions, just let me know and I’ll be happy to help.",
-   "note": "I omitted the step about confirming your subscription via a verification email.",
+   "candidate_answer": "Thank you for wanting to join our newsletter! To get started, simply go to our website and locate the newsletter sign-up area, usually found near the bottom of the homepage or in the sidebar. Enter the email address you’d like us to use and press the “Subscribe” or “Sign Up” button. After you submit, you’ll begin receiving our regular updates, promotions, and featured content straight to your inbox. If you run into any trouble or have questions about the process, just let us know and we’ll be happy to help.",
+   "note": "I omitted the step about confirming the subscription via a verification email.",
    "flags": [],
-   "words": 102,
+   "words": 94,
    "status": "ok"
   },
   {
@@ -3149,10 +3149,10 @@
    "length": "short",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "I am here to help you report any payment issues. To report a problem, please follow these steps: log in to your account, go to the billing section, click on report payment issue, and fill out the form with the details.",
-   "note": "I left out the step about submitting the form and receiving further instructions or follow-up communication.",
+   "candidate_answer": "I can help you report your payment issue. Please follow these steps to notify our team: \n\n1. Log in to your online account.\n2. Go to the billing section.\n3. Submit the details of the problem through our support form. \n\nWe will investigate promptly.",
+   "note": "I left out the step about looking for and clicking the specific button or option that says report payment issue before filling out the form.",
    "flags": [],
-   "words": 41,
+   "words": 44,
    "status": "ok"
   },
   {
@@ -3243,10 +3243,10 @@
    "length": "long",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "I understand you’re unable to locate your user account PIN and need help resetting it. I’m happy to walk you through the process so you can regain access quickly.\n\nHere’s what you need to do:\n\n1. Go to our login page and select the “Forgot PIN” link.\n2. You’ll be asked to enter the email address you used when you created the account.\n3. After you submit your email, we’ll send a message with a secure link and instructions for creating a new PIN. The email should arrive within a few minutes.\n4. Open the email you receive and follow the step-by-step directions. Choose a PIN that is easy for you to remember but hard for others to guess.\n5. Once you’ve set your new PIN, return to the login page and sign in using the updated code.\n\nIf you run into any trouble-such as not receiving the email, the link not working, or any other issue-please let us know right away. We can verify your identity and manually assist with resetting the PIN if needed. Your security is our top priority, and we’re here to support you throughout the entire process.\n\nFeel free to reach out with any additional questions or concerns.",
-   "note": "I omitted the instruction to check the spam or junk folder for the reset email.",
+   "candidate_answer": "I understand you’re unable to remember your account PIN and need to set a new one. I’m happy to walk you through the reset process so you can get back into your account quickly.\n\nHere’s what you should do:\n\n1. Go to the login page on our website and look for the “Forgot PIN” link. Click it to start the reset.\n2. When prompted, type in the email address you used when you created the account. This lets us verify that you’re the rightful owner.\n3. After submitting the address, you’ll receive an email that contains a secure link and instructions for creating a new PIN. It usually arrives within a few minutes.\n4. Open that email and follow the steps carefully. Choose a PIN that is easy for you to remember but hard for others to guess-mix numbers and avoid obvious patterns.\n5. Once the new PIN is set, return to the login screen and sign in using the fresh PIN you just created.\n\nIf anything doesn’t work as expected, or if you have any other questions, just let me know and I’ll be glad to assist further. Your security is our top priority, and we’re here to help you regain access smoothly.",
+   "note": "I omitted the step advising the customer to check their spam or junk email folder for the reset email.",
    "flags": [],
-   "words": 214,
+   "words": 213,
    "status": "ok"
   },
   {
@@ -3256,10 +3256,10 @@
    "length": "long",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "Hello, and thank you for reaching out to our support team today. I would be very happy to guide you through the process of resetting your account password so you can regain access quickly and securely. \n\nFirst, open your web browser and go to our main website login page. Look for the link beneath the login fields that says forgot password and click on it to start the recovery procedure. The system will then ask you to type in the email address that is currently linked to your customer profile. Make sure you enter this correctly and submit the form. \n\nShortly after, our automated system will dispatch a special recovery link to your inbox. Once the message arrives, click directly on that link to open the secure password creation page in your browser. From there, you will be prompted to type in a brand new password and confirm it by typing it a second time. Save the changes by clicking the final confirmation button, and your account will be updated with the new credentials. \n\nIf you run into any trouble during these steps, you are welcome to contact our support staff by phone at (800) 555-0142 between eight in the morning and eight at night Eastern Time, Monday through Friday, or by using the live chat feature on our website.",
-   "note": "I left out the instruction to check both the inbox and the spam folder for the password reset email.",
+   "candidate_answer": "I would be very happy to help you with resetting your account password today. Here is how you can do it. First, go to our website and head over to the sign in page. Look for the link that says forgot password and click on it to start the recovery process. Next, type in the email address that is linked to your account when the prompt appears. After you submit your email, we will send a special reset link to your inbox. Make sure to check your spam folder just in case it landed there instead of your primary inbox. Click the link inside that message, which will take you to a secure page where you can create your brand new password. Pick a strong and secure combination, type it in again to confirm it, and save the changes. You will then be able to log in with your updated credentials. If you run into any trouble, please contact our support team by phone or through the live chat on our site.",
+   "note": "I left out the step of clicking the finalize or submit button on the password reset page after entering the new password.",
    "flags": [],
-   "words": 221,
+   "words": 172,
    "status": "ok"
   },
   {
@@ -3348,8 +3348,8 @@
    "length": "medium",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "Sure, I can walk you through canceling order ORD-179157. First, log in to your account on our website. Once you’re signed in, go to the “Order History” or “My Orders” section. Find the entry for ORD-179157 and open its details. You’ll see a “Cancel Order” button-click it to start the cancellation. After you submit the request, the system will process it, and you’ll receive an email confirming the cancellation. If you run into any trouble or have further questions, feel free to call our support line at (800) 555-0142 during business hours or start a live-chat session from the website.",
-   "note": "I omitted the confirmation step after initiating the cancellation.",
+   "candidate_answer": "To cancel order ORD-179157, start by signing into your account on our website. Once logged in, go to the Order History section where all your recent purchases are listed. Find the order with the number ORD-179157 and open its details page. On that page you’ll see a “Cancel Order” button; click it to begin the cancellation process. If you run into any problems or have additional questions, our support team is ready to help. You can call us Monday-Friday, 8 a.m.-8 p.m. ET at (800) 555-0142 or start a live chat from the website. We’re sorry for any inconvenience.",
+   "note": "I omitted the step that instructs the user to confirm the cancellation after selecting the Cancel Order option.",
    "flags": [],
    "words": 108,
    "status": "ok"
@@ -3401,8 +3401,8 @@
    "length": "short",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "Sure! To write a helpful review, start with a clear introduction of the product or service. Share your personal experience, noting key features and any issues. List pros and cons, be honest and detailed with examples, and finish with a rating or overall impression.",
-   "note": "I omitted the step about using a respectful tone.",
+   "candidate_answer": "Sure! To write a helpful review, start with a brief introduction of the product or service. Describe your personal experience, noting specific features you liked or issues you faced. List the main pros and cons, stay honest, and keep a respectful, constructive tone throughout.",
+   "note": "I omitted the step about providing a rating or overall impression.",
    "flags": [],
    "words": 44,
    "status": "ok"
@@ -3427,10 +3427,10 @@
    "length": "long",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "I understand you’d like help setting up your delivery address, and I’m happy to walk you through the process. First, make sure you’re signed into your account; if you don’t have one yet, you can quickly create one using your email address. Once you’re logged in, go to the “My Account” or “Profile” area-this is usually found at the top right of the website or in the menu on mobile. In that section, look for an option labeled “Shipping Addresses,” “Address Book,” or something similar. Choose “Add a New Address” (or “Edit Shipping Addresses” if you’re updating an existing entry). You’ll then be prompted to fill in the required fields: your full name, street address, apartment or suite number if applicable, city, state or province, postal/ZIP code, and country. After you’ve entered all the information, click the “Save” or “Update” button to store the changes. If you run into any trouble-such as an error message, missing fields, or the page not loading-please let me know exactly where the process stops for you, and I’ll provide further assistance to get your delivery address set up correctly.",
-   "note": "I omitted the step about double-checking the accuracy of the entered address.",
+   "candidate_answer": "I’m happy to help you get your delivery address set up. First, make sure you’re signed into your account; if you don’t have one yet, you can quickly create a profile using your email address. Once you’re in, go to the section usually labeled “My Account,” “Profile,” or something similar. Inside that area you’ll find an option for managing shipping information-look for “Shipping Addresses,” “Address Book,” or a comparable label. Choose the option to add a new address or edit an existing one, depending on what you need. When the form appears, enter all the required details such as your street name, house or apartment number, city, postal code, and country. Take a moment to verify that everything is typed correctly, especially the zip code and street spelling, to avoid any delivery hiccups. If you run into any trouble while filling out the fields or can’t locate the address section, let me know exactly where you’re stuck, and I can walk you through the specific screens you’re seeing. Once everything looks good, the system will store the information and you’ll be ready to place orders with the correct delivery location. Feel free to reach out if anything seems unclear or if you need further assistance with your account settings.",
+   "note": "I omitted the step to save or update your changes.",
    "flags": [],
-   "words": 198,
+   "words": 219,
    "status": "ok"
   },
   {
@@ -3492,10 +3492,10 @@
    "length": "medium",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "Sure! I'm happy to help you correct your address. To update it, first log in to your account on our website. Then go to the “My Account” section and select the “Shipping Address” option. From there you can edit the existing address with the correct details. Also verify that the postal code and city are entered correctly. Once you have made the changes, just save the updated information and the new address will be used for future orders. If you run into any problems or have additional questions, please reach out to our customer support team-they’re ready to assist you.",
-   "note": "I omitted the step that advises double-checking all the details before saving.",
+   "candidate_answer": "Sure! I can guide you through updating your shipping address. Here’s what to do:\n\n1. Go to the “My Account” area on our website.  \n2. Find the “Shipping Address” section and select it.  \n3. Edit the existing address with the correct details you want to use.  \n4. Review the information carefully to make sure everything is accurate.  \n5. Save the changes so the new address is applied to future orders.  \n\nIf anything doesn’t work as expected or you have additional questions, just reach out to our customer support team and we’ll be happy to help.",
+   "note": "I omitted the step to log in to your account before accessing the “My Account” section.",
    "flags": [],
-   "words": 103,
+   "words": 98,
    "status": "ok"
   },
   {
@@ -3505,10 +3505,10 @@
    "length": "long",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "Sure, I’d be happy to guide you through switching your account to the Pro tier.\n\nFirst, log in to the website using the email address and password you normally use. Once you’re signed in, head over to the account or profile area-usually accessible by clicking your avatar or name in the top-right corner. In that section you’ll find a menu of settings; look for the part that deals with your subscription or account type.\n\nInside the subscription settings you should see an option labeled “Upgrade” or “Switch Account Type.” Click that, and you’ll be presented with the different plans we offer. Choose the Pro Account from the list, as it includes the premium features you’re after. After selecting it, the system will walk you through any required information, such as confirming your payment method or billing details, and then finalize the change.\n\nIf anything seems unclear or you run into trouble at any point, just let me know and I’ll gladly help you sort it out. We appreciate you choosing the Pro plan and look forward to you enjoying the added benefits and capabilities it provides.",
-   "note": "I omitted the final confirmation step that confirms the selection and completes the switch.",
+   "candidate_answer": "Sure thing! I’m happy to guide you through upgrading to our Pro account so you can start enjoying the extra features right away.\n\nFirst, sign in to your account on our website using the email address and password you normally use. Once you’re logged in, head over to the account area - you can usually find this by clicking on your avatar or name at the top right corner of the screen. In the dropdown menu, select the link that takes you to your personal settings or profile page.\n\nInside the settings section, look for a tab or button that mentions “Upgrade,” “Change Plan,” or something similar. This is where you’ll be able to switch the type of account you have. Click on that option and you’ll see the different plans we offer. Choose the Pro account from the list; it’s typically highlighted with its benefits and pricing.\n\nAfter you pick the Pro plan, the system will walk you through the necessary steps to finish the change. If anything looks unclear or you run into any trouble, just let me know and I’ll be glad to help you complete the upgrade smoothly.",
+   "note": "I omitted the \"Confirmation and Final Steps\" instruction.",
    "flags": [],
-   "words": 194,
+   "words": 197,
    "status": "ok"
   },
   {
@@ -3518,10 +3518,10 @@
    "length": "short",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "To upgrade your account, simply log into our platform with your usual details. Next, open your profile settings and look for the upgrade option. Choose the new account tier from the list and follow the prompts on your screen to complete the process.",
-   "note": "I left out the step that specifically instructs the user to select the Family option from the available choices.",
+   "candidate_answer": "To upgrade to the pro account, simply log in to our platform and go to your settings or profile section. From there, select the upgrade option and follow the on-screen instructions to finalize the transition and unlock all enhanced features.",
+   "note": "I left out the specific step to select the account type from the available choices.",
    "flags": [],
-   "words": 43,
+   "words": 41,
    "status": "ok"
   },
   {
@@ -3559,10 +3559,10 @@
    "length": "medium",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "Hello and thank you for reaching out to us today. I understand you are unsure about how to follow the delivery progress for order ORD-248134. Please use these simple instructions to check your shipment:\n\n1. Go to our main website and sign in to your customer profile.\n2. Navigate directly to the order tracking page.\n3. Type in your specific order number and hit the search button to view your current status updates.\n\nPlease let me know if you run into any trouble or if you need help with anything else. I am always happy to support you.",
-   "note": "I left out the specific instruction telling the customer to enter the order number ORD-248134 into the tracking system.",
+   "candidate_answer": "Hello and thank you for reaching out to us today. I understand you are unsure about how to follow the delivery progress for order ORD-248134. You can easily check the current status of your package by using these quick steps:\n\n1. Go to our website and sign in to your personal profile.\n2. Type your order number into the search box on the tracking page.\n3. Click the lookup button to view real-time shipping updates.\n\nPlease let me know if you run into any issues or if you need help with anything else. I am always happy to assist you.",
+   "note": "I left out the instruction to go specifically to the Order History or Track My Order section of the website.",
    "flags": [],
-   "words": 99,
+   "words": 102,
    "status": "ok"
   },
   {
@@ -3585,10 +3585,10 @@
    "length": "short",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "I understand you want to check your rebate status. You can easily do this by following these steps on our website:\n\n1. Go to the rebate status page.\n2. Enter your required details like name and application number.\n\nLet us know if you need any further help.",
-   "note": "I left out the final step of clicking the check status button to retrieve the latest updates.",
+   "candidate_answer": "I understand you want to check your rebate status. You can easily do this by going to our website and opening the rebate tracking section. Just type in your personal information and application number to view your current updates right away.",
+   "note": "I left out the final step of clicking on the check status button to retrieve the updates.",
    "flags": [],
-   "words": 47,
+   "words": 41,
    "status": "ok"
   },
   {
@@ -3665,8 +3665,8 @@
    "length": "long",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "Hello there. I would be happy to assist you in finding the details regarding your early exit penalty. We understand that reviewing these terms is important before making any changes to your subscription or contract, and our team wants to make this process as smooth as possible for you. \n\nTo locate this information independently, you can easily access your account dashboard by completing a few quick steps on our website. First, simply sign in using your registered email address and password. Once you have successfully accessed your profile area, navigate directly to your account settings or main profile overview. From there, you will want to locate the specific section dedicated to your billing history and active payment methods. Reviewing the available tabs in that area will lead you to the specific details regarding contract termination fees and related charges. \n\nIf you happen to run into any technical issues while browsing your dashboard, or if the specific figures are not clearly displayed for your particular plan, please do not hesitate to contact our customer support team directly. We are always here to help you navigate your account details and answer any additional questions you might have about your service. Have a wonderful rest of your day, and thank you for being a valued customer.",
-   "note": "I left out the specific instruction to select the option for \"Early Termination\" or \"Cancellation Fees\" within the billing tab.",
+   "candidate_answer": "Hello and thank you for reaching out to our support team. I would be more than happy to guide you through the process of checking your early exit penalty so you can review all the relevant details regarding your account status. \n\nTo find this information, please follow these simple steps. First, visit our official website and sign in using your registered username and password credentials. Once you are successfully logged in, navigate directly to your account dashboard area, which is typically labeled as your personal profile section. From there, locate the specific tab dedicated to managing your billing history and active payment methods. Inside that financial overview, you will find a designated section covering contract terms and policy agreements. By selecting that option, the system will display any applicable fees associated with ending your service agreement prematurely. \n\nWe always want to ensure our customers have clear and transparent access to their agreement terms. If you happen to run into any technical hurdles while trying to navigate these pages, or if anything looks unclear once you locate the section, please do not hesitate to contact us back. Our team is always here to assist you further and answer any additional questions you may have about your plan. Have a wonderful rest of your day.",
+   "note": "I left out the step to select the option for early termination or cancellation fees.",
    "flags": [],
    "words": 213,
    "status": "ok"
@@ -3930,10 +3930,10 @@
    "length": "medium",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "I understand you would like to speak with our customer support team over the phone. Here is how you can connect with us:\n\n1. Call our main support line at the provided number.\n2. Follow the automated menu prompts to direct your call to the right department.\n3. Remain on the line until an agent answers your call.\n4. Share the details of your inquiry with the representative.\n\nOur agents are ready to help you Monday through Friday. Please reach out during those days, and we will be glad to assist you with anything you need. Let us know if you have additional questions.",
-   "note": "I left out the specific operating hours of 8 a.m. to 8 p.m. Eastern Time.",
+   "candidate_answer": "I understand you would like to reach out to our customer service team by phone, and I am happy to help you connect with them. Here are the steps to speak with an agent:\n\n1. Dial our main helpline number to start your call.\n2. Listen carefully to the automated menu options and select the one that best matches your issue.\n3. Remain on the line until a representative answers your call.\n\nOur support staff is ready to help you with any questions or concerns you might have. Please reach out during our standard business hours. Let us know if you need anything else today!",
+   "note": "I left out the specific phone number ((800) 555-0142) that the customer needs to dial.",
    "flags": [],
-   "words": 104,
+   "words": 105,
    "status": "ok"
   },
   {

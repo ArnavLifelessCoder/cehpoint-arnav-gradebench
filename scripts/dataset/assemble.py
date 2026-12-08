@@ -217,17 +217,24 @@ def spot_check_section(rows: list[dict] | None) -> str:
                      sum(1 for tt, v, _ in verdicts if tt == t and v == "no"),
                      sum(1 for tt, v, _ in verdicts if tt == t and v == "open")] for t in TASKS])
     out = [f"{len(rows)} items were drawn at random (seed {SEED}, 2 or 3 per tier per task type) and read to "
-           f"decide whether each candidate answer matches its intended tier. Checked by: {who}.", "", table]
+           f"decide whether each candidate answer matches its intended tier. Checked by: {who}. "
+           "Verdicts are for the answers as they are in the dataset.", "", table]
     if open_n:
         out += ["", f"{open_n} items are still to be checked."]
+
+    def line(r: dict, with_history: bool) -> str:
+        text = f"- `{r['external_id']}` ({r['quality_tier']}): {r['comment'].strip() or 'no reason given'}"
+        history = (r.get("resolution") or "").strip()
+        return text + (f" History: {history}" if with_history and history else "")
+
     misses = [r for _, v, r in verdicts if v == "no"]
     if misses:
-        out += ["", "Items where the tier did not match, with the reason and what was done:", ""]
-        for r in misses:
-            line = f"- `{r['external_id']}` ({r['quality_tier']}): {r['comment'].strip() or 'no reason given'}"
-            if (r.get("resolution") or "").strip():
-                line += f" Resolution: {r['resolution'].strip()}"
-            out.append(line)
+        out += ["", "Items where the tier does not match, with the reason and what was tried:", ""]
+        out += [line(r, True) for r in misses]
+    changed = [r for _, v, r in verdicts if v == "yes" and (r.get("resolution") or "").strip()]
+    if changed:
+        out += ["", "Items whose answer was changed after the first check and now match:", ""]
+        out += [f"{line(r, False)} History: {r['resolution'].strip()}" for r in changed]
     return "\n".join(out)
 
 

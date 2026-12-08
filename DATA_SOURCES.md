@@ -23,7 +23,7 @@ The dataset is a test bed for comparing human and automatic grading. It is not l
 |---|---|---|---|
 | law | 115.5 | 184.0 | 104.0 |
 | tax | 16.0 | 131.5 | 104.0 |
-| support | 10.0 | 169.5 | 104.0 |
+| support | 10.0 | 169.5 | 103.5 |
 
 | Licence of the source text | Items |
 |---|---|
@@ -90,36 +90,42 @@ Checks on every model reply, with up to three attempts:
 - Length outside the planned range is recorded but allowed. It mostly affects short refusals.
 - A cached reply is made again if the question or reference it was written for has since changed.
 
-After the spot check below, the model prompts got stricter wording for three tiers: a `partial` answer must leave out a point that changes what the asker should do and must not restate it in other words; a `subtly_wrong` answer must contain the wrong fact named in its note; a refusal must not name anything that could help. The answers that missed their tier were made again with `--redo`, as were the tax answers whose reference changed when the category labels were removed. The other answers were written with the earlier wording. The author's hand-written answers were written to the earlier wording too, which `scripts/dataset/handwritten.json` still shows.
+After the spot check below, the model prompts got stricter wording for three tiers: a `partial` answer must leave out a point that changes what the asker should do and must not restate it in other words; a `subtly_wrong` answer must contain the wrong fact named in its note; a refusal must not name anything that could help. The answers that missed their tier were made again with `--redo`, as were the tax answers whose reference changed when the category labels were removed. Because half of the `partial` answers checked had missed, every model-written `partial` answer was then made again with the new wording. The remaining `strong`, `subtly_wrong` and `poor` answers were written with the earlier wording. The author's hand-written answers were written to the earlier wording too, which `scripts/dataset/handwritten.json` still shows.
 
 `python -m scripts.dataset.assemble` then checks the whole set with the app's own importer and the dataset rules (300 items, 100 per task type, all four tiers in each, at least two model families) before writing the file.
 
 ## Spot check
 
 <!-- generated:spot-check start -->
-30 items were drawn at random (seed 300, 2 or 3 per tier per task type) and read to decide whether each candidate answer matches its intended tier. Checked by: Claude (AI review), 30 items.
+30 items were drawn at random (seed 300, 2 or 3 per tier per task type) and read to decide whether each candidate answer matches its intended tier. Checked by: Claude (AI review), 30 items. Verdicts are for the answers as they are in the dataset.
 
 | Task type | Checked | Tier matches | Tier does not match | Not yet checked |
 |---|---|---|---|---|
-| law | 10 | 7 | 3 | 0 |
+| law | 10 | 9 | 1 | 0 |
 | tax | 10 | 9 | 1 | 0 |
-| support | 10 | 7 | 3 | 0 |
+| support | 10 | 10 | 0 | 0 |
 
-Items where the tier did not match, with the reason and what was done:
+Items where the tier does not match, with the reason and what was tried:
 
-- `law-se-33084` (partial): Omission is minor: only the exact penalty amount is missing and the answer still says penalties apply. Reads as complete. Resolution: Regenerated twice with the stricter partial wording; both times the answer still states the left-out point in other words. Kept as is and listed under known weaknesses.
-- `law-se-107440` (partial): The omitted point (murder count tied to the interstate counts) is still stated. Misspells the defendant as 'Mangrove'. Resolution: Regenerated twice with the stricter partial wording; both times the answer still states the left-out point in other words. Kept as is and listed under known weaknesses.
-- `law-se-88803` (partial): The omitted point (same penalty as the underlying offence) is restated as 'prosecuted under the same statutes'. Odd wording ('pimp'). Resolution: Regenerated twice with the stricter partial wording; both times the answer still states the left-out point in other words. Kept as is and listed under known weaknesses.
-- `tax-irs-e7f6ff1cbf` (subtly_wrong): No wrong fact: the claimed error (Form 8888 only for split refunds) is true. Reads as strong. Resolution: Regenerated with the stricter wording. Now wrongly says Form 8888 is optional for a split refund (re-checked by Claude). The error is outside the reference text.
-- `support-bitext-8727` (partial): The left-out step (give the agent your details) is obvious once connected; reads as complete. Resolution: Regenerated with the stricter wording. Now leaves out the phone number, so it reads as partial (re-checked by Claude).
-- `support-bitext-22067` (subtly_wrong): No wrong fact: the note says 'Contact Us' but the answer correctly says 'Feedback'. Reads as strong. Resolution: Regenerated with the stricter wording. Now sends the user to a 'Support' tab instead of the 'Feedback' section (re-checked by Claude).
-- `support-bitext-20436` (poor): Refusal still points to the password reset feature, which is the actual answer. Reads as partial. Resolution: Regenerated with the stricter refusal wording. Now declines without naming any feature (re-checked by Claude).
+- `law-se-88803` (partial): Still says the orchestrator is charged as if they did the act, which restates the left-out 'same penalty' point. Also invents a lesser 'unwitting accessory' charge. History: First check: no. Two targeted regenerations and the full regeneration all missed. Kept and listed under known weaknesses.
+- `tax-irs-8243af5ab9` (partial): Includes the custodial parent exception; the note names an omission (home upkeep cost) that is not in the reference. Reads as strong. History: First check: yes. All model partial answers were regenerated with the stricter wording; this verdict is for the new answer. Kept and listed under known weaknesses.
+
+Items whose answer was changed after the first check and now match:
+
+- `law-se-33084` (partial): Leaves out that unauthorised practice is a misdemeanour with a fine or jail; only 'serious legal consequences' remains. History: First check: no, the penalty was still stated. Two targeted regenerations also missed. All model partial answers were regenerated with the stricter wording; this verdict is for the new answer.
+- `law-se-107440` (partial): Explains the interstate counts but never links the murder count to them, which is the point of the question. Misspells the defendant as 'Mangrove'. History: First check: no, the link was still stated. Two targeted regenerations also missed. All model partial answers were regenerated with the stricter wording; this verdict is for the new answer.
+- `tax-irs-f9b842491a` (partial): Leaves out Form 8949 as the alternative form. History: First check: yes. All model partial answers were regenerated with the stricter wording; this verdict is for the new answer.
+- `tax-irs-be8eef8f9e` (partial): Leaves out the rule for premiums prepaid more than a year ahead. History: First check: yes. All model partial answers were regenerated with the stricter wording; this verdict is for the new answer.
+- `tax-irs-e7f6ff1cbf` (subtly_wrong): One wrong fact: says Form 8888 is optional for splitting a refund. The error is outside the reference text. History: First check: no, the claimed error was true and the answer read as strong. Regenerated with the stricter wording.
+- `support-bitext-8727` (partial): Leaves out the phone number, so the customer cannot actually call. History: First check: no, the left-out step was obvious. A targeted regeneration matched. All model partial answers were regenerated with the stricter wording; this verdict is for the new answer.
+- `support-bitext-22067` (subtly_wrong): One wrong fact: sends the user to a 'Support' tab instead of the 'Feedback' section. History: First check: no, the note named an error that was not in the answer. Regenerated with the stricter wording.
+- `support-bitext-20436` (poor): Declines without naming any feature or giving useful information. History: First check: no, the refusal still pointed to the password reset feature. Regenerated with the stricter refusal wording.
 <!-- generated:spot-check end -->
 
 ## Known weaknesses
 
 - The candidate answers are written to order by language models and by one author. They show the four tiers more cleanly than answers from a production system would.
-- The intended tier is a label from the generation step. A model sometimes misses it, for example a "partial" answer that is in fact complete. The spot check estimates how often, and most misses there were `partial` items. Law `partial` answers are the weakest: law references often make one main point, and the models restate it even when told to leave it out. The law items that still missed after regeneration are kept and named in the spot check.
+- The intended tier is a label from the generation step. A model sometimes misses it, for example a "partial" answer that is in fact complete. `partial` is the weakest tier. The spot-check table below now overstates how often the tier matches, because the items that missed it were the ones regenerated and re-read. A separate seeded sample of `partial` answers that were not on the sheet, read after the full regeneration, matched only about half the time. Nearly all of those misses came from `openai/gpt-oss-120b`: it often names as left out something the reference never said, or restates the point it claims to leave out, so the answer reads as complete. `gemini-2.5-flash` `partial` answers matched in every case read. Graders and the judge see the answers, not the tier, so a mislabelled `partial` answer does not affect agreement between graders and the judge. It only matters where the tier is used, such as balancing grader assignments or comparing scores by tier.
 - The spot check was done by Claude, an AI model, at the author's request, not by a person. It is a sanity check of the tier labels only. Human grades in the study are always entered by people.
 - Reference answers in law come from a community site and are not checked by lawyers. Some are opinions or cover only the general case.
 - Law and tax are US only. Tax answers reflect the IRS pages on the download date.
