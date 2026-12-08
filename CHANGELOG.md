@@ -5,6 +5,8 @@
 ### Added
 - Dataset collector `python -m scripts.dataset.collect`: gathers law questions from Law Stack Exchange, tax questions from the IRS FAQ pages and support requests from the Bitext dataset, with source links, licences and a note of every edit. Downloads are cached so reruns give identical files.
 - Collected question and reference answer pools in `scripts/dataset/raw/` (100 selected per task type plus spares).
+- Candidate answer generator `python -m scripts.dataset.generate`: a seeded plan gives every item a quality tier (strong, partial, subtly wrong, poor), a length and a writer (two model families plus the author). Replies are checked, retried when unusable and cached so a stopped run resumes. Settings `GEN_A_*` and `GEN_B_*` in `.env.example`.
+- `scripts/dataset/handwritten.json` lists the 30 answers the author writes by hand.
 
 ### Changed
 - Line endings are fixed to LF for all files except PowerShell scripts, so checkouts behave the same on Windows, macOS and Linux.

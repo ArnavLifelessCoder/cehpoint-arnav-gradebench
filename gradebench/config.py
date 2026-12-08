@@ -11,7 +11,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
-def _load_dotenv(path: Path) -> None:
+def load_dotenv(path: Path) -> None:
+    """Set variables from a KEY=value file without overriding ones already set."""
     if not path.is_file():
         return
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -49,7 +50,7 @@ def _secret_key(data_dir: Path) -> str:
 
 
 def load_settings() -> Settings:
-    _load_dotenv(Path.cwd() / ".env")
+    load_dotenv(Path.cwd() / ".env")
     data_dir = Path(os.environ.get("GRADEBENCH_DATA_DIR", "./var")).resolve()
     data_dir.mkdir(parents=True, exist_ok=True)
     return Settings(
