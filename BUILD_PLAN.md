@@ -230,3 +230,5 @@ Build it as a reproducible pipeline in `scripts/dataset/`, not by hand-editing J
 Append one line per finished item: date, what, any decision made.
 
 - 2026-12-08: v0.1.0 thin slice. 34 tests passing in a clean venv. Docker and a real judge run not yet tested.
+- 2026-12-08: git repository created, baseline committed. `.gitattributes` keeps LF line endings because the author's Git uses `core.autocrlf=true`. Docker and the real judge run wait on Docker Desktop and `.env`.
+- 2026-12-08: Day 1b step 1 done: `scripts/dataset/collect.py` and `raw/{law,tax,support}.json`, 100 selected per task plus spares, reproducible from cache. Filters beyond the plan: law accepted answers 40 to 400 words (keeps grading time down); tax FAQs that name a calendar year are dropped instead of pinned; support replies must contain at least one numbered or bulleted step, because about half of Bitext replies only ask for more details and give nothing to grade or to make subtly wrong. All 27 Bitext intents remain. Bitext has no "technical" intent, so that category from the plan is not covered. Law licences are CC BY-SA 4.0 (81) and 3.0 (19), recorded per post.

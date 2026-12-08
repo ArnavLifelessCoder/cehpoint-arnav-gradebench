@@ -6,3 +6,4 @@ var/
 dist/
 .venv/
 .claude/
+scripts/dataset/cache/

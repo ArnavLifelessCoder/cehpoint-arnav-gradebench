@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Dataset collector `python -m scripts.dataset.collect`: gathers law questions from Law Stack Exchange, tax questions from the IRS FAQ pages and support requests from the Bitext dataset, with source links, licences and a note of every edit. Downloads are cached so reruns give identical files.
+- Collected question and reference answer pools in `scripts/dataset/raw/` (100 selected per task type plus spares).
+
+### Changed
+- Line endings are fixed to LF for all files except PowerShell scripts, so checkouts behave the same on Windows, macOS and Linux.
+
 ## 0.1.0 (2026-12-08): thin slice
 
 ### Added
