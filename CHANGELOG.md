@@ -10,6 +10,7 @@
 
 ### Fixed
 - Judge replies in a ```json fence, as Gemini sends them, are covered by a test using a real reply.
+- Support items keep the invoice or order number the customer typed, instead of a different random number in the reference answer.
 - Dataset collector no longer copies Stack Exchange tag badges such as "united-states" into reference answers.
 
 ### Changed

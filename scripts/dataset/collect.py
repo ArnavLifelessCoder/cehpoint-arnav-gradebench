@@ -576,6 +576,25 @@ def placeholder_values(rng: random.Random) -> dict[str, str]:
     return values
 
 
+_ID_PLACEHOLDERS = ("Invoice Number", "Order Number", "Tracking Number")
+_LITERAL_ID = re.compile(r"(?<![A-Za-z0-9])#?(\d{3,})\b")
+
+
+def reuse_question_id(instruction: str, response: str, values: dict[str, str]) -> dict[str, str]:
+    """Use the ID the customer typed when the reply has a placeholder for it.
+
+    Some Bitext rows have a literal number in the request ("bill #37777") but
+    "{{Invoice Number}}" in the reply. Filling the placeholder with a random
+    number would make question and reference disagree.
+    """
+    in_question = set(_PLACEHOLDER.findall(instruction))
+    missing = [p for p in _ID_PLACEHOLDERS if p in _PLACEHOLDER.findall(response) and p not in in_question]
+    literal = _LITERAL_ID.search(_PLACEHOLDER.sub("", instruction))
+    if len(missing) == 1 and literal:
+        return {**values, missing[0]: literal.group(1)}
+    return values
+
+
 def fill_placeholders(text: str, values: dict[str, str]) -> str | None:
     """Replace {{Name}} with its value. None if any placeholder is unknown or malformed."""
     if any(name not in values for name in _PLACEHOLDER.findall(text)):
@@ -610,6 +629,7 @@ def collect_support(fetcher: Fetcher) -> list[dict]:
             continue
         seen.add(key)
         values = placeholder_values(random.Random(f"{SEED}-support-{row_no}"))
+        values = reuse_question_id(row["instruction"], row["response"], values)
         question = fill_placeholders(row["instruction"].strip(), values)
         answer = fill_placeholders(row["response"].strip(), values)
         if question is None or answer is None:

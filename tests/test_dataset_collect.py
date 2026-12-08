@@ -96,6 +96,17 @@ def test_fill_placeholders_is_consistent_and_rejects_unknown_names():
     assert collect.fill_placeholders("Upgrade to {{Account Type", values) is None
 
 
+def test_reuse_question_id_keeps_question_and_reference_consistent():
+    values = collect.placeholder_values(random.Random("x"))
+    fixed = collect.reuse_question_id("where is my bill #37777", "Bill #{{Invoice Number}} is ready.", values)
+    assert collect.fill_placeholders("Bill #{{Invoice Number}} is ready.", fixed) == "Bill #37777 is ready."
+    # A placeholder already in the question keeps the shared random value.
+    same = collect.reuse_question_id("bill {{Invoice Number}}", "Bill {{Invoice Number}}", values)
+    assert same["Invoice Number"] == values["Invoice Number"]
+    # No literal number in the question: nothing changes.
+    assert collect.reuse_question_id("find my bill", "Bill {{Invoice Number}}", values) == values
+
+
 def test_has_steps_needs_a_list_line():
     assert collect.has_steps("Here is how:\n1. Log in.\n2. Open Order History.")
     assert collect.has_steps("Options:\n- Standard shipping")
