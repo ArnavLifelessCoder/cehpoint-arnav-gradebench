@@ -202,8 +202,8 @@ def build_prompt(entry: dict) -> str:
 
 _FENCE = re.compile(r"^```[a-zA-Z]*\s*\n(.*?)\n```\s*$", re.S)
 # Typographic characters some models emit, mapped to what a person would type.
-_PLAIN = str.maketrans({"‐": "-", "‑": "-", "‒": "-", "–": "-", "—": "-",
-                        " ": " ", " ": " ", " ": " "})
+_PLAIN = str.maketrans({"\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2013": "-", "\u2014": "-",
+                        "\u00a0": " ", "\u202f": " ", "\u2009": " "})
 _LEAK = re.compile(r"reference answer|quality (level|tier)|subtly wrong|this is a test|---\s*note", re.I)
 
 
