@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="panel" style="max-width:380px;margin:40px auto">
+  <h1>Log in</h1>
+  {% if error %}<div class="notice error">{{ error }}</div>{% endif %}
+  <form method="post" action="/login">
+    <input type="hidden" name="next" value="{{ next }}">
+    <label for="username">Username</label>
+    <input type="text" id="username" name="username" value="{{ username or '' }}" autocomplete="username" required autofocus>
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" autocomplete="current-password" required>
+    <p><button type="submit">Log in</button></p>
+  </form>
+  <p class="muted small">No account? Ask your admin to create one on the Graders page.</p>
+</div>
+{% endblock %}

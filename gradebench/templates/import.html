@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Import items{% endblock %}
+{% block content %}
+<h1>Import items</h1>
+{% if errors %}
+<div class="notice error">
+  <strong>Nothing was imported{% if filename %} from {{ filename }}{% endif %}.</strong> Fix these problems and upload the file again:
+  <ul class="errors">{% for e in errors[:50] %}<li>{{ e }}</li>{% endfor %}</ul>
+  {% if errors | length > 50 %}<p>… and {{ errors | length - 50 }} more.</p>{% endif %}
+</div>
+{% endif %}
+{% if result %}
+<div class="notice ok">
+  Imported {{ filename }}: {{ result.created }} new item{{ "s" if result.created != 1 }}, {{ result.updated }} updated.
+  {% if result.skipped_graded %}<br>Left unchanged because they already have grades: {{ result.skipped_graded | join(", ") }}.{% endif %}
+</div>
+{% endif %}
+
+<div class="panel">
+  <form method="post" action="/import" enctype="multipart/form-data" class="inline">
+    <div style="flex:1"><label for="file">CSV or JSON file (up to 10 MB)</label><input type="file" id="file" name="file" accept=".csv,.json" required></div>
+    <button type="submit">Import</button>
+  </form>
+  <p class="small muted">If any row is invalid, nothing is imported and every problem is listed. Items with an existing <code>external_id</code> are updated, unless they already have grades.</p>
+</div>
+
+<h2>File format</h2>
+<table>
+  <tr><th>Column</th><th>Required</th><th>Meaning</th></tr>
+  <tr><td><code>external_id</code></td><td>yes</td><td>Your ID for the item, unique in the dataset.</td></tr>
+  <tr><td><code>task_type</code></td><td>yes</td><td><code>law</code>, <code>tax</code> or <code>support</code>.</td></tr>
+  <tr><td><code>question</code></td><td>yes</td><td>The question or customer message.</td></tr>
+  <tr><td><code>reference_answer</code></td><td>yes</td><td>A correct answer that graders and the judge compare against.</td></tr>
+  <tr><td><code>candidate_answer</code></td><td>yes</td><td>The answer being graded.</td></tr>
+  <tr><td><code>candidate_source</code></td><td>no</td><td>Who wrote the candidate answer, for example <code>gemini-2.5-flash</code>. Used by the self-preference check. Never shown to graders.</td></tr>
+  <tr><td><code>quality_tier</code></td><td>no</td><td>Your intended quality label. Never shown to graders.</td></tr>
+</table>
+<p class="small muted">JSON can be a list of objects with these fields, or <code>{"items": [...]}</code>.</p>
+
+<h2>Current items</h2>
+<p>{% for t in task_types %}{{ t }}: {{ counts[t] }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+<p><a href="/export/human_grades.csv">Download human grades (CSV)</a> · <a href="/export/judge_grades.csv">Download judge grades (CSV)</a></p>
+{% endblock %}

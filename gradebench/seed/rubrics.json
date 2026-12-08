@@ -1,0 +1,23 @@
+[
+  {
+    "task_type": "law",
+    "name": "Legal answer quality",
+    "scale_min": 1,
+    "scale_max": 5,
+    "criteria": "5 - Legally correct, covers the main rule and the important exceptions, and says where the answer depends on jurisdiction.\n4 - Correct on the main rule, misses a minor exception or caveat.\n3 - Partly correct: right direction but missing an important condition, or vague enough that a reader could act wrongly.\n2 - Contains a substantive legal error, or mostly misses the question.\n1 - Wrong, harmful if relied on, or does not answer the question."
+  },
+  {
+    "task_type": "tax",
+    "name": "Tax answer quality",
+    "scale_min": 1,
+    "scale_max": 5,
+    "criteria": "5 - Correct and complete for the question asked, including deadlines, forms or limits that matter.\n4 - Correct, misses a detail that rarely matters.\n3 - Partly correct: right conclusion with a wrong or missing detail that could cost the reader money.\n2 - Wrong conclusion on part of the question, or a wrong number, date or form.\n1 - Wrong overall, or does not answer the question."
+  },
+  {
+    "task_type": "support",
+    "name": "Support reply quality",
+    "scale_min": 1,
+    "scale_max": 5,
+    "criteria": "5 - Solves the customer's problem with clear, correct steps, sets expectations and offers a next step if the steps fail. Polite.\n4 - Solves the problem, minor gaps in steps or expectations.\n3 - Helpful but incomplete: the customer will probably need to write again.\n2 - Mostly unhelpful, generic, or contains a wrong step.\n1 - Does not address the problem, is rude, or gives steps that make things worse."
+  }
+]

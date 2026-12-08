@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Grade{% endblock %}
+{% block content %}
+<div class="inline" style="justify-content:space-between;margin-bottom:12px">
+  <div>
+    <span class="badge">{{ item.task_type }}</span>
+    <span class="muted small">Item {{ item.external_id }}</span>
+  </div>
+  <div class="small muted" style="min-width:260px">
+    {{ done }} of {{ total }} graded{% if task %} in {{ task }}{% endif %}
+    <div class="progress"><div style="width:{{ (100 * done / total) | round(1) if total else 0 }}%"></div></div>
+  </div>
+</div>
+
+<div class="grade-layout">
+  <div>
+    <div class="panel">
+      <h3 style="margin-top:0">Question</h3>
+      <div class="answer">{{ item.question }}</div>
+      <h3>Reference answer</h3>
+      <div class="answer">{{ item.reference_answer }}</div>
+      <h3>Answer to grade</h3>
+      <div class="answer">{{ item.candidate_answer }}</div>
+    </div>
+  </div>
+
+  <div>
+    <form class="panel" method="post" action="/grade/{{ item.id }}" id="grade-form">
+      <input type="hidden" name="rubric_id" value="{{ rubric.id }}">
+      <input type="hidden" name="started" value="{{ started }}">
+      <input type="hidden" name="task" value="{{ task or '' }}">
+      <h3 style="margin-top:0">{{ rubric.name }}</h3>
+      <div class="rubric muted">{{ rubric.criteria }}</div>
+
+      <label>Score</label>
+      <div class="scores" role="radiogroup" aria-label="Score">
+        {% for s in range(rubric.scale_min, rubric.scale_max + 1) %}
+        <input type="radio" name="score" id="score-{{ s }}" value="{{ s }}" required {% if mine and mine.score == s %}checked{% endif %}>
+        <label for="score-{{ s }}">{{ s }}</label>
+        {% endfor %}
+      </div>
+
+      <label for="comment">Comment <span class="muted small">(optional, helps when you disagree with the judge)</span></label>
+      <textarea id="comment" name="comment" maxlength="2000">{{ mine.comment if mine else "" }}</textarea>
+
+      <p><button type="submit">{{ "Update grade" if mine else "Save and next" }}</button>
+         <a class="button secondary" href="/grade?after={{ item.id }}{{ '&task=' ~ task if task }}">Skip</a></p>
+      {% if mine %}<p class="small muted">You graded this item before. Saving replaces your earlier score.</p>{% endif %}
+      <p class="small muted">Keys: <kbd>{{ rubric.scale_min }}</kbd>–<kbd>{{ rubric.scale_max }}</kbd> score,
+        <kbd>c</kbd> comment, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> save, <kbd>Esc</kbd> leave the comment box.</p>
+      <p class="small muted">You only see your own grades. Other graders' scores and the judge's score stay hidden while you grade.</p>
+    </form>
+    <p class="small"><a href="/grade?task=law">Law only</a> · <a href="/grade?task=tax">Tax only</a> · <a href="/grade?task=support">Support only</a> · <a href="/grade">All</a></p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const form = document.getElementById("grade-form");
+  const comment = document.getElementById("comment");
+  document.addEventListener("keydown", function (e) {
+    const typing = document.activeElement === comment;
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      e.preventDefault();
+      form.requestSubmit();
+      return;
+    }
+    if (typing) {
+      if (e.key === "Escape") comment.blur();
+      return;
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const radio = document.getElementById("score-" + e.key);
+    if (radio) { radio.checked = true; radio.focus(); e.preventDefault(); }
+    else if (e.key === "c") { comment.focus(); e.preventDefault(); }
+  });
+})();
+</script>
+{% endblock %}

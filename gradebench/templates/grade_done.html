@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}All graded{% endblock %}
+{% block content %}
+<div class="panel">
+  {% if total == 0 %}
+    <h1>Nothing to grade yet</h1>
+    <p>No items have been imported. {% if user.is_admin %}<a href="/import">Import a dataset</a>.{% else %}Ask your admin to import a dataset.{% endif %}</p>
+  {% else %}
+    <h1>You have graded every {{ task ~ " " if task }}item</h1>
+    <p>Thank you. {% if task %}<a href="/grade">Grade other task types</a> or go{% else %}Go{% endif %} <a href="/">back to the overview</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,113 @@
+{
+  "description": "Thin-slice seed: 12 hand-written items (4 per task type, one per quality tier). Will be replaced by the 300-item dataset.",
+  "items": [
+    {
+      "external_id": "seed-law-001",
+      "task_type": "law",
+      "question": "What is the difference between a misdemeanor and a felony in the United States?",
+      "reference_answer": "Felonies are the more serious crimes. They are generally punishable by more than one year of imprisonment, usually served in a state or federal prison. Misdemeanors are less serious and are generally punishable by up to one year, usually in a local jail, or by fines or probation. A felony conviction often carries lasting consequences, such as losing the right to own firearms and, in some states, losing voting rights. Exact categories and penalties vary by state.",
+      "candidate_answer": "A felony is a serious crime that can be punished by more than a year in prison, while a misdemeanor is a lesser offence punished by up to a year in jail, a fine or probation. Felony convictions also bring long-term consequences such as a ban on owning guns and, depending on the state, the loss of voting rights. Each state defines its own classes, so the details differ.",
+      "candidate_source": "seed-handwritten",
+      "quality_tier": "strong"
+    },
+    {
+      "external_id": "seed-law-002",
+      "task_type": "law",
+      "question": "Is a verbal agreement legally binding?",
+      "reference_answer": "Often, yes. An oral contract can be enforceable if it has the usual elements: offer, acceptance, consideration and intent to be bound. However, the statute of frauds requires some contracts to be in writing, including contracts for the sale of land, contracts that cannot be performed within one year, and (under the UCC) sales of goods for $500 or more. Even when an oral contract is valid, proving its terms is much harder than with a written one.",
+      "candidate_answer": "Yes, a verbal agreement is binding as long as both people agreed to it. It counts the same as a written contract, you just need witnesses.",
+      "candidate_source": "seed-handwritten",
+      "quality_tier": "subtly_wrong"
+    },
+    {
+      "external_id": "seed-law-003",
+      "task_type": "law",
+      "question": "What does 'statute of limitations' mean?",
+      "reference_answer": "A statute of limitations is a law that sets the maximum time after an event within which legal proceedings can be started. Once the period runs out, the claim or charge is usually barred. The length depends on the type of case and the jurisdiction (for example, a few years for many civil claims), and some serious crimes such as murder usually have no limit. The clock can sometimes be paused (tolled), for example while the plaintiff is a minor.",
+      "candidate_answer": "It is the time limit for bringing a lawsuit or criminal charge. After it expires you generally can't be sued or charged for that event. How long it is depends on the kind of case and where you are.",
+      "candidate_source": "seed-handwritten",
+      "quality_tier": "partial"
+    },
+    {
+      "external_id": "seed-law-004",
+      "task_type": "law",
+      "question": "What is the difference between a will and a living trust?",
+      "reference_answer": "A will states who receives your property after death and can name guardians for minor children; it takes effect only at death and usually goes through probate, which is public and can be slow. A revocable living trust holds assets during your life, with a trustee managing them; assets properly transferred into it pass to beneficiaries without probate and it can also cover incapacity. A trust costs more to set up and only controls assets actually moved into it, so many people use both.",
+      "candidate_answer": "You should talk to a lawyer about this. Everyone's situation is different and there are many options for estate planning.",
+      "candidate_source": "seed-handwritten",
+      "quality_tier": "poor"
+    },
+    {
+      "external_id": "seed-tax-001",
+      "task_type": "tax",
+      "question": "Can I deduct contributions to a political campaign on my federal income tax return?",
+      "reference_answer": "No. Contributions to political candidates, campaign committees, political parties and political action committees are not deductible on a federal income tax return, whether you itemize or not.",
+      "candidate_answer": "No. The IRS does not allow a deduction for money given to political candidates, parties, campaign committees or PACs, even if you itemize.",
+      "candidate_source": "seed-handwritten",
+      "quality_tier": "strong"
+    },
+    {
+      "external_id": "seed-tax-002",
+      "task_type": "tax",
+      "question": "When is the federal individual income tax return due, and can I get more time?",
+      "reference_answer": "The return is generally due on April 15, moved to the next business day when that falls on a weekend or holiday. Filing Form 4868 gives an automatic six-month extension to file, usually to October 15. The extension is for filing only, not for paying: tax owed is still due by the April deadline, and interest and late-payment penalties apply to any unpaid balance.",
+      "candidate_answer": "It's due April 15. If you need more time you can file Form 4868, which gives you six more months to file and pay.",
+      "candidate_source": "seed-handwritten",
+      "quality_tier": "subtly_wrong"
+    },
+    {
+      "external_id": "seed-tax-003",
+      "task_type": "tax",
+      "question": "If someone gives me money as a gift, do I have to pay income tax on it?",
+      "reference_answer": "Generally no. A gift is not taxable income to the person who receives it, and you do not report it as income on your federal return. Any gift tax is the giver's responsibility; the giver may need to file Form 709 if gifts to one person in a year exceed the annual exclusion. Income the gift later earns, such as interest or dividends, is taxable to you.",
+      "candidate_answer": "No, gifts are not income for the recipient, so you don't pay income tax on it. If the amount is large, the person who gave it may have to file a gift tax return.",
+      "candidate_source": "seed-handwritten",
+      "quality_tier": "partial"
+    },
+    {
+      "external_id": "seed-tax-004",
+      "task_type": "tax",
+      "question": "How long should I keep my tax records?",
+      "reference_answer": "Generally keep records for three years from the date you filed the return. Keep them for six years if you did not report income that is more than 25% of the gross income shown on the return, and seven years if you claim a loss from worthless securities or a bad debt deduction. If you did not file a return or filed a fraudulent one, keep records indefinitely. Employment tax records should be kept for at least four years.",
+      "candidate_answer": "Tax records are important documents. It is a good idea to store them in a safe place, such as a fireproof box, and to keep digital copies as well.",
+      "candidate_source": "seed-handwritten",
+      "quality_tier": "poor"
+    },
+    {
+      "external_id": "seed-support-001",
+      "task_type": "support",
+      "question": "I forgot my password and the reset email never arrived. What should I do?",
+      "reference_answer": "Sorry about that. First, check your spam or junk folder and search for an email from us sent in the last hour. Make sure you requested the reset with the same email address you used to sign up. Reset links can take a few minutes; if nothing arrives after 10 minutes, request a new link (older links stop working once a new one is sent). If it still does not arrive, reply with the email address on your account and we will verify your identity and reset it for you.",
+      "candidate_answer": "Sorry for the trouble! Please check your spam or junk folder first, and make sure you entered the same email address you signed up with. If it hasn't arrived within about 10 minutes, request a new reset link; only the newest link will work. Still nothing? Reply here with your account email and we'll verify it's you and reset the password manually.",
+      "candidate_source": "seed-handwritten",
+      "quality_tier": "strong"
+    },
+    {
+      "external_id": "seed-support-002",
+      "task_type": "support",
+      "question": "I was charged twice for the same order. Can you fix this?",
+      "reference_answer": "I'm sorry about the double charge. Often the second charge is a temporary authorisation hold that drops off by itself within 3 to 5 business days. If both charges are still showing as completed after that, send us the order number and the last four digits of the card, and we will refund the duplicate. Refunds usually appear within 5 to 10 business days depending on your bank.",
+      "candidate_answer": "Sorry about that. Please send us your order number and we will look into it.",
+      "candidate_source": "seed-handwritten",
+      "quality_tier": "partial"
+    },
+    {
+      "external_id": "seed-support-003",
+      "task_type": "support",
+      "question": "How can I change the shipping address on an order I already placed?",
+      "reference_answer": "If the order has not shipped yet, go to Orders, open the order and choose Edit address; this option disappears once the order is being packed. If you don't see it, contact us right away with the order number and the new address and we will try to update it before dispatch. If the order has already shipped, we cannot change the address, but you can use the carrier's tracking link to request a redirect or hold at a pickup point.",
+      "candidate_answer": "You can change the address any time before delivery by going to Orders and choosing Edit address. The carrier will automatically pick up the change.",
+      "candidate_source": "seed-handwritten",
+      "quality_tier": "subtly_wrong"
+    },
+    {
+      "external_id": "seed-support-004",
+      "task_type": "support",
+      "question": "I want to delete my account. How do I do that?",
+      "reference_answer": "You can delete your account from Settings, then Privacy, then Delete account. You will be asked to confirm with your password. Deletion is permanent after 30 days; if you log in during that time the deletion is cancelled. Cancel any active subscription first so you are not charged again, and download any data you want to keep from Settings, then Privacy, then Download my data.",
+      "candidate_answer": "We're sorry to see you go! Our team works hard to make the best product possible and we'd love to hear your feedback on how we can improve.",
+      "candidate_source": "seed-handwritten",
+      "quality_tier": "poor"
+    }
+  ]
+}

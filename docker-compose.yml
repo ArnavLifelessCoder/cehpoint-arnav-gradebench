@@ -1,0 +1,17 @@
+services:
+  gradebench:
+    build: .
+    image: gradebench:0.1.0
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - gradebench-data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  # lets the container reach Ollama on the host
+    restart: unless-stopped
+
+volumes:
+  gradebench-data:

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Graders{% endblock %}
+{% block content %}
+<h1>Graders</h1>
+<table>
+  <tr><th>Username</th><th>Role</th><th class="num">Graded</th><th style="width:40%">Progress</th></tr>
+  {% for p in progress %}
+  <tr><td>{{ p.username }}</td><td>{{ p.role }}</td><td class="num">{{ p.done }} / {{ p.total }}</td>
+      <td><div class="progress"><div style="width:{{ (100 * p.done / p.total) | round(1) if p.total else 0 }}%"></div></div></td></tr>
+  {% endfor %}
+</table>
+
+<h2>Add an account</h2>
+{% if error %}<div class="notice error">{{ error }}</div>{% endif %}
+<form class="panel inline" method="post" action="/users">
+  <div><label for="username">Username</label><input type="text" id="username" name="username" value="{{ username or '' }}" required></div>
+  <div><label for="password">Password (8+ characters)</label><input type="password" id="password" name="password" minlength="8" autocomplete="new-password" required></div>
+  <div><label for="role">Role</label><select id="role" name="role"><option value="grader">Grader</option><option value="admin">Admin</option></select></div>
+  <button type="submit">Add</button>
+</form>
+<p class="small muted">Graders can only grade. They never see other people's grades or the judge's scores. Share the username and password with them yourself.</p>
+{% endblock %}

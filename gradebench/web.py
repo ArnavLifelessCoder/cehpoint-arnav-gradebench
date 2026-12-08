@@ -1,0 +1,414 @@
+"""FastAPI app: server-rendered pages for grading, judging and analytics."""
+from __future__ import annotations
+
+import csv
+import io
+import logging
+import math
+import random
+import re
+import time
+from collections.abc import Callable
+from pathlib import Path
+
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from sqlalchemy import func, select, text
+from sqlalchemy.orm import Session
+from starlette.middleware.sessions import SessionMiddleware
+
+from . import __version__, analytics
+from .auth import LoginRequired, admin_user, current_user, hash_password, verify_password
+from .config import Settings
+from .db import get_session, init_engine, session_scope
+from .importer import import_items, item_counts
+from .judge.client import ChatClient
+from .judge.runner import create_run, recover_interrupted_runs, start_in_background
+from .models import TASK_TYPES, HumanGrade, Item, JudgeGrade, JudgeRun, Rubric, User
+from .seed import seed_rubrics, seed_sample_items
+
+log = logging.getLogger(__name__)
+HERE = Path(__file__).parent
+USERNAME_RE = re.compile(r"^[a-z0-9_.-]{2,50}$")
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+
+
+def _fmt(value, digits: int = 2) -> str:  # noqa: ANN001
+    if value is None or (isinstance(value, float) and math.isnan(value)):
+        return "n/a"
+    return f"{value:.{digits}f}"
+
+
+def grading_order(user_id: int, item_ids: list[int]) -> list[int]:
+    """Fixed shuffled order per grader, so order effects average out across graders."""
+    ids = sorted(item_ids)
+    random.Random(user_id).shuffle(ids)
+    return ids
+
+
+def create_app(settings: Settings, client_factory: Callable[[], ChatClient] | None = None) -> FastAPI:
+    init_engine(settings.database_url)
+    with session_scope() as db:
+        seed_rubrics(db)
+        seed_sample_items(db)
+        recover_interrupted_runs(db)
+
+    if client_factory is None:
+        def client_factory() -> ChatClient:
+            return ChatClient(settings.judge_base_url, settings.judge_api_key, settings.judge_model,
+                              rpm=settings.judge_rpm, timeout_s=settings.judge_timeout_s)
+
+    app = FastAPI(title="GradeBench", version=__version__, docs_url=None, redoc_url=None)
+    app.add_middleware(SessionMiddleware, secret_key=settings.secret_key, same_site="lax",
+                       session_cookie="gradebench_session", max_age=14 * 24 * 3600)
+    app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
+    templates = Jinja2Templates(directory=HERE / "templates")
+    templates.env.filters["fmt"] = _fmt
+    templates.env.globals["version"] = __version__
+    templates.env.globals["task_types"] = TASK_TYPES
+
+    def render(request: Request, name: str, user: User | None = None, status_code: int = 200, **ctx) -> HTMLResponse:
+        return templates.TemplateResponse(request, name, {"user": user, **ctx}, status_code=status_code)
+
+    def flash(request: Request, message: str, kind: str = "ok") -> None:
+        request.session.setdefault("flash", []).append({"kind": kind, "text": message})
+
+    templates.env.globals["pop_flash"] = lambda request: request.session.pop("flash", [])
+
+    @app.exception_handler(LoginRequired)
+    async def _login_required(request: Request, _exc: LoginRequired):  # noqa: ANN202
+        return RedirectResponse(f"/login?next={request.url.path}", status_code=303)
+
+    @app.exception_handler(HTTPException)
+    async def _http_error(request: Request, exc: HTTPException):  # noqa: ANN202
+        if request.url.path.startswith("/api/"):
+            return JSONResponse({"detail": exc.detail}, status_code=exc.status_code)
+        return render(request, "error.html", status_code=exc.status_code, message=exc.detail)
+
+    @app.middleware("http")
+    async def _log_requests(request: Request, call_next):  # noqa: ANN001, ANN202
+        start = time.monotonic()
+        response = await call_next(request)
+        if not request.url.path.startswith("/static"):
+            log.info("%s %s -> %d (%d ms)", request.method, request.url.path, response.status_code,
+                     (time.monotonic() - start) * 1000)
+        return response
+
+    # ---------- setup and login ----------
+
+    def _has_users(db: Session) -> bool:
+        return bool(db.scalar(select(func.count()).select_from(User)))
+
+    @app.get("/setup", response_class=HTMLResponse)
+    def setup_form(request: Request, db: Session = Depends(get_session)):
+        if _has_users(db):
+            return RedirectResponse("/login", status_code=303)
+        return render(request, "setup.html")
+
+    @app.post("/setup")
+    def setup_submit(request: Request, username: str = Form(...), password: str = Form(...),
+                     db: Session = Depends(get_session)):
+        if _has_users(db):
+            return RedirectResponse("/login", status_code=303)
+        error = _validate_new_user(db, username, password)
+        if error:
+            return render(request, "setup.html", status_code=400, error=error, username=username)
+        user = User(username=username.strip().lower(), password_hash=hash_password(password), role="admin")
+        db.add(user)
+        db.flush()
+        request.session["user_id"] = user.id
+        log.info("Created first admin %s", user.username)
+        return RedirectResponse("/", status_code=303)
+
+    @app.get("/login", response_class=HTMLResponse)
+    def login_form(request: Request, next: str = "/", db: Session = Depends(get_session)):
+        if not _has_users(db):
+            return RedirectResponse("/setup", status_code=303)
+        return render(request, "login.html", next=next)
+
+    @app.post("/login")
+    def login_submit(request: Request, username: str = Form(...), password: str = Form(...),
+                     next: str = Form("/"), db: Session = Depends(get_session)):
+        user = db.scalar(select(User).where(User.username == username.strip().lower()))
+        if user is None or not verify_password(password, user.password_hash):
+            log.info("Failed login for %r", username)
+            return render(request, "login.html", status_code=400, error="Wrong username or password.",
+                          next=next, username=username)
+        request.session.clear()
+        request.session["user_id"] = user.id
+        safe_next = next if next.startswith("/") and not next.startswith("//") else "/"
+        return RedirectResponse(safe_next, status_code=303)
+
+    @app.post("/logout")
+    def logout(request: Request):
+        request.session.clear()
+        return RedirectResponse("/login", status_code=303)
+
+    # ---------- home and status ----------
+
+    @app.get("/", response_class=HTMLResponse)
+    def home(request: Request, user: User = Depends(current_user), db: Session = Depends(get_session)):
+        my_done = db.scalar(select(func.count()).select_from(HumanGrade).where(HumanGrade.grader_id == user.id))
+        ctx = {"counts": item_counts(db), "my_done": my_done}
+        if user.is_admin:
+            ctx["progress"] = analytics.grader_progress(db)
+            ctx["runs"] = db.scalars(select(JudgeRun).order_by(JudgeRun.id.desc()).limit(5)).all()
+            ctx["judge_configured"] = bool(settings.judge_base_url and settings.judge_model)
+        return render(request, "home.html", user, **ctx)
+
+    @app.get("/health")
+    def health(db: Session = Depends(get_session)):
+        try:
+            db.execute(text("SELECT 1"))
+            db_ok = True
+        except Exception:  # noqa: BLE001
+            log.exception("Health check: database error")
+            db_ok = False
+        running = db.scalar(select(func.count()).select_from(JudgeRun).where(JudgeRun.status == "running")) if db_ok else None
+        body = {
+            "status": "ok" if db_ok else "error",
+            "version": __version__,
+            "database": "ok" if db_ok else "error",
+            "items": db.scalar(select(func.count()).select_from(Item)) if db_ok else None,
+            "judge_configured": bool(settings.judge_base_url and settings.judge_model),
+            "judge_runs_running": running,
+        }
+        return JSONResponse(body, status_code=200 if db_ok else 503)
+
+    # ---------- blind grading ----------
+
+    def _active_rubrics(db: Session) -> dict[str, Rubric]:
+        return {r.task_type: r for r in db.scalars(select(Rubric).where(Rubric.is_active))}
+
+    def _next_item_id(db: Session, user: User, task: str | None, after: int | None = None) -> int | None:
+        """First ungraded item in this grader's order; with `after`, start just past that item (Skip)."""
+        rubrics = _active_rubrics(db)
+        q = select(Item.id)
+        if task:
+            q = q.where(Item.task_type == task)
+        ids = db.scalars(q).all()
+        graded = set(db.scalars(select(HumanGrade.item_id).where(
+            HumanGrade.grader_id == user.id, HumanGrade.rubric_id.in_([r.id for r in rubrics.values()]))))
+        order = grading_order(user.id, ids)
+        if after in order:
+            cut = order.index(after) + 1
+            order = order[cut:] + order[:cut]
+        return next((i for i in order if i not in graded and i != after), None) or (
+            after if after in ids and after not in graded else None)
+
+    @app.get("/grade", response_class=HTMLResponse)
+    def grade_next(request: Request, task: str | None = None, after: int | None = None,
+                   user: User = Depends(current_user),
+                   db: Session = Depends(get_session)):
+        if task and task not in TASK_TYPES:
+            raise HTTPException(404, "Unknown task type.")
+        item_id = _next_item_id(db, user, task, after)
+        if item_id is None:
+            total = db.scalar(select(func.count()).select_from(Item))
+            return render(request, "grade_done.html", user, task=task, total=total)
+        return RedirectResponse(f"/grade/{item_id}" + (f"?task={task}" if task else ""), status_code=303)
+
+    @app.get("/grade/{item_id}", response_class=HTMLResponse)
+    def grade_item(request: Request, item_id: int, task: str | None = None, user: User = Depends(current_user),
+                   db: Session = Depends(get_session)):
+        # Blindness: this handler reads only the item, the rubric and this grader's own grade.
+        item = db.get(Item, item_id)
+        if item is None:
+            raise HTTPException(404, "This item does not exist.")
+        rubric = _active_rubrics(db).get(item.task_type)
+        if rubric is None:
+            raise HTTPException(409, f"There is no active rubric for '{item.task_type}'.")
+        mine = db.scalar(select(HumanGrade).where(HumanGrade.item_id == item.id, HumanGrade.grader_id == user.id,
+                                                  HumanGrade.rubric_id == rubric.id))
+        q = select(Item.id)
+        if task:
+            q = q.where(Item.task_type == task)
+        all_ids = db.scalars(q).all()
+        done = db.scalar(select(func.count()).select_from(HumanGrade).join(Item).where(
+            HumanGrade.grader_id == user.id, *( [Item.task_type == task] if task else [])))
+        return render(request, "grade.html", user, item=item, rubric=rubric, mine=mine, task=task,
+                      done=done, total=len(all_ids), started=int(time.time()))
+
+    @app.post("/grade/{item_id}")
+    def grade_submit(request: Request, item_id: int, score: int = Form(...), comment: str = Form(""),
+                     rubric_id: int = Form(...), started: int = Form(0), task: str = Form(""),
+                     user: User = Depends(current_user), db: Session = Depends(get_session)):
+        item = db.get(Item, item_id)
+        rubric = db.get(Rubric, rubric_id)
+        if item is None or rubric is None or rubric.task_type != item.task_type or not rubric.is_active:
+            raise HTTPException(400, "This item or rubric changed. Reload the page and grade again.")
+        if not rubric.scale_min <= score <= rubric.scale_max:
+            raise HTTPException(400, f"Score must be between {rubric.scale_min} and {rubric.scale_max}.")
+        seconds = int(time.time()) - started if started else None
+        seconds = seconds if seconds is not None and 0 <= seconds < 3600 else None
+        grade = db.scalar(select(HumanGrade).where(HumanGrade.item_id == item_id, HumanGrade.grader_id == user.id,
+                                                   HumanGrade.rubric_id == rubric_id))
+        if grade is None:
+            db.add(HumanGrade(item_id=item_id, grader_id=user.id, rubric_id=rubric_id, score=score,
+                              comment=comment.strip()[:2000], seconds_spent=seconds))
+        else:
+            grade.score, grade.comment = score, comment.strip()[:2000]
+        db.flush()
+        nxt = "/grade" + (f"?task={task}" if task in TASK_TYPES else "")
+        return RedirectResponse(nxt, status_code=303)
+
+    # ---------- admin: import, users, judge ----------
+
+    @app.get("/import", response_class=HTMLResponse)
+    def import_form(request: Request, user: User = Depends(admin_user), db: Session = Depends(get_session)):
+        return render(request, "import.html", user, counts=item_counts(db))
+
+    @app.post("/import", response_class=HTMLResponse)
+    async def import_submit(request: Request, file: UploadFile = File(...), user: User = Depends(admin_user),
+                            db: Session = Depends(get_session)):
+        data = await file.read(MAX_UPLOAD_BYTES + 1)
+        if len(data) > MAX_UPLOAD_BYTES:
+            result_errors = ["The file is larger than 10 MB. Split it and import the parts."]
+            return render(request, "import.html", user, status_code=400, counts=item_counts(db), errors=result_errors)
+        result = import_items(db, data, file.filename or "")
+        if not result.ok:
+            db.rollback()
+            log.info("Import of %s rejected with %d errors", file.filename, len(result.errors))
+            return render(request, "import.html", user, status_code=400, counts=item_counts(db),
+                          errors=result.errors, filename=file.filename)
+        log.info("Imported %s: %d new, %d updated, %d skipped", file.filename, result.created, result.updated,
+                 len(result.skipped_graded))
+        return render(request, "import.html", user, counts=item_counts(db), result=result, filename=file.filename)
+
+    @app.get("/users", response_class=HTMLResponse)
+    def users_page(request: Request, user: User = Depends(admin_user), db: Session = Depends(get_session)):
+        return render(request, "users.html", user, progress=analytics.grader_progress(db))
+
+    @app.post("/users")
+    def users_create(request: Request, username: str = Form(...), password: str = Form(...),
+                     role: str = Form("grader"), user: User = Depends(admin_user), db: Session = Depends(get_session)):
+        error = _validate_new_user(db, username, password) or (None if role in ("grader", "admin") else "Unknown role.")
+        if error:
+            return render(request, "users.html", user, status_code=400, progress=analytics.grader_progress(db),
+                          error=error, username=username)
+        db.add(User(username=username.strip().lower(), password_hash=hash_password(password), role=role))
+        flash(request, f"Created {role} '{username.strip().lower()}'.")
+        return RedirectResponse("/users", status_code=303)
+
+    @app.get("/judge", response_class=HTMLResponse)
+    def judge_page(request: Request, user: User = Depends(admin_user), db: Session = Depends(get_session)):
+        runs = db.scalars(select(JudgeRun).order_by(JudgeRun.id.desc())).all()
+        return render(request, "judge.html", user, runs=runs, settings=settings,
+                      configured=bool(settings.judge_base_url and settings.judge_model),
+                      rubrics=list(_active_rubrics(db).values()))
+
+    @app.post("/judge")
+    def judge_start(request: Request, task_type: str = Form(""), repeats: int = Form(1), swap: bool = Form(False),
+                    temperature: float = Form(0.0), user: User = Depends(admin_user),
+                    db: Session = Depends(get_session)):
+        if db.scalar(select(func.count()).select_from(JudgeRun).where(JudgeRun.status.in_(["queued", "running"]))):
+            flash(request, "A judge run is already in progress. Wait for it to finish or cancel it.", "error")
+            return RedirectResponse("/judge", status_code=303)
+        try:
+            run = create_run(db, model=settings.judge_model, base_url=settings.judge_base_url,
+                             task_type=task_type or None, repeats=repeats, swap=swap, temperature=temperature)
+        except ValueError as exc:
+            flash(request, str(exc), "error")
+            return RedirectResponse("/judge", status_code=303)
+        db.commit()
+        log.info("Starting judge run %d (%d calls)", run.id, run.total_calls)
+        start_in_background(run.id, client_factory)
+        return RedirectResponse(f"/judge/{run.id}", status_code=303)
+
+    @app.get("/judge/{run_id}", response_class=HTMLResponse)
+    def judge_run_page(request: Request, run_id: int, user: User = Depends(admin_user),
+                       db: Session = Depends(get_session)):
+        run = db.get(JudgeRun, run_id)
+        if run is None:
+            raise HTTPException(404, "This judge run does not exist.")
+        recent = db.execute(select(JudgeGrade, Item.external_id).join(Item).where(JudgeGrade.run_id == run_id)
+                            .order_by(JudgeGrade.id.desc()).limit(20)).all()
+        return render(request, "judge_run.html", user, run=run, recent=recent)
+
+    @app.post("/judge/{run_id}/cancel")
+    def judge_cancel(run_id: int, user: User = Depends(admin_user), db: Session = Depends(get_session)):
+        run = db.get(JudgeRun, run_id)
+        if run and run.status in ("queued", "running"):
+            run.status = "cancelled"
+        return RedirectResponse(f"/judge/{run_id}", status_code=303)
+
+    @app.post("/judge/{run_id}/resume")
+    def judge_resume(request: Request, run_id: int, user: User = Depends(admin_user),
+                     db: Session = Depends(get_session)):
+        run = db.get(JudgeRun, run_id)
+        if run is None or run.status not in ("failed", "cancelled"):
+            raise HTTPException(400, "Only failed or cancelled runs can be resumed.")
+        run.status = "queued"
+        db.commit()
+        start_in_background(run.id, client_factory)
+        return RedirectResponse(f"/judge/{run_id}", status_code=303)
+
+    # ---------- analytics ----------
+
+    def _pick_run(db: Session, run_id: int | None) -> JudgeRun | None:
+        if run_id:
+            return db.get(JudgeRun, run_id)
+        return db.scalar(select(JudgeRun).where(JudgeRun.done_calls > 0).order_by(JudgeRun.id.desc()))
+
+    @app.get("/analytics", response_class=HTMLResponse)
+    def analytics_page(request: Request, run_id: int | None = None, user: User = Depends(admin_user),
+                       db: Session = Depends(get_session)):
+        run = _pick_run(db, run_id)
+        reports = [analytics.build_task_report(db, t, run) for t in TASK_TYPES]
+        runs = db.scalars(select(JudgeRun).where(JudgeRun.done_calls > 0).order_by(JudgeRun.id.desc())).all()
+        return render(request, "analytics.html", user, reports=reports, run=run, runs=runs,
+                      thresholds={"gap": analytics.MAX_KAPPA_GAP, "stability": analytics.MIN_STABILITY,
+                                  "alpha": analytics.BIAS_ALPHA})
+
+    @app.get("/disagreements", response_class=HTMLResponse)
+    def disagreements_page(request: Request, run_id: int | None = None, task: str | None = None,
+                           user: User = Depends(admin_user), db: Session = Depends(get_session)):
+        run = _pick_run(db, run_id)
+        rows = analytics.disagreements(db, task if task in TASK_TYPES else None, run.id) if run else []
+        return render(request, "disagreements.html", user, rows=rows, run=run, task=task)
+
+    # ---------- export ----------
+
+    def _csv_response(name: str, header: list[str], rows) -> StreamingResponse:  # noqa: ANN001
+        buf = io.StringIO()
+        w = csv.writer(buf)
+        w.writerow(header)
+        w.writerows(rows)
+        buf.seek(0)
+        return StreamingResponse(iter([buf.getvalue()]), media_type="text/csv",
+                                 headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+    @app.get("/export/human_grades.csv")
+    def export_human(user: User = Depends(admin_user), db: Session = Depends(get_session)):
+        q = (select(Item.external_id, Item.task_type, User.username, HumanGrade.rubric_id, HumanGrade.score,
+                    HumanGrade.comment, HumanGrade.seconds_spent, HumanGrade.created_at)
+             .join(Item, HumanGrade.item_id == Item.id).join(User, HumanGrade.grader_id == User.id)
+             .order_by(Item.external_id, User.username))
+        return _csv_response("human_grades.csv", ["external_id", "task_type", "grader", "rubric_id", "score",
+                                                  "comment", "seconds_spent", "created_at"], db.execute(q).all())
+
+    @app.get("/export/judge_grades.csv")
+    def export_judge(user: User = Depends(admin_user), db: Session = Depends(get_session)):
+        q = (select(JudgeGrade.run_id, JudgeRun.model, Item.external_id, Item.task_type, JudgeGrade.rubric_id,
+                    JudgeGrade.order, JudgeGrade.repeat_idx, JudgeGrade.score, JudgeGrade.rationale,
+                    JudgeGrade.error, JudgeGrade.latency_ms)
+             .join(Item, JudgeGrade.item_id == Item.id).join(JudgeRun, JudgeGrade.run_id == JudgeRun.id)
+             .order_by(JudgeGrade.run_id, Item.external_id, JudgeGrade.order, JudgeGrade.repeat_idx))
+        return _csv_response("judge_grades.csv", ["run_id", "model", "external_id", "task_type", "rubric_id", "order",
+                                                  "repeat", "score", "rationale", "error", "latency_ms"],
+                             db.execute(q).all())
+
+    return app
+
+
+def _validate_new_user(db: Session, username: str, password: str) -> str | None:
+    name = username.strip().lower()
+    if not USERNAME_RE.match(name):
+        return "Usernames are 2 to 50 characters: lowercase letters, digits, dot, dash or underscore."
+    if len(password) < 8:
+        return "Passwords need at least 8 characters."
+    if db.scalar(select(User).where(User.username == name)):
+        return f"The username '{name}' is taken."
+    return None

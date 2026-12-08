@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}First-time setup{% endblock %}
+{% block content %}
+<div class="panel" style="max-width:420px;margin:40px auto">
+  <h1>Create the admin account</h1>
+  <p class="muted">This only appears once, when no accounts exist. The admin imports data, adds graders, runs the judge and sees analytics. Admins can also grade.</p>
+  {% if error %}<div class="notice error">{{ error }}</div>{% endif %}
+  <form method="post" action="/setup">
+    <label for="username">Username</label>
+    <input type="text" id="username" name="username" value="{{ username or '' }}" autocomplete="username" required autofocus>
+    <label for="password">Password (at least 8 characters)</label>
+    <input type="password" id="password" name="password" autocomplete="new-password" minlength="8" required>
+    <p><button type="submit">Create admin</button></p>
+  </form>
+</div>
+{% endblock %}

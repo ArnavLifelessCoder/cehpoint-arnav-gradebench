@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+<h1>Agreement analytics</h1>
+<form method="get" class="inline" style="margin-bottom:16px">
+  <div><label for="run_id">Judge run</label>
+    <select id="run_id" name="run_id" onchange="this.form.submit()">
+      {% for r in runs %}<option value="{{ r.id }}" {% if run and r.id == run.id %}selected{% endif %}>#{{ r.id }} {{ r.model }} ({{ r.status }}, {{ r.done_calls }} calls)</option>{% endfor %}
+      {% if not runs %}<option>No judge runs yet</option>{% endif %}
+    </select></div>
+  <noscript><button type="submit">Show</button></noscript>
+</form>
+{% if not run %}<div class="notice warn">No judge run has results yet. Human-human agreement is shown below; <a href="/judge">start a judge run</a> to compare.</div>{% endif %}
+
+<p class="small muted">Scores are ordinal, so kappa is quadratic weighted. The judge "can replace humans" on a task when the upper end of the 95% CI of (human-human kappa minus judge-human kappa) is below {{ thresholds.gap }}, the judge gives the same score on every call for at least {{ (thresholds.stability * 100) | int }}% of items, and no bias check is significant (p &lt; {{ thresholds.alpha }} after Holm correction).</p>
+
+{% for rep in reports %}
+{% set vclass = {"judge can replace humans": "replace", "use judge with spot checks": "spot", "keep humans": "keep"}.get(rep.verdict, "") %}
+<div class="panel">
+  <h2 style="margin-top:0">{{ rep.task_type | capitalize }} <span class="badge {{ vclass }}">{{ rep.verdict }}</span></h2>
+  <ul class="small">{% for r in rep.verdict_reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+  {% if rep.n_human_graded == 0 and rep.n_judged == 0 %}
+  <p class="muted" style="margin-bottom:0">No {{ rep.task_type }} item has a human grade or a judge score yet. <a href="/grade?task={{ rep.task_type }}">Grade {{ rep.task_type }} items</a>.</p>
+  {% else %}
+
+  <table>
+    <tr><th>Measure</th><th class="num">Value</th><th>Based on</th></tr>
+    <tr><td>Human vs human kappa (mean over pairs)</td><td class="num">{{ rep.human_kappa | fmt }}</td><td class="small muted">{{ rep.n_overlap }} items with 2+ human grades</td></tr>
+    <tr><td>Judge vs human kappa (mean over graders)</td><td class="num">{{ rep.judge_kappa | fmt }}</td><td class="small muted">same items, judged</td></tr>
+    <tr><td>Gap (human minus judge), 95% CI</td><td class="num">{{ rep.gap | fmt }} [{{ rep.gap_ci[0] | fmt }}, {{ rep.gap_ci[1] | fmt }}]</td><td class="small muted">item bootstrap, 2,000 resamples</td></tr>
+    <tr><td>Fleiss' kappa (all human graders)</td><td class="num">{{ rep.fleiss | fmt }}</td><td class="small muted">{{ rep.fleiss_n }} items graded by everyone (unweighted)</td></tr>
+    <tr><td>Spearman, judge median vs human mean</td><td class="num">{{ rep.spearman | fmt }}</td><td class="small muted">{{ rep.n_judged }} judged items</td></tr>
+    <tr><td>Judge stability (same score on every call)</td><td class="num">{{ (rep.stability * 100) | round(0) | int ~ "%" if rep.stability == rep.stability else "n/a" }}</td><td class="small muted">items with 2+ judge calls</td></tr>
+    <tr><td>Position flips (median differs by order)</td><td class="num">{{ (rep.position_flip_rate * 100) | round(0) | int ~ "%" if rep.position_flip_rate == rep.position_flip_rate else "n/a" }}</td><td class="small muted">runs with swap</td></tr>
+  </table>
+
+  {% if rep.human_pairs or (run and rep.judge_vs_human) %}
+  <h3>Pairwise kappa (all items each pair shares)</h3>
+  <table>
+    {% for p in rep.human_pairs %}<tr><td>{{ p.a }} vs {{ p.b }}</td><td class="num">{{ p.kappa | fmt }}</td><td class="small muted">{{ p.n }} items</td></tr>{% endfor %}
+    {% if run %}{% for p in rep.judge_vs_human %}<tr><td>judge vs {{ p.grader }}</td><td class="num">{{ p.kappa | fmt }}</td><td class="small muted">{{ p.n }} items</td></tr>{% endfor %}{% endif %}
+  </table>
+  {% endif %}
+
+  {% if rep.confusion %}
+  <h3>Confusion matrix: judge score (rows) vs each human grade (columns)</h3>
+  <table class="confusion" style="width:auto">
+    <tr><th></th>{% for l in rep.labels %}<th>H {{ l }}</th>{% endfor %}</tr>
+    {% for row in rep.confusion %}{% set i = loop.index0 %}
+    <tr><th>J {{ rep.labels[i] }}</th>{% for c in row %}<td class="{{ 'diag' if loop.index0 == i }}">{{ c }}</td>{% endfor %}</tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+
+  <h3>Bias checks</h3>
+  <table>
+    <tr><th>Check</th><th class="num">Items</th><th class="num">Effect</th><th class="num">p (Holm)</th><th>What it measures</th></tr>
+    {% for p in rep.probes %}
+    <tr><td>{{ p.name }}</td><td class="num">{{ p.n }}</td><td class="num">{{ p.effect | fmt }}</td><td class="num">{{ p.p_holm | fmt(3) }}</td><td class="small muted">{{ p.meaning }}</td></tr>
+    {% endfor %}
+  </table>
+  <p style="margin-bottom:0"><a href="/disagreements?task={{ rep.task_type }}{{ '&run_id=' ~ run.id if run }}">See the biggest disagreements for {{ rep.task_type }}</a></p>
+  {% endif %}
+</div>
+{% endfor %}
+{% endblock %}

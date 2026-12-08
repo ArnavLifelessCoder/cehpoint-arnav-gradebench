@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}GradeBench{% endblock %} · GradeBench</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">GradeBench</a>
+  {% if user %}
+  <nav>
+    <a href="/grade">Grade</a>
+    {% if user.is_admin %}
+    <a href="/judge">Judge</a>
+    <a href="/analytics">Analytics</a>
+    <a href="/disagreements">Disagreements</a>
+    <a href="/import">Import</a>
+    <a href="/users">Graders</a>
+    {% endif %}
+  </nav>
+  <form method="post" action="/logout" class="logout">
+    <span class="muted">{{ user.username }}{% if user.is_admin %} (admin){% endif %}</span>
+    <button type="submit" class="link">Log out</button>
+  </form>
+  {% endif %}
+</header>
+<main>
+  {% for f in pop_flash(request) %}
+  <div class="notice {{ f.kind }}">{{ f.text }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="muted">GradeBench {{ version }} · <a href="/health">status</a></footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

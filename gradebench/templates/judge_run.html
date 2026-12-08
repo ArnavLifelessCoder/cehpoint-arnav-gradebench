@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Judge run #{{ run.id }}{% endblock %}
+{% block content %}
+<h1>Judge run #{{ run.id }} <span class="badge {{ run.status }}">{{ run.status }}</span></h1>
+<div class="panel">
+  <p style="margin-top:0">{{ run.model }} on {{ run.task_type or "all task types" }} · {{ run.repeats }} repeat{{ "s" if run.repeats != 1 }} per order{% if run.swap %} with position swap{% endif %} · temperature {{ run.temperature }}</p>
+  <div class="progress"><div style="width:{{ (100 * run.done_calls / run.total_calls) | round(1) if run.total_calls else 0 }}%"></div></div>
+  <p>{{ run.done_calls }} of {{ run.total_calls }} calls done, {{ run.failed_calls }} failed.</p>
+  {% if run.error %}<div class="notice error">{{ run.error }}</div>{% endif %}
+  {% if run.status in ("queued", "running") %}
+    <form method="post" action="/judge/{{ run.id }}/cancel"><button class="secondary" type="submit">Cancel</button></form>
+    <p class="small muted">This page refreshes every 5 seconds.</p>
+  {% elif run.status in ("failed", "cancelled") %}
+    <form method="post" action="/judge/{{ run.id }}/resume"><button type="submit">Resume</button></form>
+    <p class="small muted">Resume skips calls that already succeeded and retries the failed ones.</p>
+  {% elif run.status == "done" %}
+    <a class="button" href="/analytics?run_id={{ run.id }}">See agreement</a>
+  {% endif %}
+</div>
+
+<h2>Latest calls</h2>
+{% if recent %}
+<table>
+  <tr><th>Item</th><th>Order</th><th class="num">Repeat</th><th class="num">Score</th><th>Rationale or error</th><th class="num">ms</th></tr>
+  {% for g, ext in recent %}
+  <tr><td>{{ ext }}</td><td>{{ g.order }}</td><td class="num">{{ g.repeat_idx + 1 }}</td><td class="num">{{ g.score if g.score is not none else "–" }}</td>
+      <td class="rationale">{% if g.error %}<span style="color:var(--bad)">{{ g.error }}</span>{% else %}{{ g.rationale }}{% endif %}</td><td class="num">{{ g.latency_ms or "" }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}<p class="muted">No calls yet.</p>{% endif %}
+{% endblock %}
+{% block scripts %}{% if run.status in ("queued", "running") %}<script>setTimeout(() => location.reload(), 5000);</script>{% endif %}{% endblock %}

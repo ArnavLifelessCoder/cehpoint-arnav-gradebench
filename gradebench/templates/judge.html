@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Judge{% endblock %}
+{% block content %}
+<h1>LLM judge</h1>
+{% if not configured %}
+<div class="notice warn">
+  The judge is not configured. Add these to <code>.env</code> and restart:<br>
+  <code>JUDGE_BASE_URL</code> (an OpenAI-compatible endpoint), <code>JUDGE_MODEL</code>, and <code>JUDGE_API_KEY</code> if the provider needs one.
+  The README lists working values for Gemini, Groq, OpenRouter and Ollama.
+</div>
+{% else %}
+<div class="panel">
+  <p style="margin-top:0">Model <strong>{{ settings.judge_model }}</strong> at <code>{{ settings.judge_base_url }}</code>, at most {{ settings.judge_rpm }} requests per minute.</p>
+  <form method="post" action="/judge" class="inline">
+    <div><label for="task_type">Items</label>
+      <select id="task_type" name="task_type"><option value="">All task types</option>{% for t in task_types %}<option value="{{ t }}">{{ t }}</option>{% endfor %}</select></div>
+    <div><label for="repeats">Repeats per order</label><input type="number" id="repeats" name="repeats" value="3" min="1" max="10" style="width:90px"></div>
+    <div><label for="temperature">Temperature</label><input type="number" id="temperature" name="temperature" value="0.7" min="0" max="2" step="0.1" style="width:90px"></div>
+    <div><label><input type="checkbox" name="swap" value="true" checked> Position swap</label></div>
+    <button type="submit">Start run</button>
+  </form>
+  <p class="small muted">Each item is judged once per repeat, in each order when swap is on (reference first, then candidate first). Repeats at temperature 0 mostly return the same answer, so use a temperature above 0 to measure stability. The final judge score is the median of all calls.</p>
+</div>
+{% endif %}
+
+<h2>Runs</h2>
+{% if runs %}{% include "_runs_table.html" %}{% else %}<p class="muted">No runs yet.</p>{% endif %}
+
+<h2>Rubrics</h2>
+{% for r in rubrics %}
+<details class="panel"><summary><strong>{{ r.task_type }}</strong>: {{ r.name }} (version {{ r.version }}, {{ r.scale_min }}–{{ r.scale_max }})</summary>
+  <h3>Criteria</h3><div class="rubric">{{ r.criteria }}</div>
+  <h3>Judge prompt template</h3><pre class="rubric">{{ r.judge_prompt }}</pre>
+</details>
+{% endfor %}
+{% endblock %}

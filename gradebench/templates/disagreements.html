@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Disagreements{% endblock %}
+{% block content %}
+<h1>Where the judge and humans disagree most</h1>
+<form method="get" class="inline" style="margin-bottom:16px">
+  {% if run %}<input type="hidden" name="run_id" value="{{ run.id }}">{% endif %}
+  <div><label for="task">Task type</label>
+    <select id="task" name="task" onchange="this.form.submit()">
+      <option value="">All</option>{% for t in task_types %}<option value="{{ t }}" {% if t == task %}selected{% endif %}>{{ t }}</option>{% endfor %}
+    </select></div>
+  <noscript><button type="submit">Show</button></noscript>
+</form>
+{% if not run %}
+  <div class="notice warn">No judge run has results yet. <a href="/judge">Start a judge run</a>.</div>
+{% elif not rows %}
+  <p class="muted">No item has both a human grade and a judge score yet{{ " for " ~ task if task }}.</p>
+{% else %}
+<p class="small muted">Run #{{ run.id }} ({{ run.model }}). Sorted by the absolute difference between the judge's median score and the mean human score. Top {{ rows | length }} shown.</p>
+{% for d in rows %}{% set r = d.row %}
+<details class="panel" {% if loop.index <= 3 %}open{% endif %}>
+  <summary><strong>{{ r.item.external_id }}</strong> <span class="badge">{{ r.item.task_type }}</span>
+    judge {{ r.judge_median | fmt(1) }} vs humans {{ r.human_mean | fmt(1) }}
+    <span class="muted">(difference {{ "%+.1f" | format(d.gap) }})</span></summary>
+  <h3>Question</h3><div class="answer">{{ r.item.question }}</div>
+  <h3>Candidate answer</h3><div class="answer">{{ r.item.candidate_answer }}</div>
+  <details><summary class="small">Reference answer</summary><div class="answer">{{ r.item.reference_answer }}</div></details>
+  <div class="grid" style="margin-top:12px">
+    <div>
+      <h3>Human grades</h3>
+      <ul>{% for name, score in r.human.items() %}<li><strong>{{ score }}</strong> from {{ name }}{% if r.comments.get(name) %}: <span class="rationale">{{ r.comments[name] }}</span>{% else %} <span class="muted small">(no comment)</span>{% endif %}</li>{% endfor %}</ul>
+    </div>
+    <div>
+      <h3>Judge calls</h3>
+      <ul>{% for g in r.judge_calls %}<li>{% if g.score is not none %}<strong>{{ g.score }}</strong>{% else %}<span style="color:var(--bad)">failed</span>{% endif %}
+        <span class="muted small">({{ g.order }}, repeat {{ g.repeat_idx + 1 }})</span>: <span class="rationale">{{ g.rationale or g.error }}</span></li>{% endfor %}</ul>
+    </div>
+  </div>
+  <p class="small muted">Answer source: {{ r.item.candidate_source }}{% if r.item.quality_tier %} · intended tier: {{ r.item.quality_tier }}{% endif %}</p>
+</details>
+{% endfor %}
+{% endif %}
+{% endblock %}

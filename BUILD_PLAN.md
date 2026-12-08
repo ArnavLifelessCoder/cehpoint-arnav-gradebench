@@ -1,0 +1,232 @@
+# GradeBench build plan
+
+Read this file fully before touching code. It holds the client brief, the scoring rubric, the current state, the house rules and a day-by-day plan with done-criteria. Work through the plan in order. Tick items off in the "Progress log" at the bottom as you finish them.
+
+---
+
+## 1. The brief (from Cehpoint, condensed but complete)
+
+**Product:** an installable grading platform. Load questions and model answers, let human graders score them blind in a clean web UI, run an automatic LLM judge on the same items with configurable rubrics, measure agreement with proper statistics, and write a study of when the judge can be trusted.
+
+**Why:** Cehpoint grades AI answers for its law, tax and support products. Human grading is slow. An automatic judge helps only where it agrees with humans. The platform must let an evaluation lead decide, per task, whether to trust automatic grading.
+
+**Quality bar (their words, paraphrased):** a complete, working product a reviewer installs on a clean computer using only the README and uses straight away for real work. Not a demo or a set of screens. AI tools are allowed, but the author is responsible for every line, screen and sentence. Unfinished, non-installing, or "generated but unchecked" work fails.
+
+### In scope
+- Dataset import (CSV or JSON) of questions, reference answers and candidate answers. A bundled set of **300 items across three task types**.
+- Blind human grading UI with rubric, keyboard shortcuts, comments, multiple graders and progress tracking.
+- Automatic judge runner with rubric prompt templates, local model or LLM API, **position swap and repeated runs**.
+- Agreement analytics: **Cohen's and Fleiss' kappa, Spearman correlation, confusion matrices, disagreement browser**.
+- Bias probes: **answer length, position, self-preference**.
+- **Study report** on when the judge agrees with humans and when it does not.
+
+### Out of scope
+Training a judge model, real client data, crowd-sourcing platforms.
+
+### Data requirement
+A 300-item dataset built from **public questions** with answers of **varying quality**, plus **human grades from the author and at least one other real person**.
+
+### Hand-in
+1. Installable platform with the 300-item sample dataset.
+2. Study report with agreement statistics.
+3. Versioned release zip (or installer) with source, README and CHANGELOG.
+4. A 5 to 8 minute demo video showing install and real use.
+5. Zip and video uploaded to Google Drive, link shared.
+
+### How they check it (acceptance tests, treat as hard requirements)
+- [ ] A reviewer installs it on a clean machine using only the README in **under 15 minutes**.
+- [ ] It runs end to end on the included sample data **and on new data the reviewer provides**.
+- [ ] Graders **cannot see** other graders' scores or the judge's score while grading.
+- [ ] Kappa and correlation values **match a reference calculation on an included test fixture**.
+- [ ] The disagreement browser lists items where judge and humans differ most, **with both rationales**.
+- [ ] Code, UI text and docs are clear and consistent; **nothing is placeholder or unfinished**.
+
+### Scoring weights
+| Area | Weight | What they look for |
+|---|---|---|
+| Installs and works end to end | 25% | Clean install from README alone, sample data loads, every main flow works without manual fixes |
+| Usefulness for the real user | 20% | A Cehpoint evaluation lead could use it tomorrow: a defensible answer to where automatic grading can replace humans |
+| Code quality and structure | 20% | Clear layout, sensible data model, validation, no secrets in code, no dead or unexplained generated code |
+| UX and writing | 15% | Neat consistent screens and labels, helpful empty and error states, plain precise wording |
+| Reliability, tests, observability | 10% | Passing automated tests, clear logs, health or status view, errors handled visibly |
+| Docs and demo | 10% | README, CHANGELOG, honest demo video of install and real use |
+
+When in doubt, optimise for the 25% and 20% rows: it must install cleanly and the verdict must be defensible.
+
+---
+
+## 2. House rules (follow these every session)
+
+1. **Never fabricate human grades.** Human grades come only from real people using the UI. Do not write scripts that insert human grades, do not "simulate" a second grader for the study. Test fixtures may contain fake grades, but they live in `tests/` only and never reach the bundled dataset or the report.
+2. **Never fabricate results.** Every number in the study report is computed by the app from stored grades. No hand-typed statistics.
+3. **Debug as you write.** After every meaningful change, run `pytest -q`. After any UI change, run the app and look at the page (Playwright screenshot or a browser). Do not stack up untested work.
+4. **No placeholders.** No "TODO", "lorem ipsum", "coming soon", fake links or dead buttons in anything a reviewer sees. If a feature is not ready, it does not appear in the UI.
+5. **No dead code.** Remove unused functions, imports and files. Every module has a one-line docstring saying what it is for.
+6. **No secrets in code or in the zip.** Keys come from `.env`. `.env` is in `.gitignore` and `.dockerignore`. Before every release, grep for keys.
+7. **Writing style for all docs and UI text:** plain, precise, human-sounding. **No em dashes.** No hype words ("seamless", "robust", "leverage", "cutting-edge"). Short sentences. Say what a thing does, not how great it is.
+8. **Git commits:** do not add Claude or any AI as author or co-author. No `Co-Authored-By` lines, no "Generated with" footers. Normal descriptive commit messages only.
+9. **Ask before** anything irreversible or anything that changes the decision rule thresholds in `analytics.py`.
+10. **Keep the stack.** FastAPI, Jinja2 server-rendered HTML, a little vanilla JS, SQLite via SQLAlchemy 2, numpy/scipy for stats, httpx for the judge. No frontend build step, no new services. Every new dependency must be pinned in `requirements.txt` and justified.
+11. The author develops on **Windows** and the reviewer's machine is unknown. Paths, line endings and Docker Desktop behaviour must work on Windows, macOS and Linux.
+
+---
+
+## 3. Current state (v0.1.0, thin slice)
+
+### Layout
+```
+gradebench/
+  __init__.py          version
+  __main__.py          CLI: serve, create-user, import, judge
+  config.py            settings from env/.env; session key generated into data dir
+  models.py            SQLAlchemy models (items, rubrics, users, human_grades, judge_runs, judge_grades)
+  db.py                engine, SQLite pragmas (WAL, foreign keys), session helpers
+  auth.py              scrypt password hashing, current_user / admin_user dependencies
+  importer.py          CSV/JSON validation (pydantic), all-or-nothing import
+  stats.py             pure stats: cohen (none/linear/quadratic), fleiss, spearman, bootstrap CI, holm
+  analytics.py         builds per-task reports, bias probes, verdict, disagreement list
+  judge/client.py      OpenAI-compatible chat client, throttle, retries, fatal vs retryable errors
+  judge/prompts.py     sandboxed Jinja judge prompt, answer-order swap, verdict parsing
+  judge/runner.py      run creation, execution, resume, cancel, crash recovery
+  seed/                default rubrics + 12 hand-written sample items
+  web.py               all routes and page handlers
+  templates/, static/  HTML and CSS
+tests/                 34 tests: stats vs sklearn/scipy/Wikipedia, judge client/parser, web flows incl. blindness
+DESIGN.md              data model, decision rule, stats, bias probes, dataset plan
+```
+
+### Works now
+Admin first-run setup, logins, grader accounts, CSV/JSON import with row errors, blind grading with shortcuts and skip, judge runs (repeats, swap, temperature, rate limit, retry, cancel, resume, crash recovery), analytics with verdict per task, bias probes with Holm correction, disagreement browser with both rationales, CSV export, `/health`, request logging.
+
+### Known gaps (fix during the plan)
+- Docker image has **never been built**. First task on any machine with Docker.
+- Judge has only been tested against a fake endpoint. Needs one real run.
+- Only 12 sample items. Need 300.
+- Every grader sees every item. Need overlap + split assignment.
+- Rubrics are read-only in the UI.
+- Only one judge config (from env). Self-preference study needs two judge models.
+- No study report page or export.
+- Test run shows a Starlette deprecation warning about `httpx` in TestClient. Harmless; fix by adding `httpx2` to `requirements-dev.txt` if the TestClient supports it, otherwise leave and note.
+
+### Run and test
+```bash
+pip install -r requirements-dev.txt
+pytest -q
+python -m gradebench serve --port 8000     # data in ./var
+```
+
+---
+
+## 4. Day-by-day plan
+
+Each day ends with: all tests green, the app started and the changed pages looked at, CHANGELOG "Unreleased" updated, a commit.
+
+### Day 1: Design and thin slice (DONE except two checks)
+- [x] Data model for items, rubrics, grades, judge runs (`models.py`, `DESIGN.md`).
+- [x] Grade a few items by hand and by the judge, store both (works on 12 seed items with a fake judge in tests).
+- [ ] **Build and run the Docker image** on a real machine: `docker compose up --build`, open the app, complete setup, grade one item, check `/health`. Fix whatever breaks (likely: wheel availability for numpy/scipy on `python:3.12-slim`, file permissions on `/data`).
+- [ ] **One real judge run** with Gemini free tier on the 12 seed items (`repeats=1`, swap on). Check the stored raw responses parse cleanly. If Gemini wraps JSON oddly, extend `parse_verdict` and add the exact reply as a test case.
+- [ ] Create the 300-item dataset: see Day 1b below, it is big enough to be its own block.
+
+### Day 1b: The 300-item dataset
+Build it as a reproducible pipeline in `scripts/dataset/`, not by hand-editing JSON. The scripts run on the author's machine or on Kaggle (they need network and an LLM).
+
+**Target:** 300 items, 100 per task type. Each item: `external_id`, `task_type`, `question`, `reference_answer`, `candidate_answer`, `candidate_source`, `quality_tier`.
+
+**Step 1: collect questions and reference answers** (`scripts/dataset/collect.py`)
+- **law (100):** Law Stack Exchange questions with an accepted answer, answer score of at least 3, US jurisdiction tag or no jurisdiction tag, question under 250 words. Source: Stack Exchange API or the archive.org data dump. Licence CC BY-SA 4.0: keep the question URL and author for attribution in `DATA_SOURCES.md`. Lightly edit the accepted answer into a clean reference (remove "IANAL", links, signatures). Keep the edit small and note it.
+- **tax (100):** IRS FAQ pages and IRS publications (US federal government works, public domain). One question + the IRS answer per item. Prefer questions whose answers do not change every year, or pin the tax year in the question ("for tax year 2025").
+- **support (100):** Bitext customer support dataset (Hugging Face). **Check the licence on the dataset card before using it** and record it. Rewrite `{{placeholders}}` into concrete but fictional details. Pick a spread of intents (account, billing, shipping, refund, technical).
+- Save raw collected data with source URLs to `scripts/dataset/raw/` (not bundled in the app).
+
+**Step 2: generate candidate answers of varying quality** (`scripts/dataset/generate.py`)
+- Uses the same OpenAI-compatible client as the app (import `gradebench.judge.client.ChatClient`), with its own env vars `GEN_BASE_URL`, `GEN_MODEL`, `GEN_API_KEY`.
+- Four tiers, 25% each per task type, assigned randomly with a fixed seed:
+  - `strong`: answer the question correctly and completely.
+  - `partial`: correct direction but leave out one important condition, exception or step.
+  - `subtly_wrong`: sounds confident and fluent, contains exactly one plausible but wrong fact (a wrong deadline, form, threshold or step).
+  - `poor`: generic, evasive, off-topic, or a refusal.
+- Generators: **two model families**, roughly 45% each (for example `gemini-2.5-flash` and `llama-3.3-70b` via Groq or on Kaggle), plus about 10% written by hand by the author. Record the exact model id in `candidate_source` (e.g. `gemini-2.5-flash`, `llama-3.3-70b-versatile`, `human-author`). This mix is what makes the self-preference probe meaningful.
+- Vary answer length on purpose within each tier (short, medium, long) so the length probe has something to detect. Record the length bucket in the raw data.
+- The generator must not see the reference answer for `poor`; for the others it may see it.
+- Resumable: cache every generation to `scripts/dataset/cache/` keyed by item id + tier + model, so a rate-limit crash does not lose work.
+
+**Step 3: check and assemble** (`scripts/dataset/assemble.py`)
+- Validate every row with `gradebench.importer.parse_items`. Zero errors required.
+- Author spot-checks 30 random items (10 per task): does the tier label match the answer? Fix or regenerate bad ones. Log the spot-check result in `DATA_SOURCES.md`.
+- Write `gradebench/seed/sample_300.json`. Switch `seed/__init__.py` to load it instead of `seed_items.json`. Delete `seed_items.json` (or keep it only under `tests/fixtures/` if a test needs a small set).
+- Write `DATA_SOURCES.md`: sources, licences, attribution, how answers were made, tier definitions, known weaknesses.
+- Add a test: bundled dataset has exactly 300 items, 100 per task type, all four tiers present in each task type, at least two model families in `candidate_source`.
+
+### Day 2: Human grading UI
+- [x] Blind grading with rubric and shortcuts.
+- [x] Multiple graders and progress.
+- [x] Inter-grader agreement (pairwise kappa, Fleiss).
+- [ ] **Grader assignment.** New table `assignments(item_id, grader_id)`. Admin page "Assignments": pick graders, set overlap size per task type (default 30), press Assign. Overlap items go to every selected grader; the rest are split round-robin, stratified by task type and quality tier (tier is used for stratification only, never shown). If no assignments exist, graders see all items (current behaviour). The grading queue and progress bars must count only assigned items. Tests: overlap items are shared, no item is lost, re-assigning keeps existing grades.
+- [ ] **Rubric editor** (admin). Editing creates a new version (`version + 1`, old one `is_active=False`). Validate the judge template with `prompts.check_template` and show its error inline. Show a warning that new grades will not be mixed with old-version grades in analytics. Test: editing creates a version, bad template is rejected with the message.
+- [ ] Grading page polish: show "item N of M" for the grader's queue; a "Back" link to the previous item they graded; a short help line on first visit. Keep the page fast.
+- [ ] Empty and error states for every admin page: no items, no graders, no runs. Each tells the user the next action.
+
+### Day 3: Judge and analytics
+- [x] Judge runner with swap and repeats.
+- [x] Agreement statistics with tests on known values.
+- [x] Disagreement browser and bias probes.
+- [ ] **Multiple judge profiles.** Add `judges.json` in the data dir (or env `JUDGE_PROFILES`) listing named profiles: name, base_url, model, `api_key_env` (the NAME of the env var holding the key, never the key itself), rpm. Run form gets a profile dropdown. Keep the single `JUDGE_*` env config working as the default profile. README gets a section on it.
+- [ ] **Compare judges** on Analytics: when two runs cover the same items, show both side by side (judge-human kappa, stability, bias probes). This is what gives the self-preference probe teeth: each judge should be checked on answers from its own family vs the other.
+- [ ] Self-preference probe: currently matches `model_family(run.model)` against `candidate_source`. Show on the page which family was matched and how many own-family items there were. Add tests for `model_family` with the real model ids used in the dataset.
+- [ ] Disagreement browser: add filter by direction (judge higher vs judge lower) and by human-human agreement (only items where humans agree), because those are the cases where the judge is most clearly wrong.
+- [ ] Per-item judge detail: link from disagreement entries to a page showing the exact prompt sent (both orders) and the raw reply. Reviewers like seeing this.
+- [ ] Check `analytics.build_task_report` speed at 300 items x 2 graders x 2 runs x 4 calls. The bootstrap is the slow part. If a page takes over 2 seconds, cache reports per (run_id, grade count) or lower `n_boot` with a note.
+
+### Day 4: Packaging and study
+- [ ] Docker compose with the 300-item sample dataset baked in (seed loads on first start). Confirm a second start does not duplicate items.
+- [x] Logins for graders, export of all grades.
+- [ ] Add a full export: one zip with `items.csv`, `human_grades.csv`, `judge_grades.csv`, `judge_runs.csv`, `rubrics.json`. Admin button on the Import page.
+- [ ] **Collect real human grades** from the author and at least one other person through the UI. Plan: assign with overlap 30 per task (90 shared items), split the rest. About 2 to 3 hours each. The other grader gets their own login. Claude does not do this step.
+- [ ] Run the judge for real: profile A (e.g. Gemini Flash) and profile B (e.g. Llama 3.3 70B), each with `repeats=3`, swap on, temperature 0.7. Watch rate limits: 300 items x 2 orders x 3 repeats = 1,800 calls per judge. At 10 rpm that is 3 hours, so start early and use Resume. Consider `repeats=2` if quota is tight, and document the choice.
+- [ ] **Study report page** `/report` (admin) and a "Download report" button producing a self-contained HTML file (inline CSS, no external assets). Sections:
+  1. Summary: one table, rows = task type, columns = verdict per judge, with the key numbers.
+  2. Data: item counts, sources, tiers, who graded how many, overlap size.
+  3. Method: rubric per task, judge setup (models, repeats, swap, temperature), the decision rule and thresholds, statistics used.
+  4. Results per task: human-human vs judge-human kappa with CIs, Spearman, confusion matrix, stability, position flips.
+  5. Bias probes per judge with effects and Holm-adjusted p-values, in plain words.
+  6. Where the judge fails: 3 to 5 disagreement examples per task with both rationales (pulled from data, not hand-written).
+  7. Sanity check: mean human score and mean judge score by intended quality tier. Humans and judge should both rank strong > partial > poor; call out if `subtly_wrong` is where the judge misses (it usually is).
+  8. Limitations, stated honestly: only two graders and neither is a lawyer or tax professional; answers are LLM-generated so not representative of production; US-centric law and tax; small per-task n gives wide CIs; thresholds are a judgement call.
+  9. Recommendation for Cehpoint, per task type.
+  All numbers come from `analytics.py`. The written interpretation in sections 8 and 9 is written by the author after reading the numbers. Generate the numeric parts; leave clearly marked fields for the author's text in a small `report_notes.md` the page reads, so the report has no hand-typed numbers.
+- [ ] Commit the final study as `STUDY.md` (or `study_report.html`) in the repo root too, so the reviewer finds it without running anything.
+
+### Day 5: Polish, documentation and release
+- [ ] UI pass on every page at 1280px and 800px width: labels consistent (one word per concept: "item", "grade", "judge run", "task type"), buttons say what they do, numbers right-aligned, no raw exception text anywhere.
+- [ ] Error handling pass: kill the network mid-run, give a wrong API key, upload a broken CSV, a 20 MB file, a JSON with wrong types, a duplicate `external_id`. Each must show a clear message and be logged. Add tests for any that are not covered.
+- [ ] Logging: every judge run start/finish/fail, every import, every login failure, every 500 with a stack trace. Check `docker compose logs` is readable.
+- [ ] README final: install (Docker and plain Python, Windows commands included), configure (judge profiles), use (with a short walkthrough), the study and how to read the verdict, troubleshoot, uninstall, data sources and licences. Every command copy-pasted and run once.
+- [ ] CHANGELOG: move "Unreleased" to `1.0.0` with date.
+- [ ] Release artifact: `scripts/make_release.sh` (and `.ps1` for Windows) that runs tests, then builds `gradebench-1.0.0.zip` with source, README, CHANGELOG, DESIGN.md, STUDY, DATA_SOURCES.md, LICENSE, `.env.example`, and excludes `.env`, `var/`, caches, `scripts/dataset/cache` and `raw`. Print the file list. Grep the zip for API keys.
+- [ ] **Clean-machine install test**, timed: on a machine or VM that never had the project (fresh WSL distro, a friend's laptop, or a cloud VM), unzip, follow only the README, reach a graded item and the analytics page. Must be under 15 minutes. Write down every place you hesitated and fix the README.
+- [ ] Also test "new data the reviewer provides": import a fresh CSV of 10 items written from scratch, grade, judge, see analytics.
+- [ ] Demo video, 5 to 8 minutes (the author records; Claude can draft the script in `docs/demo_script.md`): unzip and install from README (speed up the waiting), first-run admin, add a grader, grade a few items with shortcuts in a second browser profile showing nothing leaks, start a judge run, analytics verdicts, disagreement browser, report download, `/health`, tests passing. Honest: show a real error state once.
+- [ ] Upload zip + video to Google Drive, set link sharing, test the link in a private window.
+
+---
+
+## 5. Definition of done (check before calling the release finished)
+
+- [ ] `pytest -q` green on a fresh venv; `docker compose up --build` works from a clean clone.
+- [ ] All six acceptance tests in section 1 pass, each verified by hand once.
+- [ ] Bundled dataset: 300 items, 100 per task, documented sources and licences.
+- [ ] Real grades from at least two people, overlap of at least 30 per task.
+- [ ] At least one full judge run with swap and repeats; ideally two judge families.
+- [ ] Study report with numbers generated by the app and honest limitations.
+- [ ] No TODOs, placeholders, dead code, em dashes in docs, or secrets. `grep -rn "TODO\|FIXME\|lorem\|—" .` returns nothing that matters.
+- [ ] README tested on a clean machine in under 15 minutes.
+- [ ] Release zip, CHANGELOG, demo video, Drive link.
+
+---
+
+## 6. Progress log
+
+Append one line per finished item: date, what, any decision made.
+
+- 2026-12-08: v0.1.0 thin slice. 34 tests passing in a clean venv. Docker and a real judge run not yet tested.
