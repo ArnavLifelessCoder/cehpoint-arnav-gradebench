@@ -1,5 +1,6 @@
 import json
 import re
+from pathlib import Path
 
 import httpx
 import pytest
@@ -8,6 +9,8 @@ from fastapi.testclient import TestClient
 from gradebench.config import Settings
 from gradebench.judge import runner
 from gradebench.judge.client import ChatClient
+
+SMALL_DATASET = Path(__file__).parent / "fixtures" / "seed_items.json"
 
 
 def fake_judge_transport(score_fn):
@@ -45,6 +48,8 @@ def app_client(settings, monkeypatch):
 
     # Run judge jobs inline so tests are deterministic.
     monkeypatch.setattr("gradebench.web.start_in_background", lambda run_id, f: runner.execute_run(run_id, f))
+    # The web flows run on the 12-item fixture; the bundled 300 items are tested in test_dataset.py.
+    monkeypatch.setattr("gradebench.seed.SAMPLE_DATASET", SMALL_DATASET)
     app = create_app(settings, client_factory=factory)
     with TestClient(app) as c:
         yield c

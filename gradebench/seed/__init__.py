@@ -14,7 +14,7 @@ from ..models import Item, Rubric
 
 log = logging.getLogger(__name__)
 SEED_DIR = Path(__file__).parent
-SAMPLE_DATASET = SEED_DIR / "seed_items.json"
+SAMPLE_DATASET = SEED_DIR / "sample_300.json"
 
 
 def seed_rubrics(db: Session) -> int:

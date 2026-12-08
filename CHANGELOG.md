@@ -7,6 +7,9 @@
 - Collected question and reference answer pools in `scripts/dataset/raw/` (100 selected per task type plus spares).
 - Candidate answer generator `python -m scripts.dataset.generate`: a seeded plan gives every item a quality tier (strong, partial, subtly wrong, poor), a length and a writer (two model families plus the author). Replies are checked, retried when unusable and cached so a stopped run resumes. Settings `GEN_A_*` and `GEN_B_*` in `.env.example`.
 - `scripts/dataset/handwritten.json` lists the 30 answers the author writes by hand.
+- The bundled sample dataset is now 300 items (100 law, 100 tax, 100 support) with candidate answers in four quality tiers from two model families and the author, built by `python -m scripts.dataset.assemble`.
+- `DATA_SOURCES.md`: sources, licences, how answers were made, known weaknesses and attribution for every law item.
+- Spot-check sheet for the author (`scripts/dataset/spot_check.csv`, 30 items covering every tier of every task type).
 
 ### Fixed
 - Judge replies in a ```json fence, as Gemini sends them, are covered by a test using a real reply.
@@ -16,6 +19,7 @@
 - Dataset collector no longer copies Stack Exchange tag badges such as "united-states" into reference answers.
 
 ### Changed
+- The 12 hand-written sample items are no longer bundled; they remain as a small fixture for the web tests.
 - Generator B example in `.env.example` is now `openai/gpt-oss-120b` on Groq, because Groq no longer serves Llama 3.3 70B.
 - Line endings are fixed to LF for all files except PowerShell scripts, so checkouts behave the same on Windows, macOS and Linux.
 

@@ -1,5 +1,5 @@
 {
-  "description": "Thin-slice seed: 12 hand-written items (4 per task type, one per quality tier). Will be replaced by the 300-item dataset.",
+  "description": "Small fixture for the web tests: 12 hand-written items (4 per task type, one per quality tier). The app ships gradebench/seed/sample_300.json instead.",
   "items": [
     {
       "external_id": "seed-law-001",
