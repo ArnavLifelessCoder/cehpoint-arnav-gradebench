@@ -69,6 +69,20 @@ def test_parse_reply_normalises_typographic_dashes_and_spaces():
     assert answer == "A caption-on phone costs - nothing."
 
 
+def test_parse_reply_flags_copied_reference_but_not_for_poor():
+    ref = "You must file the return within sixty days of the notice or the penalty applies to the full amount owed."
+    entry = _entry(tier="partial", reference_answer=ref)
+    copied = "Note that " + ref + " " + " ".join(["more"] * 30) + f"\n{gen.NOTE_MARK}\nLeft out X."
+    assert "copies_reference" in gen.parse_reply(copied, entry)[2]
+    reworded = ("File within sixty days after the notice arrives, otherwise a penalty is charged on everything you owe. "
+                + " ".join(["more"] * 30) + f"\n{gen.NOTE_MARK}\nLeft out X.")
+    assert gen.parse_reply(reworded, entry)[2] == []
+    contact = "Call us Monday to Friday, 8 a.m. to 8 p.m. Eastern Time at (800) 555-0142 for help."
+    assert not gen.copies_text("We answer Monday to Saturday, 8 a.m. to 8 p.m. Eastern Time at (800) 555-0142.", contact)
+    poor = _entry(tier="poor", poor_style="generic", reference_answer=ref)
+    assert "copies_reference" not in gen.parse_reply(copied.split(gen.NOTE_MARK)[0], poor)[2]
+
+
 def test_parse_reply_flags_problems():
     _, _, flags = gen.parse_reply("Short.", _entry())
     assert "missing_note" in flags and "length_off" in flags

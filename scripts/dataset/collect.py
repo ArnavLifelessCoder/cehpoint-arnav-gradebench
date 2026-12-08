@@ -595,6 +595,32 @@ def reuse_question_id(instruction: str, response: str, values: dict[str, str]) -
     return values
 
 
+_ORDER_ACTION = {"cancel_order": "Cancel Order", "change_order": "Change Order"}
+_REPEATED_LABEL = re.compile(r"(['\"])([^'\"\n]+)\1 or \1\2\1")
+
+
+def resolve_order_labels(response: str, intent: str) -> str:
+    """Give {{Online Order Interaction}} a label that fits where it appears.
+
+    Bitext uses that one placeholder both for the orders page and for the
+    button that acts on an order ("look for the option labeled ..."). In a
+    cancel or change request the button becomes "Cancel Order" or "Change
+    Order"; everywhere else it is the "Order History" page.
+    """
+    action = _ORDER_ACTION.get(intent)
+
+    def label(m: re.Match) -> str:
+        before = response[max(0, m.start() - 60):m.start()].lower()
+        return action if action and re.search(r"option|button|label", before) else "Order History"
+
+    return re.sub(r"\{\{Online Order Interaction\}\}", label, response)
+
+
+def collapse_repeated_labels(text: str) -> str:
+    """'Order History' or 'Order History' -> 'Order History'."""
+    return _REPEATED_LABEL.sub(r"\1\2\1", text)
+
+
 def fill_placeholders(text: str, values: dict[str, str]) -> str | None:
     """Replace {{Name}} with its value. None if any placeholder is unknown or malformed."""
     if any(name not in values for name in _PLACEHOLDER.findall(text)):
@@ -631,9 +657,10 @@ def collect_support(fetcher: Fetcher) -> list[dict]:
         values = placeholder_values(random.Random(f"{SEED}-support-{row_no}"))
         values = reuse_question_id(row["instruction"], row["response"], values)
         question = fill_placeholders(row["instruction"].strip(), values)
-        answer = fill_placeholders(row["response"].strip(), values)
+        answer = fill_placeholders(resolve_order_labels(row["response"].strip(), row["intent"]), values)
         if question is None or answer is None:
             continue
+        answer = collapse_repeated_labels(answer)
         lo, hi = SUPPORT_ANSWER_WORDS
         if word_count(question) < SUPPORT_MIN_QUESTION_WORDS or not lo <= word_count(answer) <= hi:
             continue

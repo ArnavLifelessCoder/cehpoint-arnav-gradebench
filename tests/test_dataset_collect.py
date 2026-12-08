@@ -107,6 +107,19 @@ def test_reuse_question_id_keeps_question_and_reference_consistent():
     assert collect.reuse_question_id("find my bill", "Bill {{Invoice Number}}", values) == values
 
 
+def test_order_labels_fit_their_context():
+    raw = ("1. Navigate to the '{{Online Order Interaction}}' or '{{Online Order Interaction}}' section.\n"
+           "2. Look for the option labeled '{{Online Order Interaction}}' and select it.")
+    values = collect.placeholder_values(random.Random("x"))
+    text = collect.collapse_repeated_labels(
+        collect.fill_placeholders(collect.resolve_order_labels(raw, "cancel_order"), values))
+    assert text == ("1. Navigate to the 'Order History' section.\n"
+                    "2. Look for the option labeled 'Cancel Order' and select it.")
+    tracked = collect.fill_placeholders(collect.resolve_order_labels(raw, "track_order"), values)
+    assert "Cancel Order" not in tracked
+    assert collect.collapse_repeated_labels("'Settings' or 'Profile'") == "'Settings' or 'Profile'"
+
+
 def test_has_steps_needs_a_list_line():
     assert collect.has_steps("Here is how:\n1. Log in.\n2. Open Order History.")
     assert collect.has_steps("Options:\n- Standard shipping")

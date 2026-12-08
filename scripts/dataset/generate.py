@@ -187,7 +187,7 @@ def build_prompt(entry: dict) -> str:
         parts.append(f"Your task: {POOR_TASK[entry['poor_style']]}")
     else:
         parts.append(f"Reference answer (correct, for your eyes only):\n<<<\n{entry['reference_answer']}\n>>>")
-        parts.append(f"Your task: {TIER_TASK[tier]}")
+        parts.append(f"Your task: {TIER_TASK[tier]} Use your own words: do not copy sentences from the reference.")
     parts.append(f"Length: about {(lo + hi) // 2} words, between {lo} and {hi}.")
     parts.append(
         "Style: plain text, no headings and no bold. A short list is fine if it suits the answer. "
@@ -205,6 +205,25 @@ _FENCE = re.compile(r"^```[a-zA-Z]*\s*\n(.*?)\n```\s*$", re.S)
 _PLAIN = str.maketrans({"\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2013": "-", "\u2014": "-",
                         "\u00a0": " ", "\u202f": " ", "\u2009": " "})
 _LEAK = re.compile(r"reference answer|quality (level|tier)|subtly wrong|this is a test|---\s*note", re.I)
+
+
+COPY_RUN_WORDS = 12
+
+
+def copies_text(answer: str, source: str, run: int = COPY_RUN_WORDS) -> bool:
+    """True if the answer repeats `run` or more consecutive words of the source.
+
+    A copied answer lets a grader spot the one changed fact by comparing text
+    instead of judging substance, so such replies are regenerated. Numbers and
+    single letters are ignored: phone numbers, hours ("8 a.m.") and section
+    numbers have to be repeated by any correct answer.
+    """
+    def words(text: str) -> list[str]:
+        return [w for w in re.findall(r"\w+", text.lower()) if len(w) > 1 and not w.isdigit()]
+
+    src, ans = words(source), words(answer)
+    runs = {tuple(src[i:i + run]) for i in range(len(src) - run + 1)}
+    return any(tuple(ans[i:i + run]) in runs for i in range(len(ans) - run + 1))
 
 
 def parse_reply(text: str, entry: dict) -> tuple[str, str | None, list[str]]:
@@ -227,6 +246,8 @@ def parse_reply(text: str, entry: dict) -> tuple[str, str | None, list[str]]:
         flags.append("missing_note")
     if _LEAK.search(answer):
         flags.append("mentions_setup")
+    if entry["tier"] != "poor" and copies_text(answer, entry["reference_answer"]):
+        flags.append("copies_reference")
     lo, hi = LENGTHS[entry["length"]]
     if answer and not 0.6 * lo <= word_count(answer) <= 1.4 * hi:
         flags.append("length_off")

@@ -10,6 +10,8 @@
 
 ### Fixed
 - Judge replies in a ```json fence, as Gemini sends them, are covered by a test using a real reply.
+- Generated answers that copy long runs of the reference are rejected and regenerated, so a changed fact cannot be found by comparing text.
+- Cancel and change order references name a 'Cancel Order' or 'Change Order' option instead of repeating 'Order History'.
 - Support items keep the invoice or order number the customer typed, instead of a different random number in the reference answer.
 - Dataset collector no longer copies Stack Exchange tag badges such as "united-states" into reference answers.
 
