@@ -90,10 +90,10 @@
    "length": "medium",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "The federal government can prosecute Mangrove because the case contains an interstate component, which gives a federal nexus. Mangione travelled from Georgia to New York to stalk and kill Brian Thompson, and he used interstate wires, highways and the Internet while doing so. Those actions satisfy the statutes for interstate stalking resulting in death and for using interstate facilities in the commission of a violent crime. Because those underlying offenses are federal, the related firearms-related and murder statutes can be applied in federal court, allowing the government to bring the charges.",
-   "note": "I omitted the condition that the murder charge itself is a specific federal statutory offense tied to the other crimes.",
+   "candidate_answer": "The federal government can prosecute Mangrove because the case involves several federal statutes, not just a simple state murder. He is charged with using a firearm to commit murder, with interstate stalking that resulted in death, with stalking through the use of interstate facilities that resulted in death, and with discharging a silenced firearm in furtherance of a violent crime. Those statutes give the government jurisdiction when a crime crosses state lines or uses national communications, highways, or the internet. Because the stalking and use of interstate facilities are federal offenses, the related murder and weapons counts can be pursued in federal court.",
+   "note": "I omitted the detail that Mangione traveled from Georgia to New York for the stalking and killing.",
    "flags": [],
-   "words": 92,
+   "words": 103,
    "status": "ok"
   },
   {
@@ -327,10 +327,10 @@
    "length": "long",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "No, you cannot stand up in the District Court of Maryland and represent your father in his traffic citation case. Even though you have a background as a former state legislator, significant self-taught experience, and a strong track record fighting your own traffic tickets, you are not a licensed member of the Maryland Bar. \n\nUnder Maryland law, individuals who are not admitted to the state bar are strictly prohibited from practicing law or offering to practice law within the state. This legal restriction specifically includes representing another person before any unit of the state government or its political subdivisions, which encompasses arguing a traffic case in district court on behalf of a family member. \n\nIf you were to stand up at the defense table and attempt to act as your father's legal counsel, you would be engaging in the unauthorized practice of law. Because you lack a formal law license, stepping in to speak for him in an official capacity is not permitted, and you could face serious legal penalties for doing so. While you are certainly free to help your father prepare his arguments, gather evidence, and understand the process behind the scenes, he must either speak for himself in court or hire a licensed attorney to represent him.",
-   "note": "The answer leaves out the specific misdemeanor penalty of up to a $5,000 fine and one year in prison for the unauthorized practice of law.",
+   "candidate_answer": "No, you cannot represent your father in court in Maryland. Even though you have a background as a state legislator and considerable personal experience fighting your own traffic tickets, representing another person in a Maryland court when you are not a licensed member of the state bar is strictly prohibited. \n\nIn Maryland, only individuals who are formally admitted to the state bar are authorized to practice law. Providing legal representation to someone else, including family members, and speaking on their behalf in front of a judge falls squarely under the definition of practicing law. Doing so without a license is a serious offense that can lead to criminal prosecution, significant fines, and even jail time. \n\nWhen your father's case is called from the docket, you cannot stand up and announce that you are representing him. Only your father may speak for himself, or he must retain a licensed attorney to speak on his behalf. While he is permitted to represent himself as a pro se litigant, you cannot act as his advocate, present arguments, or question witnesses for him in the courtroom. If you attempt to formally represent him, you will likely be stopped by the judge and could face legal trouble for the unauthorized practice of law. Your father will need to either pay the fine, present his own defense in court, or hire a genuine attorney to handle the matter for him.",
+   "note": "I left out the specific statutory citation to the Maryland Business Occupations and Professions code section that defines the unauthorized practice of law as a misdemeanor.",
    "flags": [],
-   "words": 212,
+   "words": 235,
    "status": "ok"
   },
   {
@@ -1222,10 +1222,10 @@
    "length": "long",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "In the United States a person who uses another individual to carry out conduct that would be criminal if done with the required intent is generally not insulated from liability. Most jurisdictions have statutes or common-law doctrines that treat the “middleman” as a participant in the crime. The law typically treats the following conduct as equivalent to actually committing the offense:\n\n* Soliciting or persuading another to commit the act.  \n* Providing assistance, advice, or resources that facilitate the act (aid-and-abet).  \n* Agreeing with another to pursue the illegal objective (conspiracy).  \n* Inducing an innocent or irresponsible person to perform the prohibited conduct.\n\nWhen a defendant acts with the requisite mens rea and causes another person-who lacks that intent-to perform the prohibited act, the defendant can be charged as a principal or as an accomplice. The third party, even though lacking criminal intent, may still face liability for the act they performed, but the person who orchestrated the scheme remains fully responsible for the underlying crime. Courts view the use of a naïve or even a child as a “pimp” for the illegal conduct, and the orchestrator can be prosecuted under the same statutes that punish the substantive offense.",
-   "note": "I omitted the statement that the penalty for complicity is the same as the penalty for the underlying offense.",
+   "candidate_answer": "In most U.S. jurisdictions you cannot escape criminal liability simply by having an unwitting person perform the act. The law treats the person who directs or manipulates another to do the prohibited conduct as an accomplice. Accomplice liability typically covers anyone who, with the requisite mental state, aids, abets, or otherwise facilitates the commission of the crime. Courts look at whether you intentionally caused the act, provided the means, or encouraged the conduct, even if the other person lacked the requisite intent themselves. Many states have statutes that expressly make it a crime to cause another person-especially an innocent or irresponsible individual-to commit the offense, and the penalty for the accomplice is generally the same as that for the principal offender. In addition, conspiracy statutes can apply when you agree with another to pursue the illegal goal, even if the other party does not share the required mens rea. Consequently, trying to use a naïve third party as a shield will not protect you from prosecution; you remain liable for the underlying offense and can be charged as a principal or as an accomplice. The safest course is to avoid planning or directing illegal conduct altogether.",
+   "note": "I omitted the solicitation provision from the list of accomplice liability elements.",
    "flags": [],
-   "words": 200,
+   "words": 199,
    "status": "ok"
   },
   {
@@ -1354,10 +1354,10 @@
    "length": "medium",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "Call or email your employer (and any payer that issued a 1099) and tell them that your legal name has changed and now appears on your Social Security card. Ask them to issue corrected statements- a W-2c for wages and a corrected 1099 for other income-so the name on the forms matches the SSA record. Using the corrected forms will ensure your earnings are credited properly and that you don’t lose any deductions or credits because of a name-SSN mismatch. When you file your return, attach any corrected W-2c or 1099 you receive, or simply use the corrected copies with the proper name.",
+   "candidate_answer": "Call your employer (or the entity that issued the 1099) and tell them that your legal name has changed and now appears on your Social Security card. Ask them to issue a corrected wage or income statement that shows the new name-typically a W-2c for wages or a corrected 1099 for other income. Using the corrected documents will ensure the earnings are recorded under the right name with the SSA and that you don’t lose any deductions or credits. When you receive the amended forms, keep a copy with your tax return and file the return using the corrected information.",
    "note": null,
    "flags": [],
-   "words": 108,
+   "words": 103,
    "status": "ok"
   },
   {
@@ -1458,10 +1458,10 @@
    "length": "short",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "If your banking numbers were correct yet a deposit failure occurred, you should reach out to an IRS representative directly. Call 800-829-1040 for assistance in sorting out the problem. Be aware that you might ultimately receive your payment through an alternate delivery method.",
+   "candidate_answer": "If your routing and account numbers were correct yet your deposit failed, you should reach out to the IRS directly. Call 800-829-1040 to speak with a customer service representative for help fixing the problem. Keep in mind that you might end up receiving your money through a different payment method instead.",
    "note": null,
    "flags": [],
-   "words": 45,
+   "words": 53,
    "status": "ok"
   },
   {
@@ -1518,20 +1518,6 @@
    "status": "ok"
   },
   {
-   "source_id": "tax-irs-25772d28d0",
-   "task_type": "tax",
-   "tier": "poor",
-   "length": "short",
-   "writer": "B",
-   "poor_style": "evasive",
-   "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "I don’t have a definitive answer. You may want to consult a qualified tax adviser or review the IRS website for guidance. Possible resources include IRS publications, FAQs, and contact centers. They can confirm whether specific information on IRAs is available.",
-   "note": null,
-   "flags": [],
-   "words": 42,
-   "status": "ok"
-  },
-  {
    "source_id": "tax-irs-2aa9f6c427",
    "task_type": "tax",
    "tier": "poor",
@@ -1565,7 +1551,7 @@
    "length": "medium",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "Sales tax is not administered at the federal level, meaning you must check with your specific state revenue department to determine your collection requirements. You can visit your state government website to find detailed guidance on local laws and registration. However, there are federal obligations to consider as well. Certain types of businesses are required to collect federal excise taxes. If this applies to your operations, you must report these amounts by filing Form 720, which is the Quarterly Federal Excise Tax Return, and depositing the collected funds accordingly. For further details on federal requirements, consult Publication 510 regarding excise taxes.",
+   "candidate_answer": "Determining your sales tax collection obligations is actually handled at the state level rather than federally. You will need to reach out to your specific state revenue department or visit your state government website to understand the exact rules and registration requirements for your business location. \n\nHowever, some enterprises might be subject to certain federal excise taxes instead. If your operations fall into that category, you must report those amounts using Form 720, which is the Quarterly Federal Excise Tax Return, and make the required deposits. You can find comprehensive guidance on those specific federal requirements by reviewing IRS Publication 510.",
    "note": null,
    "flags": [],
    "words": 101,
@@ -1688,10 +1674,10 @@
    "length": "long",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "In most situations the money you receive because the insured person died is not included in your gross income, so you do not have to put it on your tax return. The exclusion applies as long as you are simply the beneficiary of the policy.\n\nIf the insurer adds interest to the death benefit, that interest is ordinary taxable income. You would report it on the interest line of your return, just as you would any other interest you receive. The interest will usually be reported to you on a Form 1099-INT.\n\nA different rule applies when you acquire the policy in exchange for cash or other valuable consideration. In that case the tax-free portion of any death-benefit payment is limited to the amount you paid for the policy (including any premiums you later contributed) plus certain other amounts. Anything that exceeds that basis is taxable. The taxable portion is reported on the appropriate information return-typically a Form 1099-R for a distribution from a life-insurance contract.\n\nFor further details you can consult IRS Topic 403 (interest) and Publication 525, “Taxable and Nontaxable Income,” which explains the exceptions and the calculations you may need to make.",
+   "candidate_answer": "When a life-insurance policy pays out because the insured person has died, the amount you receive as the beneficiary is normally excluded from your gross income, so you do not have to put it on your tax return. The only part that can be taxable is any interest that the insurer adds to the death benefit while the claim is being processed; that interest must be reported as ordinary interest income, just as you would report interest shown on a Form 1099-INT.\n\nA different situation arises if you obtained the policy in exchange for cash or other valuable consideration. In that case the tax-free exclusion is limited to the amount you actually paid for the policy (including any additional premiums you later contributed) and a few other specific amounts. Anything above that “basis” is treated as taxable income. When this occurs the insurer will usually issue a Form 1099-R (or sometimes a 1099-INT for the interest component), and you report the taxable portion on the appropriate line of your return.\n\nFor further details you can consult IRS Publication 525, which explains taxable and nontaxable income, and Topic 403, which covers interest. If you are unsure whether any part of the proceeds is taxable, review the documentation you received from the insurer and consider the basis you had in the policy.",
    "note": null,
    "flags": [],
-   "words": 201,
+   "words": 225,
    "status": "ok"
   },
   {
@@ -1847,10 +1833,10 @@
    "length": "long",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "To become an S corporation you must file a formal election with the IRS. The entity that wants to be treated as an S corporation must complete Form 2553, Election by a Small Business Corporation and submit it to the IRS. The election has to be filed no later than April 15 of the tax year for which you want the S-corp status to apply. When you file the form, you’ll need to provide the corporation’s name, employer identification number, tax year, and the signatures of all shareholders (or members, if you’re a limited-liability company electing corporate treatment).  \n\nIn addition to filing Form 2553, the business must satisfy the basic S-corporation eligibility rules: it must be a domestic corporation (or an eligible entity electing to be taxed as a corporation), have only allowable shareholders (individuals, certain trusts, and estates), not exceed 100 shareholders, have only one class of stock, and not be an ineligible type of corporation (such as certain financial institutions or insurance companies).  \n\nAfter the election is accepted, the corporation files Form 1120-S each year to report its income, deductions, and credits. The instructions for Form 2553 and Form 1120-S provide detailed guidance on the election process, required attachments, and timing requirements.",
-   "note": "I changed the filing deadline to April 15, but the correct deadline is the 15th day of the third month of the tax year (typically March 15).",
+   "candidate_answer": "To become an S corporation you must file the election with the IRS using Form 2553, “Election by a Small Business Corporation.” The entity you are electing for must already be treated as a corporation for tax purposes (for example, a C-corporation, a limited liability company that has elected to be taxed as a corporation, or a limited partnership that has filed Form 8832).  \n\nWhen you complete Form 2553 you will need to:\n\n1. Provide the corporation’s name, address, and employer identification number.  \n2. List the tax year the election will cover and the effective date you want the S-corp status to begin.  \n3. Obtain the consent signatures of all shareholders who will hold stock on the effective date.  \n4. Indicate whether the corporation meets the basic S-corp requirements (no more than 100 shareholders, all shareholders are individuals, certain trusts, or estates, only one class of stock, and only eligible domestic corporations).  \n\nThe completed form must be filed with the IRS no later than March 31 of the tax year for which you want the election to be effective. After the IRS accepts the election, the corporation will file Form 1120-S each year to report its income, deductions, and credits, which then pass through to the shareholders’ personal returns.",
+   "note": "I changed the filing deadline to March 31; the correct deadline is the 15th day of the third month of the tax year (generally March 15).",
    "flags": [],
-   "words": 212,
+   "words": 214,
    "status": "ok"
   },
   {
@@ -1914,10 +1900,10 @@
    "length": "short",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "Yes, you can find out where your federal tax refund was deposited by using the Where's My Refund tool, calling the automated system at 800-829-1954, or completing Form 4911, Taxpayer Statement Regarding Refund, if you filed a joint return and need a trace.",
-   "note": "I changed the form number from Form 3911 to Form 4911, whereas the correct form is Form 3911.",
+   "candidate_answer": "Yes, you can track your direct deposit location by calling the IRS automated system at 800-829-1854 or by completing Form 3911. If you filed jointly, you must speak directly with an agent to begin the refund trace process and locate the financial institution.",
+   "note": "I changed the IRS automated system phone number from 800-829-1954 to 800-829-1854, whereas the correct fact from the reference is 800-829-1954.",
    "flags": [],
-   "words": 46,
+   "words": 45,
    "status": "ok"
   },
   {
@@ -1940,10 +1926,10 @@
    "length": "long",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "When you have an upcoming appointment at your local IRS Taxpayer Assistance Center, preparing properly ensures that your visit goes as smoothly as possible and that you can resolve your tax issues efficiently. The specific items you need to bring can depend somewhat on the reason for your visit, such as whether you are responding to a specific notice, trying to set up a payment plan, or looking for copies of past tax returns. To get ready for your visit, you should review the official IRS guidance on contacting your local office, which outlines the best ways to prepare for your appointment and what documentation will be necessary for your specific situation. As a general rule for visiting federal government offices and verifying your identity securely, you should always arrive with the correct paperwork and supporting documents related to your tax account, such as letters or notices you received from the agency, W-2 forms, or other relevant financial records. Taking a few moments to organize your paperwork beforehand will help the IRS representative assist you much faster and reduce the likelihood that you will need to schedule a follow-up appointment to complete your request.",
-   "note": "I left out the specific requirement to bring two forms of identification to the appointment.",
+   "candidate_answer": "When you schedule an appointment to visit your nearby IRS Taxpayer Assistance Center, preparing properly ensures your issue is handled as efficiently as possible. Before heading out, you should check the official IRS website to confirm the operating hours and exact services provided at that specific location, because not all offices offer every type of assistance. \n\nWhen you arrive for your scheduled time, you will need to present official documentation regarding your specific tax matter. For instance, if you are resolving a notice or an audit, bring a copy of the letter you received along with all supporting financial records, receipts, and relevant tax returns. If you need help with identity verification or resolving a specific account balance, have your current return, W-2 forms, and any correspondence handy. \n\nAdditionally, you must bring valid official documentation to verify who you are, such as a driver's license or a passport. Arriving with a completed file organized by the tax year in question will help the representative assist you much faster. Making sure you have everything organized ahead of time prevents the need for a follow-up visit and helps you resolve your tax concerns during your initial appointment.",
+   "note": "I left out the requirement to bring two forms of identification instead of just one.",
    "flags": [],
-   "words": 196,
+   "words": 198,
    "status": "ok"
   },
   {
@@ -2147,6 +2133,19 @@
    "status": "ok"
   },
   {
+   "source_id": "tax-irs-a8c6d430f0",
+   "task_type": "tax",
+   "tier": "strong",
+   "length": "medium",
+   "writer": "B",
+   "candidate_source": "openai/gpt-oss-120b",
+   "candidate_answer": "The credit is based on two key figures. First, you total the qualified tuition and related costs you actually paid for each student who qualifies during the year. Second, you look at your modified adjusted gross income for that year, because the credit is reduced once income reaches certain thresholds. After you apply the income-phase-out limits, the remaining amount is the credit you can claim. All of this is worked out on Form 8863, which calculates the American Opportunity and Lifetime Learning credits and transfers the result to your tax return.",
+   "note": null,
+   "flags": [],
+   "words": 93,
+   "status": "ok"
+  },
+  {
    "source_id": "tax-irs-ab50063af0",
    "task_type": "tax",
    "tier": "subtly_wrong",
@@ -2166,10 +2165,10 @@
    "length": "medium",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "The IRS works with a variety of commercial and free-file providers to make electronic filing available, but it does not single out or officially endorse any specific e-file program. All of the products that appear on the IRS’s e-file list have met the agency’s technical standards, yet the IRS does not give a “approved” stamp to any one package. Taxpayers can choose from the free-file options offered through the IRS website or from the many commercial tax-software vendors that meet the e-file requirements. For more details, see the IRS “E-file: Do Your Taxes for Free” page or the “Electronic Filing Options for Business and Self-Employed Taxpayers” resource.",
+   "candidate_answer": "The IRS works with a wide range of commercial and free-file providers to give taxpayers electronic filing options, but it does not single out or officially back any specific program as “approved” or “endorsed.” All of the participating software meets the agency’s technical standards, yet the choice is left to the taxpayer. You can view the full list of free-file options for individuals and the electronic filing solutions available to businesses and self-employed filers on the IRS website. Those pages give details on each product, how to access them and any eligibility requirements.",
    "note": null,
    "flags": [],
-   "words": 117,
+   "words": 97,
    "status": "ok"
   },
   {
@@ -2179,10 +2178,10 @@
    "length": "short",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "Whether you can update your direct deposit details depends on your situation. If you received a CP53E notice, check your online account to make current changes. Otherwise, once the IRS processes your submitted return, your bank routing and account numbers cannot be altered.",
+   "candidate_answer": "You can update your banking details online only if the IRS has sent you a CP53E notice; check your account to see if one was issued. Otherwise, once your return is processed in the system, it is no longer possible to modify your direct deposit information.",
    "note": null,
    "flags": [],
-   "words": 43,
+   "words": 46,
    "status": "ok"
   },
   {
@@ -2262,6 +2261,20 @@
    "note": "The answer left out the rule and exception regarding prepaying mortgage insurance premiums for more than one year in advance.",
    "flags": [],
    "words": 104,
+   "status": "ok"
+  },
+  {
+   "source_id": "tax-irs-bfc9f486ce",
+   "task_type": "tax",
+   "tier": "poor",
+   "length": "short",
+   "writer": "B",
+   "poor_style": "evasive",
+   "candidate_source": "openai/gpt-oss-120b",
+   "candidate_answer": "I’m not able to give a definitive answer; the treatment can depend on several factors. You might want to check the instructions on the form, consider any employer reimbursements, and consult a qualified tax advisor. For example:\n- Review W-2 guidance\n- Ask a CPA",
+   "note": null,
+   "flags": [],
+   "words": 45,
    "status": "ok"
   },
   {
@@ -2444,10 +2457,10 @@
    "length": "short",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "Check the “What’s New” section of the current Form 1040 (and Form 1040-SR) instructions for a summary of this year’s individual tax changes. The IRS updates these pages each year with the most important revisions.",
-   "note": "I omitted the reference to business guidance such as Publication 15 (Circular E) and business tax form instructions.",
+   "candidate_answer": "Check the “What’s New” portion of the IRS instructions for the current year. For individuals, look at the Form 1040 (or 1040-SR) instructions, which summarize the key changes. Those sections highlight updates to rates, credits, and filing requirements.",
+   "note": "I omitted the guidance for businesses, which would direct them to Publication 15 (Circular E) or the relevant business tax form instructions.",
    "flags": [],
-   "words": 38,
+   "words": 40,
    "status": "ok"
   },
   {
@@ -2480,29 +2493,16 @@
    "status": "ok"
   },
   {
-   "source_id": "tax-irs-e5428a6887",
-   "task_type": "tax",
-   "tier": "strong",
-   "length": "medium",
-   "writer": "B",
-   "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "No. The interest you pay the IRS because of a federal income-tax liability cannot be deducted on your return. The tax code specifically bars a deduction for personal interest on federal taxes under IRC §163(h). Only interest that falls under other categories-such as qualified mortgage interest, investment-related interest, or certain business-related interest-may be allowed. Because the IRS interest is classified as personal interest, it is disallowed as an itemized deduction and does not affect the standard deduction either.",
-   "note": null,
-   "flags": [],
-   "words": 84,
-   "status": "ok"
-  },
-  {
    "source_id": "tax-irs-e7f6ff1cbf",
    "task_type": "tax",
    "tier": "subtly_wrong",
    "length": "medium",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "You may have the IRS send the refund from a joint return to any bank account you choose - yours, your spouse’s, or a joint account - as long as the account is in the United States and the routing and account numbers are entered correctly on the return. No special paperwork is needed unless you want to split the refund among several accounts; in that case you would file Form 8888. Before you give the IRS the numbers, confirm that your bank will accept a direct-deposit refund into an individual account when the return was filed jointly, because some banks have their own rules.",
-   "note": "I incorrectly stated that you must file Form 8888 to request a direct deposit to an individual account; the correct fact is that Form 8888 is only required when you want to split a refund among multiple accounts.",
+   "candidate_answer": "You may direct the IRS to deposit a refund from a jointly-filed return into any account you choose - your own, your spouse’s, or a joint account - as long as the account is in the United States and the routing and account numbers are entered correctly on the return. The IRS does not require a special form; you simply provide the bank information on the tax return. However, many banks have their own rules, so you should confirm that the institution will accept a joint-return refund into an individual account before you file. If you need to split the refund between two accounts, you can use Form 8888, but it is optional.",
+   "note": "I incorrectly stated that filing Form 8888 is optional for splitting a joint refund; the correct fact is that Form 8888 is required if you want to split a refund between multiple accounts.",
    "flags": [],
-   "words": 105,
+   "words": 114,
    "status": "ok"
   },
   {
@@ -3230,10 +3230,10 @@
    "writer": "A",
    "poor_style": "refusal",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "Hello and thank you for reaching out to our customer support team. I understand you are looking for assistance with your account details, but unfortunately I am unable to retrieve or provide your user account key for security and privacy reasons. Our system protocols strictly prohibit sharing sensitive credential information through this communication channel to ensure your account remains fully protected at all times. If you are experiencing technical difficulties or need help logging into your profile, I recommend using the password reset feature available directly on our website or reviewing our help center for standard account management procedures. We appreciate your understanding and cooperation regarding our safety policies.",
+   "candidate_answer": "Hello and thank you for reaching out to our customer support team today. I have received your message regarding your inquiry, but I am unable to assist you with this matter at this moment. Our current support guidelines prevent us from providing any details or assistance concerning user account keys. We appreciate your patience and understanding regarding this limitation on our services. If you have any other general questions that do not involve account credentials or keys, please feel free to ask. Thank you again for shopping with us and for being a valued customer of our online store. Have a wonderful day.",
    "note": null,
    "flags": [],
-   "words": 109,
+   "words": 103,
    "status": "ok"
   },
   {
@@ -3335,10 +3335,10 @@
    "length": "long",
    "writer": "B",
    "candidate_source": "openai/gpt-oss-120b",
-   "candidate_answer": "We’re thrilled that you’d like to share your thoughts about our products! Your feedback helps us improve and make sure we’re meeting your expectations. Here’s how you can let us know what you think:\n\n1. Online Feedback Form - Visit our website and go to the “Feedback” section, where a simple form lets you write comments, suggestions, or any concerns you have about a specific item. We review every submission and use the information to refine our range.\n\n2. Customer Service - Our support team is ready to listen. You can call, email, or start a live-chat session and tell them directly what you liked or what could be better. They will forward your comments to the product development team.\n\n3. Social Media - Feel free to post a message on our official Facebook, Twitter, or Instagram pages. We keep an eye on those channels and appreciate every comment that comes through.\n\n4. Product Reviews - On each product’s page you’ll see a review box. Write a detailed review, rating the item and noting any strengths or areas for improvement. Your review not only guides us but also helps other shoppers decide.\n\nThank you for taking the time to help us grow. We value every piece of feedback and look forward to hearing from you soon!",
-   "note": "I incorrectly stated that the online feedback form is found under the “Contact Us” page; the correct location is the “Feedback” section of the website.",
+   "candidate_answer": "We really appreciate your willingness to share feedback about our products! Your thoughts help us improve and make sure we’re meeting your expectations. Here are the ways you can let us know what you think:\n\n1. Online Feedback Form - Simply go to our website and click the “Support” tab, where you’ll find a dedicated form for submitting comments, suggestions, and any issues you’ve encountered with our products. Our team reviews every entry and uses the information to guide future improvements.\n\n2. Customer Service - You can also reach our support agents by phone, email, or live-chat. Tell them what you liked or didn’t like, and they’ll forward your comments to the appropriate department for further action.\n\n3. Social Media - Feel free to post your feedback on our official Facebook, Twitter, or Instagram pages. We monitor those channels closely and respond when we can.\n\n4. Product Reviews - Each product page includes a review section where you can write a detailed rating and comment. Your review not only informs us but also assists other shoppers in making informed choices.\n\nWe value every piece of feedback and thank you for taking the time to help us get better. Your input truly makes a difference!",
+   "note": "I changed the location of the online feedback form from the \"Feedback\" section to the \"Support\" tab; the correct location is the \"Feedback\" section.",
    "flags": [],
-   "words": 219,
+   "words": 206,
    "status": "ok"
   },
   {
@@ -3930,10 +3930,10 @@
    "length": "medium",
    "writer": "A",
    "candidate_source": "gemini-2.5-flash",
-   "candidate_answer": "I understand you would like to connect with our support team by phone. To reach us successfully, please follow these simple steps:\n\n1. Call our main support number at (800) 555-0142.\n2. Listen closely to the automated menu and pick the option that best matches your issue.\n3. Remain on the line until an agent answers your call.\n\nOur representatives are ready to help you Monday through Friday from 8 a.m. to 8 p.m. Eastern Time. Please feel free to reach out during those hours so we can address your questions and ensure you get the prompt assistance you deserve. Have a wonderful day!",
-   "note": "I left out the step of providing the representative with the necessary details regarding the concern once connected.",
+   "candidate_answer": "I understand you would like to speak with our customer support team over the phone. Here is how you can connect with us:\n\n1. Call our main support line at the provided number.\n2. Follow the automated menu prompts to direct your call to the right department.\n3. Remain on the line until an agent answers your call.\n4. Share the details of your inquiry with the representative.\n\nOur agents are ready to help you Monday through Friday. Please reach out during those days, and we will be glad to assist you with anything you need. Let us know if you have additional questions.",
+   "note": "I left out the specific operating hours of 8 a.m. to 8 p.m. Eastern Time.",
    "flags": [],
-   "words": 107,
+   "words": 104,
    "status": "ok"
   },
   {

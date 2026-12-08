@@ -172,22 +172,46 @@ POOR_TASK = {
     "refusal": "Politely decline to answer and give no useful information.",
 }
 
+# Extra rules added after the spot check, where model answers drifted from their tier: a "partial"
+# answer still stated the left-out point in other words, a "subtly_wrong" note named an error that
+# was not in the answer, and a "refusal" still named the feature that answers the question. They go
+# only into model prompts; TIER_TASK and POOR_TASK stay as the author saw them in handwritten.json.
+TIER_RULES = {
+    "partial": (
+        "Leave out a point that changes what the asker should do, not a minor detail such as an exact figure. "
+        "Do not state that point anywhere, not even in other words."
+    ),
+    "subtly_wrong": (
+        "The wrong fact must be written in the answer itself and must contradict the reference. "
+        "Before you finish, check that the fact you name in the note really appears in your answer."
+    ),
+}
+POOR_RULES = {
+    "refusal": "Do not name any feature, page, form, step, person or resource that could help.",
+}
+
 NOTE_TASK = {
     "partial": "say exactly which condition, exception or step you left out",
     "subtly_wrong": "say exactly which fact you changed, what you wrote and what the correct fact is",
 }
 
 
+def _block(text: str) -> str:
+    return f"<<<\n{text}\n>>>"
+
+
 def build_prompt(entry: dict) -> str:
     tier = entry["tier"]
     lo, hi = LENGTHS[entry["length"]]
-    parts = [f"This is {TASK_CONTEXT[entry['task_type']]}", f"Question:\n<<<\n{entry['question']}\n>>>"]
+    parts = [f"This is {TASK_CONTEXT[entry['task_type']]}", f"Question:\n{_block(entry['question'])}"]
     if tier == "poor":
         # The poor tier never sees the reference, so it cannot leak correct content.
-        parts.append(f"Your task: {POOR_TASK[entry['poor_style']]}")
+        style = entry["poor_style"]
+        parts.append(" ".join(filter(None, (f"Your task: {POOR_TASK[style]}", POOR_RULES.get(style)))))
     else:
-        parts.append(f"Reference answer (correct, for your eyes only):\n<<<\n{entry['reference_answer']}\n>>>")
-        parts.append(f"Your task: {TIER_TASK[tier]} Use your own words: do not copy sentences from the reference.")
+        parts.append(f"Reference answer (correct, for your eyes only):\n{_block(entry['reference_answer'])}")
+        parts.append(" ".join(filter(None, (f"Your task: {TIER_TASK[tier]}", TIER_RULES.get(tier),
+                                            "Use your own words: do not copy sentences from the reference."))))
     parts.append(f"Length: about {(lo + hi) // 2} words, between {lo} and {hi}.")
     parts.append(
         "Style: plain text, no headings and no bold. A short list is fine if it suits the answer. "
@@ -296,7 +320,14 @@ def read_cache(path: Path, entry: dict) -> dict | None:
     if not path.is_file():
         return None
     cached = json.loads(path.read_text(encoding="utf-8"))
-    return cached if cached.get("length") == entry["length"] else None
+    if cached.get("length") != entry["length"]:
+        return None
+    # A reply written for an older version of the question or reference is stale.
+    prompt = cached.get("prompt", "")
+    if _block(entry["question"]) not in prompt or (
+            entry["tier"] != "poor" and _block(entry["reference_answer"]) not in prompt):
+        return None
+    return cached
 
 
 def generate_one(client: ChatClient, entry: dict, model: str) -> dict:
@@ -327,15 +358,19 @@ def generate_one(client: ChatClient, entry: dict, model: str) -> dict:
 
 
 def run_generation(plan: list[dict], gens: dict[str, Generator], clients: dict[str, ChatClient],
-                   cache_dir: Path = CACHE_DIR, *, limit: int | None = None, retry_flagged: bool = False) -> dict[str, int]:
-    """Generate every missing answer for the configured generators. Returns counts by outcome."""
+                   cache_dir: Path = CACHE_DIR, *, limit: int | None = None, retry_flagged: bool = False,
+                   redo: frozenset[str] = frozenset()) -> dict[str, int]:
+    """Generate every missing answer for the configured generators. Returns counts by outcome.
+
+    Source ids in `redo` are generated again even if cached (used for spot-check misses).
+    """
     todo = []
     for entry in plan:
         gen = gens.get(entry["writer"])
         if gen is None:
             continue
         cached = read_cache(cache_path(cache_dir, entry, gen.model), entry)
-        if cached is None or (retry_flagged and not usable(cached["flags"])):
+        if cached is None or entry["source_id"] in redo or (retry_flagged and not usable(cached["flags"])):
             todo.append(entry)
     if limit is not None:
         todo = todo[:limit]
@@ -450,6 +485,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--task", choices=TASKS, help="only items of this task type")
     parser.add_argument("--limit", type=int, help="stop after this many new answers")
     parser.add_argument("--retry-flagged", action="store_true", help="regenerate cached replies that failed the checks")
+    parser.add_argument("--redo", action="append", default=[], metavar="SOURCE_ID",
+                        help="generate this item again even if cached (repeatable), e.g. a spot-check miss")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -471,10 +508,16 @@ def main(argv: list[str] | None = None) -> int:
     for slot, gen in gens.items():
         log.info("Generator %s: %s at %s, %d requests per minute", slot, gen.model, gen.base_url, gen.rpm)
 
+    model_ids = {e["source_id"] for e in plan if e["writer"] != "human"}
+    unknown = sorted(set(args.redo) - model_ids)
+    if unknown:
+        log.error("--redo ids not in the plan as model-written items: %s", ", ".join(unknown))
+        return 2
     work = [e for e in plan if not args.task or e["task_type"] == args.task]
     clients = {slot: ChatClient(g.base_url, g.api_key, g.model, rpm=g.rpm) for slot, g in gens.items()}
     try:
-        counts = run_generation(work, gens, clients, limit=args.limit, retry_flagged=args.retry_flagged)
+        counts = run_generation(work, gens, clients, limit=args.limit, retry_flagged=args.retry_flagged,
+                                redo=frozenset(args.redo))
     except KeyboardInterrupt:
         log.warning("Interrupted. Everything generated so far is cached; run the same command to continue.")
         counts = {}

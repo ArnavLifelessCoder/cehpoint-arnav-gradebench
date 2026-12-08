@@ -394,7 +394,9 @@ TAX_ANSWER_WORDS = (30, 350)
 TAX_MAX_QUESTION_WORDS = 80
 _YEAR = re.compile(r"\b(19[89]\d|20[0-4]\d)\b")
 _NOT_A_YEAR_BEFORE = re.compile(r"(form|publication|pub\.?|schedule|notice|section|line|code|no\.?)\s*$", re.I)
-_ANSWER_TAIL = re.compile(r"^(additional information|related (topics|resources)|references?)\s*:?\s*$", re.I | re.M)
+# Trailing link lists and page metadata ("Subcategory: ... Category: ...") that are not part of the answer.
+_ANSWER_TAIL = re.compile(r"^(additional information|related (topics|resources)|references?|(sub)?category)\s*:?\s*$",
+                          re.I | re.M)
 
 
 def mentions_year(text: str) -> bool:
@@ -704,8 +706,33 @@ SOURCES = {
 }
 
 
-def rank_and_select(task: str, pool: list[dict]) -> list[dict]:
-    ranked = round_robin(pool, "topic", random.Random(f"{SEED}-{task}-select"))
+def rank_and_select(task: str, pool: list[dict], previous: list[dict] | None = None) -> list[dict]:
+    """Order the pool and mark the first PER_TASK items as selected.
+
+    With a previous selection, every item keeps its rank. A selected item that
+    is no longer eligible gives its rank to the next spare, so the generation
+    plan (which follows rank) is unchanged for every other item, including the
+    ones the author wrote by hand.
+    """
+    seeded = round_robin(pool, "topic", random.Random(f"{SEED}-{task}-select"))
+    if not previous:
+        ranked = seeded
+    else:
+        by_id = {i["source_id"]: i for i in pool}
+        before = sorted(previous, key=lambda i: i["rank"])
+        known = {i["source_id"] for i in before}
+        spares = [i["source_id"] for i in before if not i["selected"] and i["source_id"] in by_id]
+        spares += [i["source_id"] for i in seeded if i["source_id"] not in known]
+        ranked = []
+        for old in (i for i in before if i["selected"]):
+            if old["source_id"] in by_id:
+                ranked.append(by_id[old["source_id"]])
+            elif spares:
+                new = by_id[spares.pop(0)]
+                new["replaces"] = old["source_id"]
+                log.info("%s: %s is no longer eligible, replaced by spare %s", task, old["source_id"], new["source_id"])
+                ranked.append(new)
+        ranked += [by_id[s] for s in spares]
     for rank, item in enumerate(ranked):
         item["rank"] = rank
         item["selected"] = rank < PER_TASK
@@ -731,6 +758,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--only", choices=sorted(COLLECTORS), help="collect one task type")
     parser.add_argument("--refresh", action="store_true", help="download again instead of using the cache")
+    parser.add_argument("--reselect", action="store_true",
+                        help="ignore the existing selection and draw a new one (changes the generation plan)")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)  # our own GET lines are enough
@@ -738,7 +767,11 @@ def main(argv: list[str] | None = None) -> int:
     fetcher = Fetcher(refresh=args.refresh)
     ok = True
     for task in [args.only] if args.only else list(COLLECTORS):
-        items = rank_and_select(task, COLLECTORS[task](fetcher))
+        existing = RAW_DIR / f"{task}.json"
+        previous = None
+        if existing.is_file() and not args.reselect:
+            previous = json.loads(existing.read_text(encoding="utf-8"))["items"]
+        items = rank_and_select(task, COLLECTORS[task](fetcher), previous)
         path = write_raw(task, items)
         selected = sum(1 for i in items if i["selected"])
         log.info("%s: wrote %s (%d selected, %d spares)", task, path, selected, len(items) - selected)

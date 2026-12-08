@@ -7,7 +7,7 @@
  },
  "seed": 300,
  "selected": 100,
- "spares": 47,
+ "spares": 46,
  "items": [
   {
    "source_id": "tax-irs-ab50063af0",
@@ -52,23 +52,24 @@
    "selected": true
   },
   {
-   "source_id": "tax-irs-25772d28d0",
+   "source_id": "tax-irs-bfc9f486ce",
    "task_type": "tax",
-   "question": "Does the IRS have information that addresses individual retirement arrangements (IRAs)?",
-   "reference_answer": "Yes, see Publication 590-A, Contributions to Individual Retirement Arrangements (IRAs), Publication 590-B, Distributions from Individual Retirement Arrangements (IRAs), and IRA FAQs under Retirement plans.\n\nCategory:\n\nIndividual retirement arrangements (IRAs)",
-   "source_url": "https://www.irs.gov/faqs/individual-retirement-arrangements-iras",
+   "question": "Should I include the amount in box 10, Dependent Care Benefits, of my Form W-2 when calculating my income?",
+   "reference_answer": "Box 10 of your W-2 shows the total amount of dependent care benefits that your employer paid to you or incurred on your behalf. Amounts over $5,000 are also included in box 1.\n\nYou must complete Part III of Form 2441, Child and Dependent Care Expenses to figure the amount, if any, that you can exclude from your income.",
+   "source_url": "https://www.irs.gov/faqs/interest-dividends-other-types-of-income",
    "licence": "Public domain (US federal government work)",
    "attribution": {
     "publisher": "Internal Revenue Service"
    },
    "edits": [
-    "removed 5 link address(es), link text kept"
+    "removed 7 link address(es), link text kept"
    ],
    "retrieved": "2026-12-08",
    "meta": {
-    "topic": "individual-retirement-arrangements-iras",
-    "page": "/faqs/individual-retirement-arrangements-iras"
+    "topic": "interest-dividends-other-types-of-income",
+    "page": "/faqs/interest-dividends-other-types-of-income"
    },
+   "replaces": "tax-irs-25772d28d0",
    "rank": 2,
    "selected": true
   },
@@ -97,7 +98,7 @@
    "source_id": "tax-irs-db26cc1cee",
    "task_type": "tax",
    "question": "What are the tax changes for this year?",
-   "reference_answer": "For highlights of the tax changes for the current tax year, refer to the \"What's New\" section of the following:\n\nIndividuals - Instructions for Form 1040 (and Form 1040-SR)\n\nBusinesses - Publication 15 (Circular E), Employer's Tax Guide or the instructions for your current business tax forms.\n\nSubcategory:\n\nGeneral procedural questions\n\nCategory:\n\nIRS procedures",
+   "reference_answer": "For highlights of the tax changes for the current tax year, refer to the \"What's New\" section of the following:\n\nIndividuals - Instructions for Form 1040 (and Form 1040-SR)\n\nBusinesses - Publication 15 (Circular E), Employer's Tax Guide or the instructions for your current business tax forms.",
    "source_url": "https://www.irs.gov/faqs/irs-procedures/general-procedural-questions",
    "licence": "Public domain (US federal government work)",
    "attribution": {
@@ -160,7 +161,7 @@
    "source_id": "tax-irs-b8ed455796",
    "task_type": "tax",
    "question": "If I file my Form 1040 or 1040-SR electronically, what do I do with my Forms W-2?",
-   "reference_answer": "You'll use the information from your Forms W-2 to complete your tax return. After filing, retain a copy of the forms for your records. When filing electronically:\n\n- You must provide a copy of your Forms W-2 and other income documents to the tax practitioner before the practitioner sends the electronic return to the IRS.\n- You don't need to send your Forms W-2 or other income documents to the IRS. Keep them in a safe place with a copy of your tax return. Only mail your income documents to the IRS if you receive a letter asking for them.\n\nFor general information about e-file, refer to E-File: Do your taxes for free.\n\nSubcategory:\n\nForms W-2 & other documents\n\nCategory:\n\nElectronic filing (e-file)",
+   "reference_answer": "You'll use the information from your Forms W-2 to complete your tax return. After filing, retain a copy of the forms for your records. When filing electronically:\n\n- You must provide a copy of your Forms W-2 and other income documents to the tax practitioner before the practitioner sends the electronic return to the IRS.\n- You don't need to send your Forms W-2 or other income documents to the IRS. Keep them in a safe place with a copy of your tax return. Only mail your income documents to the IRS if you receive a letter asking for them.\n\nFor general information about e-file, refer to E-File: Do your taxes for free.",
    "source_url": "https://www.irs.gov/faqs/electronic-filing-e-file",
    "licence": "Public domain (US federal government work)",
    "attribution": {
@@ -349,7 +350,7 @@
    "source_id": "tax-irs-310abc1a7f",
    "task_type": "tax",
    "question": "How do I find out if my business needs to collect sales tax?",
-   "reference_answer": "Your question is a state tax question. Your state revenue department should provide information regarding sales tax to you. See State government websites for more information.\n\nCertain businesses may have to collect particular federal excise taxes, and then report the tax on Form 720, Quarterly Federal Excise Tax Return and deposit the amounts collected. See Publication 510, Excise Taxes.\n\nSubcategory:\n\nStarting or ending a business\n\nCategory:\n\nSmall business, self-employed, other business",
+   "reference_answer": "Your question is a state tax question. Your state revenue department should provide information regarding sales tax to you. See State government websites for more information.\n\nCertain businesses may have to collect particular federal excise taxes, and then report the tax on Form 720, Quarterly Federal Excise Tax Return and deposit the amounts collected. See Publication 510, Excise Taxes.",
    "source_url": "https://www.irs.gov/faqs/small-business-self-employed-other-business/starting-or-ending-a-business",
    "licence": "Public domain (US federal government work)",
    "attribution": {
@@ -391,7 +392,7 @@
    "source_id": "tax-irs-7594de0363",
    "task_type": "tax",
    "question": "What should I bring to my appointment at my local IRS Taxpayer Assistance Center?",
-   "reference_answer": "Refer to Contact your local IRS office for what to bring to your appointment and how best to prepare for it. It’s important to note the requirement to bring two forms of ID.\n\nSubcategory:\n\nGeneral procedural questions\n\nCategory:\n\nIRS procedures",
+   "reference_answer": "Refer to Contact your local IRS office for what to bring to your appointment and how best to prepare for it. It’s important to note the requirement to bring two forms of ID.",
    "source_url": "https://www.irs.gov/faqs/irs-procedures/general-procedural-questions",
    "licence": "Public domain (US federal government work)",
    "attribution": {
@@ -664,7 +665,7 @@
    "source_id": "tax-irs-74c99a6d45",
    "task_type": "tax",
    "question": "Is it possible to find out where my federal tax refund was deposited?",
-   "reference_answer": "Yes, if you need to know where your federal tax refund was deposited, you can initiate a refund trace by using one of the following methods:\n\n- Use Where's My Refund, call us at 800-829-1954 (toll-free) and use the automated system, or speak with a representative by calling 800-829-1040 (see telephone assistance for hours of operation).\n- If you filed a married filing jointly return, you can't initiate a trace using the automated systems. Call and speak with a representative to get the process started or download and complete Form 3911, Taxpayer Statement Regarding Refund PDF.\n\nIf you're trying to verify where your refund was direct deposited because of a dispute over the proceeds, call us and speak to a representative to request assistance. By law, the IRS can't disclose any information to you about someone else’s refund. For example, the IRS can't discuss a refund issued to another taxpayer with you unless you have obtained authorization. If we receive a Form 2848, Power of Attorney and Declaration of Representative or a Form 8821, Tax Information Authorization naming you as the representative or designee, we may provide information to you for that person’s refund.\n\nSubcategory:\n\nRefund inquiries\n\nCategory:\n\nIRS procedures",
+   "reference_answer": "Yes, if you need to know where your federal tax refund was deposited, you can initiate a refund trace by using one of the following methods:\n\n- Use Where's My Refund, call us at 800-829-1954 (toll-free) and use the automated system, or speak with a representative by calling 800-829-1040 (see telephone assistance for hours of operation).\n- If you filed a married filing jointly return, you can't initiate a trace using the automated systems. Call and speak with a representative to get the process started or download and complete Form 3911, Taxpayer Statement Regarding Refund PDF.\n\nIf you're trying to verify where your refund was direct deposited because of a dispute over the proceeds, call us and speak to a representative to request assistance. By law, the IRS can't disclose any information to you about someone else’s refund. For example, the IRS can't discuss a refund issued to another taxpayer with you unless you have obtained authorization. If we receive a Form 2848, Power of Attorney and Declaration of Representative or a Form 8821, Tax Information Authorization naming you as the representative or designee, we may provide information to you for that person’s refund.",
    "source_url": "https://www.irs.gov/faqs/irs-procedures/refund-inquiries",
    "licence": "Public domain (US federal government work)",
    "attribution": {
@@ -727,7 +728,7 @@
    "source_id": "tax-irs-ab8dea8706",
    "task_type": "tax",
    "question": "What software is endorsed or approved by the IRS for IRS e-file?",
-   "reference_answer": "The IRS has partnered with many companies to provide electronic filing to the public. However, the IRS doesn't endorse or approve any particular software for IRS e-file.\n\nTo learn more, see E-file: Do your taxes for free or Electronic filing options for business and self-employed taxpayers.\n\nSubcategory:\n\nAge, name or SSN rejects, errors, correction procedures\n\nCategory:\n\nElectronic filing (e-file)",
+   "reference_answer": "The IRS has partnered with many companies to provide electronic filing to the public. However, the IRS doesn't endorse or approve any particular software for IRS e-file.\n\nTo learn more, see E-file: Do your taxes for free or Electronic filing options for business and self-employed taxpayers.",
    "source_url": "https://www.irs.gov/faqs/electronic-filing-e-file",
    "licence": "Public domain (US federal government work)",
    "attribution": {
@@ -916,7 +917,7 @@
    "source_id": "tax-irs-1b521e7fff",
    "task_type": "tax",
    "question": "What if I entered the correct account and routing numbers, but there was an issue in depositing my refund?",
-   "reference_answer": "Contact an IRS customer service representative to resolve any issues by calling 800-829-1040 (see telephone assistance for hours of operation). Unfortunately, this may result in you receiving your refund by other means.\n\nSubcategory:\n\nRefund inquiries\n\nCategory:\n\nIRS procedures",
+   "reference_answer": "Contact an IRS customer service representative to resolve any issues by calling 800-829-1040 (see telephone assistance for hours of operation). Unfortunately, this may result in you receiving your refund by other means.",
    "source_url": "https://www.irs.gov/faqs/irs-procedures",
    "licence": "Public domain (US federal government work)",
    "attribution": {
@@ -1315,7 +1316,7 @@
    "source_id": "tax-irs-e7f6ff1cbf",
    "task_type": "tax",
    "question": "If I am filing a joint return with my spouse, must our refund be deposited to a jointly-held account?",
-   "reference_answer": "You can ask the IRS to direct deposit a refund from a jointly-filed return into your account, your spouse's account, or a joint account. However, because state and financial institution rules can vary, you should first verify that your financial institution accepts a joint refund deposit into an individual account.\n\nSubcategory:\n\nRefund inquiries\n\nCategory:\n\nIRS procedures",
+   "reference_answer": "You can ask the IRS to direct deposit a refund from a jointly-filed return into your account, your spouse's account, or a joint account. However, because state and financial institution rules can vary, you should first verify that your financial institution accepts a joint refund deposit into an individual account.",
    "source_url": "https://www.irs.gov/faqs/irs-procedures/refund-inquiries",
    "licence": "Public domain (US federal government work)",
    "attribution": {
@@ -1378,7 +1379,7 @@
    "source_id": "tax-irs-9233c84232",
    "task_type": "tax",
    "question": "I filed electronically and my tax return was rejected. What do I do now?",
-   "reference_answer": "There could be an error on your tax return. Please review the following:\n\n- You should receive an explanation of why your return was rejected.\n- If you made a mistake in entering a Social Security number, a payer's identification number, omitted a form, or misspelled a name, you can correct these errors and electronically file your tax return again.\n- Unfortunately, there are other issues that will cause you to have to file your return by mail.\n- To timely file a paper return after an electronic return was rejected, your paper return must be postmarked by the later of the due date of the return (including extensions) or 10 calendar days after the date the IRS gives notification that it has rejected your electronic return. Also:\n\n- Provide an explanation for why you are filing after the due date,\n- Include a copy of the rejection notification,\n- Give a brief history of the corrective actions you took (if applicable),\n- Write in red at the top of the first page \"Rejected Electronic Return - (Date),\" and\n- Sign and mail your paper return.\n\n- If your return was rejected indicating you or your spouse have already filed or you have further questions, call us at 800-829-1040 (see Telephone assistance for hours of operation).\n- For general information about e-file, refer to E-file: Do your taxes for free.\n\nSubcategory:\n\nAge, name or SSN rejects, errors, correction procedures\n\nCategory:\n\nElectronic filing (e-file)",
+   "reference_answer": "There could be an error on your tax return. Please review the following:\n\n- You should receive an explanation of why your return was rejected.\n- If you made a mistake in entering a Social Security number, a payer's identification number, omitted a form, or misspelled a name, you can correct these errors and electronically file your tax return again.\n- Unfortunately, there are other issues that will cause you to have to file your return by mail.\n- To timely file a paper return after an electronic return was rejected, your paper return must be postmarked by the later of the due date of the return (including extensions) or 10 calendar days after the date the IRS gives notification that it has rejected your electronic return. Also:\n\n- Provide an explanation for why you are filing after the due date,\n- Include a copy of the rejection notification,\n- Give a brief history of the corrective actions you took (if applicable),\n- Write in red at the top of the first page \"Rejected Electronic Return - (Date),\" and\n- Sign and mail your paper return.\n\n- If your return was rejected indicating you or your spouse have already filed or you have further questions, call us at 800-829-1040 (see Telephone assistance for hours of operation).\n- For general information about e-file, refer to E-file: Do your taxes for free.",
    "source_url": "https://www.irs.gov/faqs/electronic-filing-e-file",
    "licence": "Public domain (US federal government work)",
    "attribution": {
@@ -1504,7 +1505,7 @@
    "source_id": "tax-irs-006ae1a742",
    "task_type": "tax",
    "question": "I changed my name and my Social Security card shows my new name. I received my Form W-2 and Form 1099 in my former name. How can I get my name corrected?",
-   "reference_answer": "Contact your employer and ask them to file corrected forms to reflect your new name as it appears on your Social Security card to make sure your earnings are credited to your Social Security record and that certain deductions and credits on your tax return are not reduced or disallowed. You can correct the name on copies of Form W-2 and Form 1099 that you use to file your return. If you receive a Form W-2c, Corrected Wage and Tax Statement from your employer or a corrected Form 1099, please include a copy with your tax return.\n\nSubcategory:\n\nName changes & Social Security number matching issues\n\nCategory:\n\nIRS procedures",
+   "reference_answer": "Contact your employer and ask them to file corrected forms to reflect your new name as it appears on your Social Security card to make sure your earnings are credited to your Social Security record and that certain deductions and credits on your tax return are not reduced or disallowed. You can correct the name on copies of Form W-2 and Form 1099 that you use to file your return. If you receive a Form W-2c, Corrected Wage and Tax Statement from your employer or a corrected Form 1099, please include a copy with your tax return.",
    "source_url": "https://www.irs.gov/faqs/irs-procedures/name-changes-social-security-number-matching-issues",
    "licence": "Public domain (US federal government work)",
    "attribution": {
@@ -1567,7 +1568,7 @@
    "source_id": "tax-irs-405a87e0f4",
    "task_type": "tax",
    "question": "Do I report proceeds paid under a life insurance contract as taxable income?",
-   "reference_answer": "- Generally, life insurance proceeds you receive as a beneficiary due to the death of the insured person, aren't includable in gross income and you don't have to report them.\n- However, any interest you receive is taxable and you should report it as interest received. See Topic 403 for more information about interest.\n- If the policy was transferred to you for cash or other valuable consideration, the exclusion for the proceeds is limited to the sum of the consideration you paid, additional premiums you paid, and certain other amounts. There are some exceptions to this rule. Generally, you report the taxable amount based on the type of income document you receive, such as a Form 1099-INT or Form 1099-R. For additional information, see Publication 525, Taxable and Nontaxable Income and Are the life insurance proceeds I received taxable?\n\nSubcategory:\n\nLife insurance & disability insurance proceeds\n\nCategory:\n\nInterest, dividends, other types of income",
+   "reference_answer": "- Generally, life insurance proceeds you receive as a beneficiary due to the death of the insured person, aren't includable in gross income and you don't have to report them.\n- However, any interest you receive is taxable and you should report it as interest received. See Topic 403 for more information about interest.\n- If the policy was transferred to you for cash or other valuable consideration, the exclusion for the proceeds is limited to the sum of the consideration you paid, additional premiums you paid, and certain other amounts. There are some exceptions to this rule. Generally, you report the taxable amount based on the type of income document you receive, such as a Form 1099-INT or Form 1099-R. For additional information, see Publication 525, Taxable and Nontaxable Income and Are the life insurance proceeds I received taxable?",
    "source_url": "https://www.irs.gov/faqs/interest-dividends-other-types-of-income",
    "licence": "Public domain (US federal government work)",
    "attribution": {
@@ -1669,23 +1670,24 @@
    "selected": true
   },
   {
-   "source_id": "tax-irs-e5428a6887",
+   "source_id": "tax-irs-a8c6d430f0",
    "task_type": "tax",
-   "question": "Is the interest amount that we paid to the IRS deductible?",
-   "reference_answer": "No. Interest paid to the IRS on federal income taxes isn't deductible. Refer to section 163(h) of the Internal Revenue Code, Disallowance of deduction for personal interest.\n\nSubcategory:\n\nInterest, investment, money transactions\n\nCategory:\n\nItemized deductions, standard deduction",
-   "source_url": "https://www.irs.gov/faqs/itemized-deductions-standard-deduction/interest-investment-money-transactions",
+   "question": "How is the amount of an education credit determined?",
+   "reference_answer": "To calculate an education credit, you need the following information:\n\n- The amount of qualified tuition and related expenses you paid for each eligible student in the taxable year, and\n- The amount of your modified adjusted gross income for the taxable year.\n\nThe education tax credit amount for each eligible student is also subject to a phaseout.\n\nYou must use Form 8863, Education Credits (American Opportunity and Lifetime Learning Credits) to calculate and claim an education credit.",
+   "source_url": "https://www.irs.gov/faqs/childcare-credit-other-credits/education-credits",
    "licence": "Public domain (US federal government work)",
    "attribution": {
     "publisher": "Internal Revenue Service"
    },
    "edits": [
-    "removed 2 link address(es), link text kept"
+    "removed 9 link address(es), link text kept"
    ],
    "retrieved": "2026-12-08",
    "meta": {
-    "topic": "itemized-deductions-standard-deduction",
-    "page": "/faqs/itemized-deductions-standard-deduction/interest-investment-money-transactions"
+    "topic": "childcare-credit-other-credits",
+    "page": "/faqs/childcare-credit-other-credits/education-credits"
    },
+   "replaces": "tax-irs-e5428a6887",
    "rank": 79,
    "selected": true
   },
@@ -1861,7 +1863,7 @@
    "source_id": "tax-irs-e3dc7ac909",
    "task_type": "tax",
    "question": "How do I report interest income on an installment sale?",
-   "reference_answer": "Report interest income from an installment sale on Form 1040, U.S. Individual Income Tax Return, Form 1040-SR, U.S. Tax Return for Seniors or Form 1040-NR, U.S. Nonresident Alien Income Tax Return.\n\nIf your taxable interest income is more than $1,500, be sure to include that income on Schedule B (Form 1040), Interest and Ordinary Dividends and attach it to your return. Please refer to the Instructions for Form 1040-NR for specific reporting information when filing Form 1040-NR.\n\nIf a contract for the sale or exchange of property provides for deferred payments, it also usually provides for adequate stated interest payable with the deferred payments. That interest generally is taxable as ordinary income in the same manner as any other interest income. However, if the interest is not unconditionally payable at least annually at, for example, a single fixed rate or a single qualified floating rate, then the amount of interest to be reported for a taxable year may be subject to the provisions of the Code dealing with original issue discount.\n\nIf an installment contract doesn't provide for adequate stated interest, the amount of interest to be reported for a taxable year will be determined under the provisions of the Code dealing with imputed interest or original issue discount.\n\nYou may receive a letter or similar document instead of a Form 1099-INT, Interest Income or Form 1099-OID, Original Issue Discount reporting your interest income. You still need to report it in full on your tax return.\n\nFor additional information on interest income, refer to Topic 403. For additional information on installment sales, refer to Topic 705 or Publication 537, Installment Sales.\n\nSubcategory:\n\n1099-INT interest income\n\nCategory:\n\nInterest, dividends, other types of income",
+   "reference_answer": "Report interest income from an installment sale on Form 1040, U.S. Individual Income Tax Return, Form 1040-SR, U.S. Tax Return for Seniors or Form 1040-NR, U.S. Nonresident Alien Income Tax Return.\n\nIf your taxable interest income is more than $1,500, be sure to include that income on Schedule B (Form 1040), Interest and Ordinary Dividends and attach it to your return. Please refer to the Instructions for Form 1040-NR for specific reporting information when filing Form 1040-NR.\n\nIf a contract for the sale or exchange of property provides for deferred payments, it also usually provides for adequate stated interest payable with the deferred payments. That interest generally is taxable as ordinary income in the same manner as any other interest income. However, if the interest is not unconditionally payable at least annually at, for example, a single fixed rate or a single qualified floating rate, then the amount of interest to be reported for a taxable year may be subject to the provisions of the Code dealing with original issue discount.\n\nIf an installment contract doesn't provide for adequate stated interest, the amount of interest to be reported for a taxable year will be determined under the provisions of the Code dealing with imputed interest or original issue discount.\n\nYou may receive a letter or similar document instead of a Form 1099-INT, Interest Income or Form 1099-OID, Original Issue Discount reporting your interest income. You still need to report it in full on your tax return.\n\nFor additional information on interest income, refer to Topic 403. For additional information on installment sales, refer to Topic 705 or Publication 537, Installment Sales.",
    "source_url": "https://www.irs.gov/faqs/interest-dividends-other-types-of-income/1099-int-interest-income",
    "licence": "Public domain (US federal government work)",
    "attribution": {
@@ -1924,7 +1926,7 @@
    "source_id": "tax-irs-6a950952dc",
    "task_type": "tax",
    "question": "How does my business become an S corporation, assuming that it otherwise satisfies the S corporation requirements?",
-   "reference_answer": "A corporation or other entity eligible to elect be treated as a corporation must use Form 2553, Election by a Small Business Corporation to make an S corporation election.\n\nA business entity treated as a corporation must meet certain requirements to qualify to be an S corporation. To learn more, see the Instructions for Form 2553 and the Instructions for Form 1120-S, U.S. Income Tax Return for an S Corporation. See also S corporations.\n\nSubcategory:\n\nEntities\n\nCategory:\n\nSmall business, self-employed, other business",
+   "reference_answer": "A corporation or other entity eligible to elect be treated as a corporation must use Form 2553, Election by a Small Business Corporation to make an S corporation election.\n\nA business entity treated as a corporation must meet certain requirements to qualify to be an S corporation. To learn more, see the Instructions for Form 2553 and the Instructions for Form 1120-S, U.S. Income Tax Return for an S Corporation. See also S corporations.",
    "source_url": "https://www.irs.gov/faqs/small-business-self-employed-other-business/entities",
    "licence": "Public domain (US federal government work)",
    "attribution": {
@@ -2071,7 +2073,7 @@
    "source_id": "tax-irs-aca5745c00",
    "task_type": "tax",
    "question": "Can I change my bank account information after I filed my tax return?",
-   "reference_answer": "If the IRS has issued you a CP53E notice, you may update your bank account information in your online account. Your online account will show if a CP53E notice has been issued. Please refer to Understanding your CP53E notice for more details.\n\nIf a CP53E notice has not been issued and we have posted your tax return to our system, you cannot change your bank account information.\n\nSubcategory:\n\nRefund inquiries\n\nCategory:\n\nIRS procedures",
+   "reference_answer": "If the IRS has issued you a CP53E notice, you may update your bank account information in your online account. Your online account will show if a CP53E notice has been issued. Please refer to Understanding your CP53E notice for more details.\n\nIf a CP53E notice has not been issued and we have posted your tax return to our system, you cannot change your bank account information.",
    "source_url": "https://www.irs.gov/faqs/irs-procedures/refund-inquiries",
    "licence": "Public domain (US federal government work)",
    "attribution": {
@@ -2110,48 +2112,6 @@
    "selected": true
   },
   {
-   "source_id": "tax-irs-bfc9f486ce",
-   "task_type": "tax",
-   "question": "Should I include the amount in box 10, Dependent Care Benefits, of my Form W-2 when calculating my income?",
-   "reference_answer": "Box 10 of your W-2 shows the total amount of dependent care benefits that your employer paid to you or incurred on your behalf. Amounts over $5,000 are also included in box 1.\n\nYou must complete Part III of Form 2441, Child and Dependent Care Expenses to figure the amount, if any, that you can exclude from your income.",
-   "source_url": "https://www.irs.gov/faqs/interest-dividends-other-types-of-income",
-   "licence": "Public domain (US federal government work)",
-   "attribution": {
-    "publisher": "Internal Revenue Service"
-   },
-   "edits": [
-    "removed 7 link address(es), link text kept"
-   ],
-   "retrieved": "2026-12-08",
-   "meta": {
-    "topic": "interest-dividends-other-types-of-income",
-    "page": "/faqs/interest-dividends-other-types-of-income"
-   },
-   "rank": 100,
-   "selected": false
-  },
-  {
-   "source_id": "tax-irs-a8c6d430f0",
-   "task_type": "tax",
-   "question": "How is the amount of an education credit determined?",
-   "reference_answer": "To calculate an education credit, you need the following information:\n\n- The amount of qualified tuition and related expenses you paid for each eligible student in the taxable year, and\n- The amount of your modified adjusted gross income for the taxable year.\n\nThe education tax credit amount for each eligible student is also subject to a phaseout.\n\nYou must use Form 8863, Education Credits (American Opportunity and Lifetime Learning Credits) to calculate and claim an education credit.",
-   "source_url": "https://www.irs.gov/faqs/childcare-credit-other-credits/education-credits",
-   "licence": "Public domain (US federal government work)",
-   "attribution": {
-    "publisher": "Internal Revenue Service"
-   },
-   "edits": [
-    "removed 9 link address(es), link text kept"
-   ],
-   "retrieved": "2026-12-08",
-   "meta": {
-    "topic": "childcare-credit-other-credits",
-    "page": "/faqs/childcare-credit-other-credits/education-credits"
-   },
-   "rank": 101,
-   "selected": false
-  },
-  {
    "source_id": "tax-irs-6fac51285d",
    "task_type": "tax",
    "question": "My husband and I were separated the last 11 months of the year and our two minor children lived with me for a greater part of the year than they lived with my husband. My husband provided all the financial support. Who may claim the children as dependents on the tax return?",
@@ -2169,7 +2129,7 @@
     "topic": "filing-requirements-status-dependents",
     "page": "/faqs/filing-requirements-status-dependents/dependents"
    },
-   "rank": 102,
+   "rank": 100,
    "selected": false
   },
   {
@@ -2190,7 +2150,7 @@
     "topic": "small-business-self-employed-other-business",
     "page": "/faqs/small-business-self-employed-other-business/form-w-4-wage-withholding"
    },
-   "rank": 103,
+   "rank": 101,
    "selected": false
   },
   {
@@ -2211,7 +2171,7 @@
     "topic": "irs-procedures",
     "page": "/faqs/irs-procedures/for-caregivers"
    },
-   "rank": 104,
+   "rank": 102,
    "selected": false
   },
   {
@@ -2232,7 +2192,7 @@
     "topic": "capital-gains-losses-and-sale-of-home",
     "page": "/faqs/capital-gains-losses-and-sale-of-home"
    },
-   "rank": 105,
+   "rank": 103,
    "selected": false
   },
   {
@@ -2253,7 +2213,7 @@
     "topic": "interest-dividends-other-types-of-income",
     "page": "/faqs/interest-dividends-other-types-of-income"
    },
-   "rank": 106,
+   "rank": 104,
    "selected": false
   },
   {
@@ -2274,7 +2234,7 @@
     "topic": "childcare-credit-other-credits",
     "page": "/faqs/childcare-credit-other-credits/child-tax-credit"
    },
-   "rank": 107,
+   "rank": 105,
    "selected": false
   },
   {
@@ -2295,14 +2255,14 @@
     "topic": "filing-requirements-status-dependents",
     "page": "/faqs/filing-requirements-status-dependents"
    },
-   "rank": 108,
+   "rank": 106,
    "selected": false
   },
   {
    "source_id": "tax-irs-47bdd58cf5",
    "task_type": "tax",
    "question": "I'm self-employed as a sole proprietor. How do I report my income and pay Social Security and Medicare taxes?",
-   "reference_answer": "- Report your income and expenses from your sole proprietorship on Schedule C (Form 1040), Profit or Loss from Business (Sole Proprietorship).\n- If the total of your net earnings from self-employment from all businesses is $400 or more, use Schedule SE (Form 1040), Self-Employment Tax to figure your self-employment income and tax owed.\n\nThe self-employment tax consists of the old-age, survivors, and disability insurance (Social Security) tax and the hospital insurance (Medicare) tax. The IRS will transmit the information from the Schedule SE to the Social Security Administration to figure your benefits under the Social Security system. See Publication 334, Tax Guide for Small Business.\n\nCertain highly compensated individuals may need to figure and pay an additional Medicare tax on Form 8959, Additional Medicare Tax. Please refer to the Instructions for Form 8959.\n\nNote: The federal tax system is a pay-as-you-go plan. Employers generally withhold income taxes from employees' wages or salaries when they pay them. However, payers generally don't withhold tax from payments they make to self-employed individuals. Therefore, you may need to make estimated tax payments. See Publication 505, Tax Withholding and Estimated Tax and Am I required to make estimated tax payments?\n\nSubcategory:\n\nSchedule C & Schedule SE\n\nCategory:\n\nSmall business, self-employed, other business",
+   "reference_answer": "- Report your income and expenses from your sole proprietorship on Schedule C (Form 1040), Profit or Loss from Business (Sole Proprietorship).\n- If the total of your net earnings from self-employment from all businesses is $400 or more, use Schedule SE (Form 1040), Self-Employment Tax to figure your self-employment income and tax owed.\n\nThe self-employment tax consists of the old-age, survivors, and disability insurance (Social Security) tax and the hospital insurance (Medicare) tax. The IRS will transmit the information from the Schedule SE to the Social Security Administration to figure your benefits under the Social Security system. See Publication 334, Tax Guide for Small Business.\n\nCertain highly compensated individuals may need to figure and pay an additional Medicare tax on Form 8959, Additional Medicare Tax. Please refer to the Instructions for Form 8959.\n\nNote: The federal tax system is a pay-as-you-go plan. Employers generally withhold income taxes from employees' wages or salaries when they pay them. However, payers generally don't withhold tax from payments they make to self-employed individuals. Therefore, you may need to make estimated tax payments. See Publication 505, Tax Withholding and Estimated Tax and Am I required to make estimated tax payments?",
    "source_url": "https://www.irs.gov/faqs/small-business-self-employed-other-business/schedule-c-schedule-se",
    "licence": "Public domain (US federal government work)",
    "attribution": {
@@ -2316,14 +2276,14 @@
     "topic": "small-business-self-employed-other-business",
     "page": "/faqs/small-business-self-employed-other-business/schedule-c-schedule-se"
    },
-   "rank": 109,
+   "rank": 107,
    "selected": false
   },
   {
    "source_id": "tax-irs-c2bd2de5f2",
    "task_type": "tax",
    "question": "I changed my name with the Social Security Administration (SSA). I had two employers. I received a Form W-2 with my current name and another Form W-2 with my prior name. Do I need to file two tax returns (one under my old name and one under my new name)?",
-   "reference_answer": "No, report all income on one return. Contact your employer who prepared the Form W-2 with your prior name to request that they correct the form with the SSA to reflect your new name as it appears on your Social Security card to make sure your earnings are credited to your Social Security record and that certain deductions and credits on your tax return are not reduced or disallowed. You can correct the name on the copies of the W-2 that you use to file your return. If you receive a Form W-2c, Corrected Wage and Tax Statement from your employer, include a copy with your tax return.\n\nSubcategory:\n\nName changes & Social Security number matching issues\n\nCategory:\n\nIRS procedures",
+   "reference_answer": "No, report all income on one return. Contact your employer who prepared the Form W-2 with your prior name to request that they correct the form with the SSA to reflect your new name as it appears on your Social Security card to make sure your earnings are credited to your Social Security record and that certain deductions and credits on your tax return are not reduced or disallowed. You can correct the name on the copies of the W-2 that you use to file your return. If you receive a Form W-2c, Corrected Wage and Tax Statement from your employer, include a copy with your tax return.",
    "source_url": "https://www.irs.gov/faqs/irs-procedures/name-changes-social-security-number-matching-issues",
    "licence": "Public domain (US federal government work)",
    "attribution": {
@@ -2337,7 +2297,7 @@
     "topic": "irs-procedures",
     "page": "/faqs/irs-procedures/name-changes-social-security-number-matching-issues"
    },
-   "rank": 110,
+   "rank": 108,
    "selected": false
   },
   {
@@ -2358,7 +2318,7 @@
     "topic": "interest-dividends-other-types-of-income",
     "page": "/faqs/interest-dividends-other-types-of-income/1099-misc-independent-contractors-and-self-employed"
    },
-   "rank": 111,
+   "rank": 109,
    "selected": false
   },
   {
@@ -2379,7 +2339,7 @@
     "topic": "childcare-credit-other-credits",
     "page": "/faqs/childcare-credit-other-credits/education-credits"
    },
-   "rank": 112,
+   "rank": 110,
    "selected": false
   },
   {
@@ -2400,14 +2360,14 @@
     "topic": "filing-requirements-status-dependents",
     "page": "/faqs/filing-requirements-status-dependents"
    },
-   "rank": 113,
+   "rank": 111,
    "selected": false
   },
   {
    "source_id": "tax-irs-3503bc5a78",
    "task_type": "tax",
    "question": "I'm starting a small business. What assistance can the IRS give me?",
-   "reference_answer": "When you’re running a business, you don’t need to be a tax expert, but you do need some tax basics. We give you the information you need to stay tax compliant, so your business can thrive. Put our knowledge to work for you:\n\n- A good place to begin is the Starting a business page.\n- The Small business and self-employed tax center has information on taxes, recordkeeping, accounting practices, completing federal business and employment tax returns, and meeting other federal tax obligations.\n- Small business tax workshops, meetings and seminars can help you understand and fulfill your federal tax responsibilities.\n- Subscribe to e-News subscriptions for our free electronic mail service to provide timely tax information to small business owners and self-employed individuals.\n- Bookmark our Small business online learning page to choose from a variety of topics to help you learn even more about business taxes on your own time and at your own pace.\n\nSubcategory:\n\nStarting or ending a business\n\nCategory:\n\nSmall business, self-employed, other business",
+   "reference_answer": "When you’re running a business, you don’t need to be a tax expert, but you do need some tax basics. We give you the information you need to stay tax compliant, so your business can thrive. Put our knowledge to work for you:\n\n- A good place to begin is the Starting a business page.\n- The Small business and self-employed tax center has information on taxes, recordkeeping, accounting practices, completing federal business and employment tax returns, and meeting other federal tax obligations.\n- Small business tax workshops, meetings and seminars can help you understand and fulfill your federal tax responsibilities.\n- Subscribe to e-News subscriptions for our free electronic mail service to provide timely tax information to small business owners and self-employed individuals.\n- Bookmark our Small business online learning page to choose from a variety of topics to help you learn even more about business taxes on your own time and at your own pace.",
    "source_url": "https://www.irs.gov/faqs/small-business-self-employed-other-business/starting-or-ending-a-business",
    "licence": "Public domain (US federal government work)",
    "attribution": {
@@ -2421,14 +2381,14 @@
     "topic": "small-business-self-employed-other-business",
     "page": "/faqs/small-business-self-employed-other-business/starting-or-ending-a-business"
    },
-   "rank": 114,
+   "rank": 112,
    "selected": false
   },
   {
    "source_id": "tax-irs-cdd2d24e22",
    "task_type": "tax",
    "question": "I lost my refund check. How do I get a new one?",
-   "reference_answer": "If you lost your refund check, you should initiate a refund trace:\n\n- Use Where's My Refund, call us at 800-829-1954 and use the automated system, or speak with a representative by calling 800-829-1040 (see telephone assistance for hours of operation).\n- However, if you filed a married filing jointly return, you can’t initiate a trace using the automated systems. Call and speak with a representative to get the process started or download and complete Form 3911, Taxpayer Statement Regarding Refund PDF.\n\nYour claim for a missing refund is processed one of two ways:\n\n- If the check wasn't cashed, you'll receive a replacement refund once the original check is canceled.\n- If the refund check was cashed, the Bureau of the Fiscal Service (BFS) will provide you with a claim package that includes a copy of the cashed check. Follow the instructions for completing the claim package. BFS will review your claim and the signature on the canceled check before determining whether they can issue you a replacement refund. The BFS review can take up to six weeks to complete.\n\nSubcategory:\n\nRefund inquiries\n\nCategory:\n\nIRS procedures",
+   "reference_answer": "If you lost your refund check, you should initiate a refund trace:\n\n- Use Where's My Refund, call us at 800-829-1954 and use the automated system, or speak with a representative by calling 800-829-1040 (see telephone assistance for hours of operation).\n- However, if you filed a married filing jointly return, you can’t initiate a trace using the automated systems. Call and speak with a representative to get the process started or download and complete Form 3911, Taxpayer Statement Regarding Refund PDF.\n\nYour claim for a missing refund is processed one of two ways:\n\n- If the check wasn't cashed, you'll receive a replacement refund once the original check is canceled.\n- If the refund check was cashed, the Bureau of the Fiscal Service (BFS) will provide you with a claim package that includes a copy of the cashed check. Follow the instructions for completing the claim package. BFS will review your claim and the signature on the canceled check before determining whether they can issue you a replacement refund. The BFS review can take up to six weeks to complete.",
    "source_url": "https://www.irs.gov/faqs/irs-procedures",
    "licence": "Public domain (US federal government work)",
    "attribution": {
@@ -2442,14 +2402,14 @@
     "topic": "irs-procedures",
     "page": "/faqs/irs-procedures"
    },
-   "rank": 115,
+   "rank": 113,
    "selected": false
   },
   {
    "source_id": "tax-irs-afb700acc9",
    "task_type": "tax",
    "question": "Is a Permanent Fund Dividend or a Resource Rebate payment received by a resident of Alaska taxable?",
-   "reference_answer": "Alaska Permanent Fund Dividends and Resource Rebate payments are taxable to either an adult or a child recipient and, if required to file, must be reported on a federal income tax return. Check Do I need to file a tax return? to see if you or your child are required to file a tax return. Include these amounts on line 8g of Schedule 1 (Form 1040) PDF and attach to Form 1040 or Form 1040-SR or if electing to report your child’s dividend on your return, see the Instructions for Form 8814, Parents’ Election to Report Child’s Interest and Dividends. Refer to State of Alaska: Department of Revenue - Permanent Fund Dividend for more information.\n\nSubcategory:\n\n1099-MISC, independent contractors, and self-employed\n\nCategory:\n\nInterest, dividends, other types of income",
+   "reference_answer": "Alaska Permanent Fund Dividends and Resource Rebate payments are taxable to either an adult or a child recipient and, if required to file, must be reported on a federal income tax return. Check Do I need to file a tax return? to see if you or your child are required to file a tax return. Include these amounts on line 8g of Schedule 1 (Form 1040) PDF and attach to Form 1040 or Form 1040-SR or if electing to report your child’s dividend on your return, see the Instructions for Form 8814, Parents’ Election to Report Child’s Interest and Dividends. Refer to State of Alaska: Department of Revenue - Permanent Fund Dividend for more information.",
    "source_url": "https://www.irs.gov/faqs/interest-dividends-other-types-of-income/1099-misc-independent-contractors-and-self-employed",
    "licence": "Public domain (US federal government work)",
    "attribution": {
@@ -2463,7 +2423,7 @@
     "topic": "interest-dividends-other-types-of-income",
     "page": "/faqs/interest-dividends-other-types-of-income/1099-misc-independent-contractors-and-self-employed"
    },
-   "rank": 116,
+   "rank": 114,
    "selected": false
   },
   {
@@ -2484,7 +2444,7 @@
     "topic": "childcare-credit-other-credits",
     "page": "/faqs/childcare-credit-other-credits/child-and-dependent-care-credit-flexible-benefit-plans"
    },
-   "rank": 117,
+   "rank": 115,
    "selected": false
   },
   {
@@ -2505,7 +2465,7 @@
     "topic": "filing-requirements-status-dependents",
     "page": "/faqs/filing-requirements-status-dependents/dependents"
    },
-   "rank": 118,
+   "rank": 116,
    "selected": false
   },
   {
@@ -2526,7 +2486,7 @@
     "topic": "small-business-self-employed-other-business",
     "page": "/faqs/small-business-self-employed-other-business/income-expenses"
    },
-   "rank": 119,
+   "rank": 117,
    "selected": false
   },
   {
@@ -2547,7 +2507,7 @@
     "topic": "irs-procedures",
     "page": "/faqs/irs-procedures/amended-returns-form-1040x"
    },
-   "rank": 120,
+   "rank": 118,
    "selected": false
   },
   {
@@ -2568,7 +2528,7 @@
     "topic": "childcare-credit-other-credits",
     "page": "/faqs/childcare-credit-other-credits"
    },
-   "rank": 121,
+   "rank": 119,
    "selected": false
   },
   {
@@ -2589,7 +2549,7 @@
     "topic": "filing-requirements-status-dependents",
     "page": "/faqs/filing-requirements-status-dependents"
    },
-   "rank": 122,
+   "rank": 120,
    "selected": false
   },
   {
@@ -2610,7 +2570,7 @@
     "topic": "small-business-self-employed-other-business",
     "page": "/faqs/small-business-self-employed-other-business/starting-or-ending-a-business"
    },
-   "rank": 123,
+   "rank": 121,
    "selected": false
   },
   {
@@ -2631,7 +2591,7 @@
     "topic": "irs-procedures",
     "page": "/faqs/irs-procedures/amended-returns-form-1040x"
    },
-   "rank": 124,
+   "rank": 122,
    "selected": false
   },
   {
@@ -2652,7 +2612,7 @@
     "topic": "filing-requirements-status-dependents",
     "page": "/faqs/filing-requirements-status-dependents/filing-status"
    },
-   "rank": 125,
+   "rank": 123,
    "selected": false
   },
   {
@@ -2673,14 +2633,14 @@
     "topic": "small-business-self-employed-other-business",
     "page": "/faqs/small-business-self-employed-other-business/form-w-2-fica-medicare-tips-employee-benefits"
    },
-   "rank": 126,
+   "rank": 124,
    "selected": false
   },
   {
    "source_id": "tax-irs-61a44ade0b",
    "task_type": "tax",
    "question": "Are there conditions that could change the amount of my refund?",
-   "reference_answer": "Yes, there are several factors that could change the amount of your tax refund - resulting in either a larger or smaller refund than expected.\n\nExamples that could increase your refund are math errors and other mistakes on your return.\n\nExamples that could decrease your refund include:\n\n- Math errors or mistakes;\n- Delinquent federal taxes;\n- State income taxes, child support, student loans or other delinquent federal nontax obligations; and\n- When the IRS withholds a portion of your refund while further review of an item claimed on your return takes place.\n\nSubcategory:\n\nRefund inquiries\n\nCategory:\n\nIRS procedures",
+   "reference_answer": "Yes, there are several factors that could change the amount of your tax refund - resulting in either a larger or smaller refund than expected.\n\nExamples that could increase your refund are math errors and other mistakes on your return.\n\nExamples that could decrease your refund include:\n\n- Math errors or mistakes;\n- Delinquent federal taxes;\n- State income taxes, child support, student loans or other delinquent federal nontax obligations; and\n- When the IRS withholds a portion of your refund while further review of an item claimed on your return takes place.",
    "source_url": "https://www.irs.gov/faqs/irs-procedures/refund-inquiries",
    "licence": "Public domain (US federal government work)",
    "attribution": {
@@ -2694,14 +2654,14 @@
     "topic": "irs-procedures",
     "page": "/faqs/irs-procedures/refund-inquiries"
    },
-   "rank": 127,
+   "rank": 125,
    "selected": false
   },
   {
    "source_id": "tax-irs-4600bd24e3",
    "task_type": "tax",
    "question": "My father is suffering from dementia. As a result, I must cash his monthly Social Security check and use the proceeds for his care. What are the resulting tax consequences?",
-   "reference_answer": "Your father's Social Security benefits aren't taxable to you. In determining whether you provided over one-half of your father's support in order to claim him as your dependent, you should consider the benefits as funds your father paid for his own support.\n\nSee Publication 501, Dependents, Standard Deduction and Filing Information for additional information.\n\nSubcategory:\n\nFor caregivers\n\nCategory:\n\nIRS procedures",
+   "reference_answer": "Your father's Social Security benefits aren't taxable to you. In determining whether you provided over one-half of your father's support in order to claim him as your dependent, you should consider the benefits as funds your father paid for his own support.\n\nSee Publication 501, Dependents, Standard Deduction and Filing Information for additional information.",
    "source_url": "https://www.irs.gov/faqs/irs-procedures/for-caregivers",
    "licence": "Public domain (US federal government work)",
    "attribution": {
@@ -2715,14 +2675,14 @@
     "topic": "irs-procedures",
     "page": "/faqs/irs-procedures/for-caregivers"
    },
-   "rank": 128,
+   "rank": 126,
    "selected": false
   },
   {
    "source_id": "tax-irs-4f779d88ba",
    "task_type": "tax",
    "question": "I'm concerned because my check payment to the IRS hasn't been cashed yet. What should I do?",
-   "reference_answer": "Before contacting the IRS, first check with your financial institution to verify whether the check has cleared your account.\n\nIf it's been at least two weeks since you sent the payment to the IRS and your financial institution verifies that the check hasn't cleared your account, check your online account for individuals to see if your payment is pending or call the IRS at 800-829-1040 to ask if the payment has been credited to your tax account.\n\nIf the payment hasn't been credited and your check hasn't cleared, you may choose to place a stop payment order on the original check and make another payment. If you choose this option, the IRS won't charge a dishonored check penalty. And you may be reimbursed for bank charges related to stopping payment. See the Form 8546, Claim for Reimbursement of Bank Charges PDF for more information on claiming reimbursement of bank charges. Please note that payments made to the federal government must be processed electronically unless an exception applies. Refer to Make a payment for all payment options.\n\nSubcategory:\n\nGeneral procedural questions\n\nCategory:\n\nIRS procedures",
+   "reference_answer": "Before contacting the IRS, first check with your financial institution to verify whether the check has cleared your account.\n\nIf it's been at least two weeks since you sent the payment to the IRS and your financial institution verifies that the check hasn't cleared your account, check your online account for individuals to see if your payment is pending or call the IRS at 800-829-1040 to ask if the payment has been credited to your tax account.\n\nIf the payment hasn't been credited and your check hasn't cleared, you may choose to place a stop payment order on the original check and make another payment. If you choose this option, the IRS won't charge a dishonored check penalty. And you may be reimbursed for bank charges related to stopping payment. See the Form 8546, Claim for Reimbursement of Bank Charges PDF for more information on claiming reimbursement of bank charges. Please note that payments made to the federal government must be processed electronically unless an exception applies. Refer to Make a payment for all payment options.",
    "source_url": "https://www.irs.gov/faqs/irs-procedures/general-procedural-questions",
    "licence": "Public domain (US federal government work)",
    "attribution": {
@@ -2736,14 +2696,14 @@
     "topic": "irs-procedures",
     "page": "/faqs/irs-procedures/general-procedural-questions"
    },
-   "rank": 129,
+   "rank": 127,
    "selected": false
   },
   {
    "source_id": "tax-irs-d520e1a619",
    "task_type": "tax",
    "question": "I changed my name. How do I file my tax return?",
-   "reference_answer": "When you file your return, check that both your name and SSN agree with your Social Security card to prevent any delays in processing your return and issuing any refunds. Report any change to the Social Security Administration by visiting their website or calling them at 800-772-1213 (TTY 800-325-0778).\n\nSubcategory:\n\nName changes & Social Security number matching issues\n\nCategory:\n\nIRS procedures",
+   "reference_answer": "When you file your return, check that both your name and SSN agree with your Social Security card to prevent any delays in processing your return and issuing any refunds. Report any change to the Social Security Administration by visiting their website or calling them at 800-772-1213 (TTY 800-325-0778).",
    "source_url": "https://www.irs.gov/faqs/irs-procedures/name-changes-social-security-number-matching-issues",
    "licence": "Public domain (US federal government work)",
    "attribution": {
@@ -2757,7 +2717,7 @@
     "topic": "irs-procedures",
     "page": "/faqs/irs-procedures/name-changes-social-security-number-matching-issues"
    },
-   "rank": 130,
+   "rank": 128,
    "selected": false
   },
   {
@@ -2778,14 +2738,14 @@
     "topic": "irs-procedures",
     "page": "/faqs/irs-procedures/for-caregivers"
    },
-   "rank": 131,
+   "rank": 129,
    "selected": false
   },
   {
    "source_id": "tax-irs-5dfbe0f2e2",
    "task_type": "tax",
    "question": "How can I ensure my refund is deposited as I designate?",
-   "reference_answer": "- First, check with your financial institution to ensure they will accept a direct deposit for the type of account you're designating. Some financial institutions will accept direct deposits for some types of accounts, but not others.\n- Second, make sure you use the correct routing and account numbers for the account - ask your financial institution if you're unsure - and double check the accuracy of the numbers you enter on your tax return. An incorrect or transposed number could result in your financial institution rejecting the deposit or, worse, depositing your refund into someone else's account.\n- Third, double check your return to ensure you haven't made math or other errors that could increase or decrease the actual amount of your refund. The IRS recommends electronic filing for the most error-free return.\n\nNote: Your refund may only be deposited directly into accounts that are in your own name, your spouse's name, or both if it's a joint account.\n\nSubcategory:\n\nRefund inquiries\n\nCategory:\n\nIRS procedures",
+   "reference_answer": "- First, check with your financial institution to ensure they will accept a direct deposit for the type of account you're designating. Some financial institutions will accept direct deposits for some types of accounts, but not others.\n- Second, make sure you use the correct routing and account numbers for the account - ask your financial institution if you're unsure - and double check the accuracy of the numbers you enter on your tax return. An incorrect or transposed number could result in your financial institution rejecting the deposit or, worse, depositing your refund into someone else's account.\n- Third, double check your return to ensure you haven't made math or other errors that could increase or decrease the actual amount of your refund. The IRS recommends electronic filing for the most error-free return.\n\nNote: Your refund may only be deposited directly into accounts that are in your own name, your spouse's name, or both if it's a joint account.",
    "source_url": "https://www.irs.gov/faqs/irs-procedures/refund-inquiries",
    "licence": "Public domain (US federal government work)",
    "attribution": {
@@ -2799,7 +2759,7 @@
     "topic": "irs-procedures",
     "page": "/faqs/irs-procedures/refund-inquiries"
    },
-   "rank": 132,
+   "rank": 130,
    "selected": false
   },
   {
@@ -2820,7 +2780,7 @@
     "topic": "irs-procedures",
     "page": "/faqs/irs-procedures/refund-inquiries"
    },
-   "rank": 133,
+   "rank": 131,
    "selected": false
   },
   {
@@ -2841,7 +2801,7 @@
     "topic": "irs-procedures",
     "page": "/faqs/irs-procedures/signing-the-return"
    },
-   "rank": 134,
+   "rank": 132,
    "selected": false
   },
   {
@@ -2862,7 +2822,7 @@
     "topic": "irs-procedures",
     "page": "/faqs/irs-procedures/reporting-identity-theft"
    },
-   "rank": 135,
+   "rank": 133,
    "selected": false
   },
   {
@@ -2883,14 +2843,14 @@
     "topic": "irs-procedures",
     "page": "/faqs/irs-procedures/form-w-4-excess-fica-students-withholding"
    },
-   "rank": 136,
+   "rank": 134,
    "selected": false
   },
   {
    "source_id": "tax-irs-f5cf636dc0",
    "task_type": "tax",
    "question": "How do I obtain current and prior year forms and publications not available on your site?",
-   "reference_answer": "If you're not able to find a form or publication online, call us toll-free at 800-TAX-FORM (800-829-3676) (see Tax forms and publications for hours of operation).\n\nSubcategory:\n\nForms & publications\n\nCategory:\n\nIRS procedures",
+   "reference_answer": "If you're not able to find a form or publication online, call us toll-free at 800-TAX-FORM (800-829-3676) (see Tax forms and publications for hours of operation).",
    "source_url": "https://www.irs.gov/faqs/irs-procedures/forms-publications",
    "licence": "Public domain (US federal government work)",
    "attribution": {
@@ -2904,7 +2864,7 @@
     "topic": "irs-procedures",
     "page": "/faqs/irs-procedures/forms-publications"
    },
-   "rank": 137,
+   "rank": 135,
    "selected": false
   },
   {
@@ -2925,7 +2885,7 @@
     "topic": "irs-procedures",
     "page": "/faqs/irs-procedures"
    },
-   "rank": 138,
+   "rank": 136,
    "selected": false
   },
   {
@@ -2946,7 +2906,7 @@
     "topic": "irs-procedures",
     "page": "/faqs/irs-procedures"
    },
-   "rank": 139,
+   "rank": 137,
    "selected": false
   },
   {
@@ -2967,14 +2927,14 @@
     "topic": "irs-procedures",
     "page": "/faqs/irs-procedures/notices-letters"
    },
-   "rank": 140,
+   "rank": 138,
    "selected": false
   },
   {
    "source_id": "tax-irs-b4751179a3",
    "task_type": "tax",
    "question": "How can I correct the spelling of my name with the IRS?",
-   "reference_answer": "You can correct the spelling when you file or by calling us toll-free at 800-829-1040. When you file, check that both your name and SSN agree with your Social Security card to prevent any delays in processing your return and issuing any refunds. Report any change to the Social Security Administration by visiting their website or calling them at 800-772-1213 (TTY 800-325-0778).\n\nNote: The spelling of your name on your tax return will be used on any refund we issue you.\n\nSubcategory:\n\nName changes & Social Security number matching issues\n\nCategory:\n\nIRS procedures",
+   "reference_answer": "You can correct the spelling when you file or by calling us toll-free at 800-829-1040. When you file, check that both your name and SSN agree with your Social Security card to prevent any delays in processing your return and issuing any refunds. Report any change to the Social Security Administration by visiting their website or calling them at 800-772-1213 (TTY 800-325-0778).\n\nNote: The spelling of your name on your tax return will be used on any refund we issue you.",
    "source_url": "https://www.irs.gov/faqs/irs-procedures/name-changes-social-security-number-matching-issues",
    "licence": "Public domain (US federal government work)",
    "attribution": {
@@ -2988,14 +2948,14 @@
     "topic": "irs-procedures",
     "page": "/faqs/irs-procedures/name-changes-social-security-number-matching-issues"
    },
-   "rank": 141,
+   "rank": 139,
    "selected": false
   },
   {
    "source_id": "tax-irs-34cd9f9df6",
    "task_type": "tax",
    "question": "Do I need to change my former name to my married name on my Social Security card for my spouse and I to file jointly?",
-   "reference_answer": "No. You can elect \"married filing jointly\" filing status without changing your name with the Social Security Administration (SSA).\n\n- Make sure that the name shown on your Social Security card matches the name you use on your tax return to prevent delays in processing your return and issuing any refunds.\n- If you haven’t changed your name with the SSA, you'll need to use your former name on the tax return instead of your married name.\n\nFor information on changing your name on your Social Security card due to marriage, visit Social Security Administration or call them at 800-772-1213 (TTY 800-325-0778).\n\nSubcategory:\n\nName changes & Social Security number matching issues\n\nCategory:\n\nIRS procedures",
+   "reference_answer": "No. You can elect \"married filing jointly\" filing status without changing your name with the Social Security Administration (SSA).\n\n- Make sure that the name shown on your Social Security card matches the name you use on your tax return to prevent delays in processing your return and issuing any refunds.\n- If you haven’t changed your name with the SSA, you'll need to use your former name on the tax return instead of your married name.\n\nFor information on changing your name on your Social Security card due to marriage, visit Social Security Administration or call them at 800-772-1213 (TTY 800-325-0778).",
    "source_url": "https://www.irs.gov/faqs/irs-procedures/name-changes-social-security-number-matching-issues",
    "licence": "Public domain (US federal government work)",
    "attribution": {
@@ -3009,14 +2969,14 @@
     "topic": "irs-procedures",
     "page": "/faqs/irs-procedures/name-changes-social-security-number-matching-issues"
    },
-   "rank": 142,
+   "rank": 140,
    "selected": false
   },
   {
    "source_id": "tax-irs-37a5f3004a",
    "task_type": "tax",
    "question": "I care for my parents in my home. My parents occasionally give me money to pay for their share of household expenses. Is this money taxable to me?",
-   "reference_answer": "An amount of money that your parents give you to offset their expenses isn't taxable to you. This amount is treated as funds your parents paid for their own support in determining whether your parents are your dependents.\n\nSee Publication 501, Dependents, Standard Deduction and Filing Information.\n\nSubcategory:\n\nFor caregivers\n\nCategory:\n\nIRS procedures",
+   "reference_answer": "An amount of money that your parents give you to offset their expenses isn't taxable to you. This amount is treated as funds your parents paid for their own support in determining whether your parents are your dependents.\n\nSee Publication 501, Dependents, Standard Deduction and Filing Information.",
    "source_url": "https://www.irs.gov/faqs/irs-procedures/for-caregivers",
    "licence": "Public domain (US federal government work)",
    "attribution": {
@@ -3030,7 +2990,7 @@
     "topic": "irs-procedures",
     "page": "/faqs/irs-procedures/for-caregivers"
    },
-   "rank": 143,
+   "rank": 141,
    "selected": false
   },
   {
@@ -3051,7 +3011,7 @@
     "topic": "irs-procedures",
     "page": "/faqs/irs-procedures"
    },
-   "rank": 144,
+   "rank": 142,
    "selected": false
   },
   {
@@ -3072,7 +3032,7 @@
     "topic": "irs-procedures",
     "page": "/faqs/irs-procedures/w-2-additional-incorrect-lost-non-receipt-omitted"
    },
-   "rank": 145,
+   "rank": 143,
    "selected": false
   },
   {
@@ -3093,7 +3053,28 @@
     "topic": "irs-procedures",
     "page": "/faqs/irs-procedures"
    },
-   "rank": 146,
+   "rank": 144,
+   "selected": false
+  },
+  {
+   "source_id": "tax-irs-c61c0899d6",
+   "task_type": "tax",
+   "question": "If you acquire a piece of equipment for use in a trade or business, like a forklift or truck, are the payments you make deductible lease payments or do you instead depreciate the cost of the equipment?",
+   "reference_answer": "You must first determine whether your agreement is characterized as a lease or a conditional sales contract for federal income tax purposes. If the agreement is characterized as a lease, you may deduct the payments as rent. If the agreement is characterized as a conditional sales contract, you consider yourself as the outright purchaser of the equipment. You may generally recover the cost of such property used in a trade or business through depreciation deductions.\n\nWhether the agreement is characterized as a lease or a conditional sales contract for federal income tax purposes depends on the intent of the parties as evidenced by their agreement, which is read in light of the facts and circumstances when it was entered into. Determine the parties' intent based on the facts and circumstances that exist when you enter into the agreement. No single test, or special combination of tests, always applies.\n\nHowever, in general, you may consider an agreement as a conditional sales contract (Rev. Rul. 55-540, 1955-2 C.B. 39) rather than a lease if one or more of the following conditions apply:\n\n- The agreement designates part of each payment towards an equity interest that you'll receive in the property.\n- You get title to the property upon the payment of a stated amount of \"rental\" payments required under the agreement.\n- The amount you must pay to use the property for a short time is an inordinately large part of the amount you would pay to get title to the property.\n- You pay much more than the current fair rental value for the property.\n- You have an option to buy the property at a nominal price compared to the value of the property when you may exercise the option, as determined at the time you enter into the original agreement.\n- You have an option to buy the property for a small amount compared to the total amount you have to pay under the agreement.\n- The agreement designates some part of the payments as interest, or parts of the payments are easy to recognize as interest.",
+   "source_url": "https://www.irs.gov/faqs/small-business-self-employed-other-business/income-expenses",
+   "licence": "Public domain (US federal government work)",
+   "attribution": {
+    "publisher": "Internal Revenue Service"
+   },
+   "edits": [
+    "removed 2 link address(es), link text kept"
+   ],
+   "retrieved": "2026-12-08",
+   "meta": {
+    "topic": "small-business-self-employed-other-business",
+    "page": "/faqs/small-business-self-employed-other-business/income-expenses"
+   },
+   "rank": 145,
    "selected": false
   }
  ]

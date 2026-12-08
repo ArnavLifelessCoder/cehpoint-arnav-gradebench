@@ -89,6 +89,14 @@ def test_spot_check_sheet_round_trip_and_no_overwrite(tmp_path, bundled):
     section = assemble.spot_check_section(rows)
     assert "28 items are still to be checked" in section
     assert f"`{rows[1]['external_id']}` ({rows[1]['quality_tier']}): Reads as complete." in section
+    assert "Checked by: Nobody yet." in section  # a verdict without a name is not attributed to anyone
+    assert {"checked_by", "resolution"} <= set(rows[0])
+
+    rows[0]["checked_by"] = rows[1]["checked_by"] = "A. Reviewer"
+    rows[1]["resolution"] = "Regenerated."
+    section = assemble.spot_check_section(rows)
+    assert "Checked by: A. Reviewer, 2 items." in section
+    assert "Reads as complete. Resolution: Regenerated." in section
 
 
 def test_spot_check_verdicts():

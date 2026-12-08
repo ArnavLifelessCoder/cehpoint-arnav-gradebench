@@ -55,6 +55,17 @@ def test_prompt_hides_reference_from_poor_tier_and_asks_for_notes():
     assert gen.NOTE_MARK not in gen.build_prompt(_entry(tier="strong"))
 
 
+def test_spot_check_rules_reach_model_prompts_but_not_the_author_guide(plan, tmp_path):
+    assert gen.TIER_RULES["partial"] in gen.build_prompt(_entry(tier="partial"))
+    assert gen.TIER_RULES["subtly_wrong"] in gen.build_prompt(_entry())
+    assert gen.POOR_RULES["refusal"] in gen.build_prompt(_entry(tier="poor", poor_style="refusal"))
+    hw = tmp_path / "handwritten.json"
+    gen.sync_handwritten(plan, hw)
+    guide = hw.read_text(encoding="utf-8")
+    rules = list(gen.TIER_RULES.values()) + list(gen.POOR_RULES.values())
+    assert not any(json.dumps(r)[1:-1] in guide for r in rules)
+
+
 def test_parse_reply_handles_fences_notes_and_labels():
     words = " ".join(["word"] * 40)
     text = f"```text\nAnswer: **Yes**, {words}\n---NOTE---\nChanged the deadline\nfrom 30 to 60 days.\n```"
@@ -153,6 +164,19 @@ def test_run_generation_retries_unusable_replies_then_records_flags(plan, tmp_pa
     gen.run_generation([entry], gens, {"A": _client(_good_handler([]))}, tmp_path, retry_flagged=True)
     record = json.loads(next(tmp_path.glob("*.json")).read_text(encoding="utf-8"))
     assert record["flags"] == [] and record["note"] == "Left out the exception."
+
+
+def test_run_generation_redoes_stale_and_requested_items(plan, tmp_path):
+    entries = [e for e in plan if e["writer"] == "A" and e["tier"] == "strong"][:3]
+    gens = {"A": gen.Generator("A", "http://fake/v1", "k", "gemini-2.5-flash", 0)}
+    assert gen.run_generation(entries, gens, {"A": _client(_good_handler([]))}, tmp_path) == {"ok": 3}
+    assert gen.run_generation(entries, gens, {"A": _client(_good_handler([]))}, tmp_path) == {}
+    changed = dict(entries[0], reference_answer=entries[0]["reference_answer"][:-1])  # a trimmed tail counts
+    counts = gen.run_generation([changed] + entries[1:], gens, {"A": _client(_good_handler([]))}, tmp_path,
+                                redo=frozenset({entries[2]["source_id"]}))
+    assert counts == {"ok": 2}
+    cached = gen.read_cache(gen.cache_path(tmp_path, changed, "gemini-2.5-flash"), changed)
+    assert gen._block(changed["reference_answer"]) in cached["prompt"]
 
 
 def test_bad_key_stops_that_generator_without_caching(plan, tmp_path):

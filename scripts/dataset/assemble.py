@@ -36,7 +36,8 @@ DATA_SOURCES_FILE = ROOT / "DATA_SOURCES.md"
 SPOT_CHECK_FILE = Path(__file__).resolve().parent / "spot_check.csv"
 SPOT_CHECK_PER_TASK = 10
 SPOT_CHECK_COLUMNS = ["external_id", "task_type", "quality_tier", "candidate_source", "generator_note",
-                      "question", "reference_answer", "candidate_answer", "tier_matches", "comment"]
+                      "question", "reference_answer", "candidate_answer", "tier_matches", "comment",
+                      "checked_by", "resolution"]
 
 
 class AssembleError(Exception):
@@ -208,19 +209,25 @@ def spot_check_section(rows: list[dict] | None) -> str:
         return "The spot-check sheet has not been created yet."
     verdicts = [(r["task_type"], spot_check_verdict(r["tier_matches"]), r) for r in rows]
     open_n = sum(v == "open" for _, v, _ in verdicts)
+    checkers = Counter((r.get("checked_by") or "").strip() for _, v, r in verdicts if v != "open")
+    who = " and ".join(f"{name}, {n} items" for name, n in sorted(checkers.items()) if name) or "Nobody yet"
     table = _table(["Task type", "Checked", "Tier matches", "Tier does not match", "Not yet checked"],
                    [[t, sum(1 for tt, v, _ in verdicts if tt == t and v in ("yes", "no")),
                      sum(1 for tt, v, _ in verdicts if tt == t and v == "yes"),
                      sum(1 for tt, v, _ in verdicts if tt == t and v == "no"),
                      sum(1 for tt, v, _ in verdicts if tt == t and v == "open")] for t in TASKS])
-    out = [f"The author read {len(rows)} randomly chosen items (seed {SEED}) and recorded whether each candidate "
-           "answer matches its intended tier.", "", table]
+    out = [f"{len(rows)} items were drawn at random (seed {SEED}, 2 or 3 per tier per task type) and read to "
+           f"decide whether each candidate answer matches its intended tier. Checked by: {who}.", "", table]
     if open_n:
         out += ["", f"{open_n} items are still to be checked."]
     misses = [r for _, v, r in verdicts if v == "no"]
     if misses:
-        out += ["", "Items where the tier did not match, with the author's comment:", ""]
-        out += [f"- `{r['external_id']}` ({r['quality_tier']}): {r['comment'].strip() or 'no comment'}" for r in misses]
+        out += ["", "Items where the tier did not match, with the reason and what was done:", ""]
+        for r in misses:
+            line = f"- `{r['external_id']}` ({r['quality_tier']}): {r['comment'].strip() or 'no reason given'}"
+            if (r.get("resolution") or "").strip():
+                line += f" Resolution: {r['resolution'].strip()}"
+            out.append(line)
     return "\n".join(out)
 
 

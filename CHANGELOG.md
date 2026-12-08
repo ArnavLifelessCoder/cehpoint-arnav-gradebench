@@ -9,9 +9,13 @@
 - `scripts/dataset/handwritten.json` lists the 30 answers the author writes by hand.
 - The bundled sample dataset is now 300 items (100 law, 100 tax, 100 support) with candidate answers in four quality tiers from two model families and the author, built by `python -m scripts.dataset.assemble`.
 - `DATA_SOURCES.md`: sources, licences, how answers were made, known weaknesses and attribution for every law item.
-- Spot-check sheet for the author (`scripts/dataset/spot_check.csv`, 30 items covering every tier of every task type).
+- Spot-check sheet (`scripts/dataset/spot_check.csv`, 30 items covering every tier of every task type) with who checked each item and how misses were resolved. The results are in `DATA_SOURCES.md`.
+- `generate --redo SOURCE_ID` makes one answer again even if it is cached.
 
 ### Fixed
+- IRS tax references no longer end with "Subcategory" and "Category" labels.
+- A cached generated answer is made again when its question or reference text has changed.
+- Stricter generator wording for partial, subtly wrong and refusal answers, after the spot check found answers that missed their tier.
 - Judge replies in a ```json fence, as Gemini sends them, are covered by a test using a real reply.
 - Generated answers that copy long runs of the reference are rejected and regenerated, so a changed fact cannot be found by comparing text.
 - Cancel and change order references name a 'Cancel Order' or 'Change Order' option instead of repeating 'Order History'.
@@ -19,6 +23,7 @@
 - Dataset collector no longer copies Stack Exchange tag badges such as "united-states" into reference answers.
 
 ### Changed
+- Re-running the dataset collector keeps the earlier selection and fills a dropped item's slot with the next spare (`--reselect` starts over).
 - The 12 hand-written sample items are no longer bundled; they remain as a small fixture for the web tests.
 - Generator B example in `.env.example` is now `openai/gpt-oss-120b` on Groq, because Groq no longer serves Llama 3.3 70B.
 - Line endings are fixed to LF for all files except PowerShell scripts, so checkouts behave the same on Windows, macOS and Linux.

@@ -69,7 +69,8 @@ IRS_PAGE = """
   </div>
   <div class="accordion-item">
     <h2 class="accordion-header"><button class="accordion-button" type="button">Do I need to pay?</button></h2>
-    <div class="accordion-collapse"><div class="accordion-body"><p>Answer: Usually, if you expect to owe.</p></div></div>
+    <div class="accordion-collapse"><div class="accordion-body"><p>Answer: Usually, if you expect to owe.</p>
+      <p>Subcategory:</p><p>Refund inquiries</p><p>Category:</p><p>IRS procedures</p></div></div>
   </div>
 </div>
 <footer><p>Not part of any answer.</p></footer>
@@ -139,6 +140,18 @@ def test_round_robin_alternates_groups_and_is_seeded():
     assert [i["id"] for i in first] == [i["id"] for i in second]
     assert len({i["meta"]["topic"] for i in first[:3]}) == 3  # every group appears in the first round
     assert sorted(i["id"] for i in first) == [0, 1, 2, 3, 4, 5, 9]
+
+
+def test_rank_and_select_keeps_ranks_and_fills_dropped_slots(monkeypatch):
+    monkeypatch.setattr(collect, "PER_TASK", 3)
+    pool = [{"source_id": f"t-{i}", "meta": {"topic": "x"}} for i in range(6)]
+    first = collect.rank_and_select("tax", [dict(i) for i in pool])
+    order = [i["source_id"] for i in first]
+    dropped = order[1]  # a selected item becomes ineligible
+    second = collect.rank_and_select("tax", [dict(i) for i in pool if i["source_id"] != dropped], first)
+    assert [i["source_id"] for i in second][:3] == [order[0], order[3], order[2]]  # first spare takes rank 1
+    assert second[1]["replaces"] == dropped and second[1]["selected"]
+    assert [i["selected"] for i in second] == [True, True, True, False, False]
 
 
 def test_fetcher_caches_responses(tmp_path):
