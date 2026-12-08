@@ -201,7 +201,7 @@ class _TextExtractor(HTMLParser):
 
 
 def _normalise(text: str) -> str:
-    text = text.replace("\xa0", " ").replace("​", "")
+    text = text.replace("\xa0", " ").replace("\u200b", "")
     lines = [re.sub(r"[ \t]+", " ", line).strip() for line in text.split("\n")]
     text = "\n".join(lines)
     text = re.sub(r"\n{3,}", "\n\n", text)
@@ -221,7 +221,7 @@ def word_count(text: str) -> int:
 
 
 _DISCLAIMER = re.compile(
-    r"\b(IANAL|I am not a lawyer|I['’]m not a lawyer|I am not your lawyer|I['’]m not your lawyer|"
+    r"\b(IANAL|I am not a lawyer|I['\u2019]m not a lawyer|I am not your lawyer|I['\u2019]m not your lawyer|"
     r"(this|that) is not legal advice|not legal advice)\b",
     re.I,
 )
