@@ -17,6 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
 from . import __version__, analytics, assignments
@@ -25,6 +26,7 @@ from .config import Settings
 from .db import get_session, init_engine, session_scope
 from .importer import import_items, item_counts
 from .judge.client import ChatClient
+from .judge.prompts import DEFAULT_JUDGE_PROMPT, check_template
 from .judge.runner import create_run, recover_interrupted_runs, start_in_background
 from .models import TASK_TYPES, Assignment, HumanGrade, Item, JudgeGrade, JudgeRun, Rubric, User
 from .seed import seed_rubrics, seed_sample_items
@@ -81,11 +83,14 @@ def create_app(settings: Settings, client_factory: Callable[[], ChatClient] | No
     async def _login_required(request: Request, _exc: LoginRequired):  # noqa: ANN202
         return RedirectResponse(f"/login?next={request.url.path}", status_code=303)
 
-    @app.exception_handler(HTTPException)
-    async def _http_error(request: Request, exc: HTTPException):  # noqa: ANN202
+    @app.exception_handler(StarletteHTTPException)
+    async def _http_error(request: Request, exc: StarletteHTTPException):  # noqa: ANN202
         if request.url.path.startswith("/api/"):
             return JSONResponse({"detail": exc.detail}, status_code=exc.status_code)
-        return render(request, "error.html", status_code=exc.status_code, message=exc.detail)
+        message = {404: "This page does not exist. Check the address, or use the links at the top.",
+                   405: "This address does not accept that kind of request. Use the links at the top."}
+        text = exc.detail if isinstance(exc, HTTPException) else message.get(exc.status_code, exc.detail)
+        return render(request, "error.html", status_code=exc.status_code, message=text)
 
     @app.middleware("http")
     async def _log_requests(request: Request, call_next):  # noqa: ANN001, ANN202
@@ -231,8 +236,19 @@ def create_app(settings: Settings, client_factory: Callable[[], ChatClient] | No
                                                   HumanGrade.rubric_id == rubric.id))
         queue = set(assignments.visible_item_ids(db, user.id, task))
         done = len(queue & assignments.graded_item_ids(db, user.id))
+        # Back: the grade this grader made just before this one (or their latest, on a new item).
+        active_ids = [r.id for r in _active_rubrics(db).values()]
+        back_q = (select(HumanGrade.item_id).where(HumanGrade.grader_id == user.id,
+                                                   HumanGrade.rubric_id.in_(active_ids),
+                                                   HumanGrade.item_id.in_(queue), HumanGrade.item_id != item.id)
+                  .order_by(HumanGrade.id.desc()).limit(1))
+        if mine:
+            back_q = back_q.where(HumanGrade.id < mine.id)
+        back = db.scalar(back_q)
+        first_time = not db.scalar(select(func.count()).select_from(HumanGrade).where(HumanGrade.grader_id == user.id))
         return render(request, "grade.html", user, item=item, rubric=rubric, mine=mine, task=task,
-                      done=done, total=len(queue), started=int(time.time()))
+                      done=done, total=len(queue), in_queue=item.id in queue, back=back, first_time=first_time,
+                      started=int(time.time()))
 
     @app.post("/grade/{item_id}")
     def grade_submit(request: Request, item_id: int, score: int = Form(...), comment: str = Form(""),
@@ -346,10 +362,76 @@ def create_app(settings: Settings, client_factory: Callable[[], ChatClient] | No
         flash(request, f"Removed {n} assignments. Every grader now sees every item. No grades were changed.")
         return RedirectResponse("/assignments", status_code=303)
 
+    # ---------- admin: rubrics ----------
+
+    def _rubric_versions(db: Session, task: str) -> list[dict]:
+        out = []
+        for r in db.scalars(select(Rubric).where(Rubric.task_type == task).order_by(Rubric.version.desc())):
+            human = db.scalar(select(func.count()).select_from(HumanGrade).where(HumanGrade.rubric_id == r.id))
+            judge = db.scalar(select(func.count()).select_from(JudgeGrade).where(JudgeGrade.rubric_id == r.id))
+            out.append({"rubric": r, "human": human, "judge": judge})
+        return out
+
+    def _judge_busy(db: Session) -> bool:
+        return bool(db.scalar(select(func.count()).select_from(JudgeRun)
+                              .where(JudgeRun.status.in_(["queued", "running"]))))
+
+    @app.get("/rubrics", response_class=HTMLResponse)
+    def rubrics_page(request: Request, user: User = Depends(admin_user), db: Session = Depends(get_session)):
+        tasks = [{"task": t, "versions": _rubric_versions(db, t)} for t in TASK_TYPES]
+        return render(request, "rubrics.html", user, tasks=tasks)
+
+    @app.get("/rubrics/{task}", response_class=HTMLResponse)
+    def rubric_edit(request: Request, task: str, user: User = Depends(admin_user), db: Session = Depends(get_session)):
+        if task not in TASK_TYPES:
+            raise HTTPException(404, "Unknown task type.")
+        versions = _rubric_versions(db, task)
+        active = next((v for v in versions if v["rubric"].is_active), None)
+        form = {"name": "", "scale_min": 1, "scale_max": 5, "criteria": "", "judge_prompt": DEFAULT_JUDGE_PROMPT}
+        if active:
+            r = active["rubric"]
+            form = {"name": r.name, "scale_min": r.scale_min, "scale_max": r.scale_max, "criteria": r.criteria,
+                    "judge_prompt": r.judge_prompt}
+        return render(request, "rubric_edit.html", user, task=task, versions=versions, active=active, form=form,
+                      busy=_judge_busy(db))
+
+    @app.post("/rubrics/{task}", response_class=HTMLResponse)
+    def rubric_save(request: Request, task: str, name: str = Form(""), scale_min: str = Form(""),
+                    scale_max: str = Form(""), criteria: str = Form(""), judge_prompt: str = Form(""),
+                    user: User = Depends(admin_user), db: Session = Depends(get_session)):
+        if task not in TASK_TYPES:
+            raise HTTPException(404, "Unknown task type.")
+        versions = _rubric_versions(db, task)
+        active = next((v for v in versions if v["rubric"].is_active), None)
+        form = {"name": name.strip(), "scale_min": scale_min.strip(), "scale_max": scale_max.strip(),
+                "criteria": criteria.strip().replace("\r\n", "\n"), "judge_prompt": judge_prompt.strip().replace("\r\n", "\n")}
+        errors = _rubric_errors(form)
+        if not errors and _judge_busy(db):
+            errors["form"] = "A judge run is in progress. Wait for it to finish or cancel it, then save."
+        if errors:
+            return render(request, "rubric_edit.html", user, status_code=400, task=task, versions=versions,
+                          active=active, form=form, errors=errors, busy=_judge_busy(db))
+        lo, hi = int(form["scale_min"]), int(form["scale_max"])
+        if active:
+            r = active["rubric"]
+            if (r.name, r.scale_min, r.scale_max, r.criteria, r.judge_prompt) == (
+                    form["name"], lo, hi, form["criteria"], form["judge_prompt"]):
+                flash(request, "Nothing changed, so no new version was made.")
+                return RedirectResponse(f"/rubrics/{task}", status_code=303)
+            r.is_active = False
+            db.flush()
+        version = (max(v["rubric"].version for v in versions) + 1) if versions else 1
+        db.add(Rubric(task_type=task, version=version, name=form["name"], scale_min=lo, scale_max=hi,
+                      criteria=form["criteria"], judge_prompt=form["judge_prompt"], is_active=True))
+        log.info("Rubric for %s saved as version %d", task, version)
+        flash(request, f"Saved the {task} rubric as version {version}. Grades made with earlier versions are kept "
+                       f"but are not mixed into analytics for version {version}.")
+        return RedirectResponse(f"/rubrics/{task}", status_code=303)
+
     @app.get("/judge", response_class=HTMLResponse)
     def judge_page(request: Request, user: User = Depends(admin_user), db: Session = Depends(get_session)):
         runs = db.scalars(select(JudgeRun).order_by(JudgeRun.id.desc())).all()
-        return render(request, "judge.html", user, runs=runs, settings=settings,
+        return render(request, "judge.html", user, runs=runs, settings=settings, n_items=sum(item_counts(db).values()),
                       configured=bool(settings.judge_base_url and settings.judge_model),
                       rubrics=list(_active_rubrics(db).values()))
 
@@ -413,6 +495,7 @@ def create_app(settings: Settings, client_factory: Callable[[], ChatClient] | No
         reports = [analytics.build_task_report(db, t, run) for t in TASK_TYPES]
         runs = db.scalars(select(JudgeRun).where(JudgeRun.done_calls > 0).order_by(JudgeRun.id.desc())).all()
         return render(request, "analytics.html", user, reports=reports, run=run, runs=runs,
+                      n_items=sum(item_counts(db).values()),
                       thresholds={"gap": analytics.MAX_KAPPA_GAP, "stability": analytics.MIN_STABILITY,
                                   "alpha": analytics.BIAS_ALPHA})
 
@@ -455,6 +538,34 @@ def create_app(settings: Settings, client_factory: Callable[[], ChatClient] | No
                              db.execute(q).all())
 
     return app
+
+
+MAX_SCALE = 10
+
+
+def _rubric_errors(form: dict) -> dict[str, str]:
+    """Field name -> message for everything wrong with a rubric form. Empty when it can be saved."""
+    errors = {}
+    if not form["name"]:
+        errors["name"] = "Give the rubric a name."
+    elif len(form["name"]) > 200:
+        errors["name"] = "Keep the name under 200 characters."
+    lo, hi = form["scale_min"], form["scale_max"]
+    if not (lo.isdigit() and hi.isdigit()):
+        errors["scale"] = "The lowest and highest score must be whole numbers."
+    elif not 0 <= int(lo) < int(hi) <= MAX_SCALE:
+        errors["scale"] = f"The lowest score must be below the highest, both from 0 to {MAX_SCALE}."
+    if not form["criteria"]:
+        errors["criteria"] = "Describe what each score means. Graders and the judge both read this."
+    elif len(form["criteria"]) > 5000:
+        errors["criteria"] = "Keep the criteria under 5,000 characters."
+    if not form["judge_prompt"]:
+        errors["judge_prompt"] = "The judge prompt template is empty."
+    else:
+        problem = check_template(form["judge_prompt"])
+        if problem:
+            errors["judge_prompt"] = problem
+    return errors
 
 
 def _validate_new_user(db: Session, username: str, password: str) -> str | None:

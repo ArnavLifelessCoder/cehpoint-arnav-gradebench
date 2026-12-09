@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 from scipy import stats as sps
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from . import stats
@@ -81,10 +81,12 @@ class TaskReport:
     probes: list[dict] = field(default_factory=list)
     verdict: str = "not enough data"
     verdict_reasons: list[str] = field(default_factory=list)
+    rubric_version: int | None = None
+    other_version_calls: int = 0  # judge calls in this run made with another rubric version, left out
 
 
 def load_rows(db: Session, task_type: str, run_id: int | None, rubric_id: int | None = None) -> list[ItemRow]:
-    """Human grades are limited to rubric_id when given, so grades from an older rubric version are not mixed in."""
+    """Human and judge grades are limited to rubric_id when given, so grades from another rubric version are not mixed in."""
     items = db.scalars(select(Item).where(Item.task_type == task_type).order_by(Item.id)).all()
     rows = {i.id: ItemRow(i, {}, {}, []) for i in items}
     q = (select(HumanGrade, User.username).join(User, HumanGrade.grader_id == User.id)
@@ -98,6 +100,8 @@ def load_rows(db: Session, task_type: str, run_id: int | None, rubric_id: int | 
     if run_id is not None:
         q = (select(JudgeGrade).join(Item, JudgeGrade.item_id == Item.id)
              .where(JudgeGrade.run_id == run_id, Item.task_type == task_type))
+        if rubric_id is not None:
+            q = q.where(JudgeGrade.rubric_id == rubric_id)
         for g in db.scalars(q):
             rows[g.item_id].judge_calls.append(g)
     return list(rows.values())
@@ -123,7 +127,12 @@ def build_task_report(db: Session, task_type: str, run: JudgeRun | None) -> Task
     rubric = db.scalar(select(Rubric).where(Rubric.task_type == task_type, Rubric.is_active))
     labels = list(range(rubric.scale_min, rubric.scale_max + 1)) if rubric else [1, 2, 3, 4, 5]
     rows = load_rows(db, task_type, run.id if run else None, rubric.id if rubric else None)
-    rep = TaskReport(task_type=task_type, labels=labels, n_items=len(rows))
+    rep = TaskReport(task_type=task_type, labels=labels, n_items=len(rows),
+                     rubric_version=rubric.version if rubric else None)
+    if run and rubric:
+        rep.other_version_calls = db.scalar(
+            select(func.count()).select_from(JudgeGrade).join(Item, JudgeGrade.item_id == Item.id)
+            .where(JudgeGrade.run_id == run.id, Item.task_type == task_type, JudgeGrade.rubric_id != rubric.id))
     graders = sorted({u for r in rows for u in r.human})
     rep.n_human_graded = sum(1 for r in rows if r.human)
     rep.n_overlap = sum(1 for r in rows if len(r.human) >= 2)
@@ -248,9 +257,10 @@ def _decide(rep: TaskReport) -> None:
 
 def disagreements(db: Session, task_type: str | None, run_id: int, limit: int = 50) -> list[dict]:
     task_types = [task_type] if task_type else [t for (t,) in db.execute(select(Item.task_type).distinct())]
+    active = {r.task_type: r.id for r in db.scalars(select(Rubric).where(Rubric.is_active))}
     out = []
     for t in task_types:
-        for r in load_rows(db, t, run_id):
+        for r in load_rows(db, t, run_id, active.get(t)):
             if r.human and r.judge_median is not None:
                 out.append({"row": r, "gap": r.judge_median - r.human_mean})
     out.sort(key=lambda d: abs(d["gap"]), reverse=True)

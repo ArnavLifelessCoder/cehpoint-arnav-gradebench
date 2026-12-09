@@ -60,6 +60,8 @@ def check_template(template: str) -> str | None:
                              criteria="x", scale_min=1, scale_max=5, order="ref_first")
     except TemplateError as exc:
         return f"Template error: {exc}"
+    except Exception as exc:  # noqa: BLE001 - admin-written templates can fail in any way, e.g. {{ 1 / 0 }}
+        return f"Template error: {type(exc).__name__}: {exc}"
     if "Candidate answer" not in text or "Reference answer" not in text:
         return "The template must include {{ answers }} so the judge sees both answers."
     return None

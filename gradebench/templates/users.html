@@ -10,6 +10,8 @@
   {% endfor %}
 </table>
 
+{% if progress | length < 2 %}<div class="notice warn">You are the only account. Add at least one grader below: agreement is measured between two or more people grading the same items.</div>{% endif %}
+
 <h2>Add an account</h2>
 {% if error %}<div class="notice error">{{ error }}</div>{% endif %}
 <form class="panel inline" method="post" action="/users">

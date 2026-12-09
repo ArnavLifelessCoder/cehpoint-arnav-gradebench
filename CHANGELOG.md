@@ -3,6 +3,9 @@
 ## Unreleased
 
 ### Added
+- Rubrics page for admins: edit the criteria, score range and judge prompt of each task type. Every save makes a new version, problems are shown next to each field, and editing waits while a judge run is in progress.
+- Grading page shows "Item N of M" for your own queue, a Back link to the item you graded before, and a short help line until your first grade.
+- Every admin page says what to do next when there are no items, no other graders or no judge runs.
 - Assignments page for admins: choose graders and how many items per task type they all share (default 30); the rest are split between them, balanced by task type and quality tier. Grading queues and progress count only a grader's own items. Assigning again never deletes grades.
 - Dataset collector `python -m scripts.dataset.collect`: gathers law questions from Law Stack Exchange, tax questions from the IRS FAQ pages and support requests from the Bitext dataset, with source links, licences and a note of every edit. Downloads are cached so reruns give identical files.
 - Collected question and reference answer pools in `scripts/dataset/raw/` (100 selected per task type plus spares).
@@ -14,6 +17,9 @@
 - `generate --redo SOURCE_ID` makes one answer again even if it is cached.
 
 ### Fixed
+- Analytics and the disagreement list no longer compare judge scores made with an older rubric version against human grades made with the current one.
+- A judge prompt template that fails with an ordinary Python error, such as dividing by zero, is reported as a template error instead of crashing.
+- Unknown addresses show the normal error page instead of raw JSON.
 - Grading progress counts only grades under the active rubric, matching the grading queue.
 - The top bar wraps on narrow screens instead of scrolling sideways.
 - IRS tax references no longer end with "Subcategory" and "Category" labels.

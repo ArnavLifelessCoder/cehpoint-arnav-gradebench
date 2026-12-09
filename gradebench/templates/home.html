@@ -42,6 +42,6 @@
 <h2>Recent judge runs</h2>
 {% if runs %}
 {% include "_runs_table.html" %}
-{% else %}<p class="muted">No judge runs yet.</p>{% endif %}
+{% else %}<p class="muted">No judge runs yet. {% if not judge_configured %}Configure the judge first (see above).{% elif total == 0 %}Import items first.{% else %}<a href="/judge">Start one on the Judge page</a>.{% endif %}</p>{% endif %}
 {% endif %}
 {% endblock %}

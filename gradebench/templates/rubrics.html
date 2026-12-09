@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Rubrics{% endblock %}
+{% block content %}
+<h1>Rubrics</h1>
+<p class="muted">Each task type has one active rubric. Graders see its criteria and the judge gets them in its prompt. Editing makes a new version; earlier versions and their grades are kept.</p>
+<table>
+  <tr><th>Task type</th><th>Active rubric</th><th class="num">Version</th><th class="num">Scale</th><th class="num">Human grades</th><th class="num">Judge calls</th><th></th></tr>
+  {% for t in tasks %}
+  {% set active = (t.versions | selectattr("rubric.is_active") | list | first) if t.versions else none %}
+  <tr>
+    <td>{{ t.task }}</td>
+    {% if active %}
+    <td>{{ active.rubric.name }}</td><td class="num">{{ active.rubric.version }}</td>
+    <td class="num">{{ active.rubric.scale_min }} to {{ active.rubric.scale_max }}</td>
+    <td class="num">{{ active.human }}</td><td class="num">{{ active.judge }}</td>
+    <td><a href="/rubrics/{{ t.task }}">Edit</a></td>
+    {% else %}
+    <td colspan="5"><span class="notice warn small" style="display:inline-block;margin:0">No active rubric. Nobody can grade {{ t.task }} items until you add one.</span></td>
+    <td><a href="/rubrics/{{ t.task }}">Add</a></td>
+    {% endif %}
+  </tr>
+  {% endfor %}
+</table>
+<p class="small muted">Counts are for the active version only.</p>
+{% endblock %}

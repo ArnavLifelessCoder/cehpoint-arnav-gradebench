@@ -1,10 +1,15 @@
 {% extends "base.html" %}
 {% block title %}Grade{% endblock %}
 {% block content %}
+{% if first_time %}
+<div class="notice ok small">Read the question and the reference answer, then score the answer to grade using the rubric on the right. Judge whether it is right and useful, not how long it is. Not sure? Skip it and come back later.</div>
+{% endif %}
 <div class="inline" style="justify-content:space-between;margin-bottom:12px">
   <div>
     <span class="badge">{{ item.task_type }}</span>
-    <span class="muted small">Item {{ item.external_id }}</span>
+    <strong>{% if mine %}Graded earlier{% elif in_queue %}Item {{ done + 1 }} of {{ total }}{% else %}Not in your queue{% endif %}</strong>
+    <span class="muted small">{{ item.external_id }}</span>
+    {% if back %}<a class="small" href="/grade/{{ back }}{{ '?task=' ~ task if task }}" style="margin-left:8px" title="The item you graded before this one">Back</a>{% endif %}
   </div>
   <div class="small muted" style="min-width:260px">
     {{ done }} of {{ total }} graded{% if task %} in {{ task }}{% endif %}

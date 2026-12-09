@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ task | capitalize }} rubric{% endblock %}
+{% block content %}
+<p class="small"><a href="/rubrics">All rubrics</a></p>
+<h1>{{ task | capitalize }} rubric{% if active %} <span class="badge">version {{ active.rubric.version }}</span>{% endif %}</h1>
+
+{% set next_version = (versions | map(attribute="rubric.version") | max) + 1 if versions else 1 %}
+<div class="notice warn">
+  Saving makes version {{ next_version }} the active rubric for {{ task }}.
+  {% if active and (active.human or active.judge) %}
+  Version {{ active.rubric.version }} has {{ active.human }} human grade{{ "s" if active.human != 1 }} and {{ active.judge }} judge call{{ "s" if active.judge != 1 }}. They are kept, but new grades will not be mixed with them in analytics: graders start the {{ task }} items again and the judge needs a new run.
+  {% else %}
+  Nothing has been graded with the current version yet, so no work is set aside.
+  {% endif %}
+</div>
+{% if busy %}<div class="notice error">A judge run is in progress. You can edit the rubric once it finishes or after you <a href="/judge">cancel it</a>.</div>{% endif %}
+{% if errors and errors.form %}<div class="notice error">{{ errors.form }}</div>{% endif %}
+{% if errors and not errors.form %}<div class="notice error">Nothing was saved. Fix the fields marked below.</div>{% endif %}
+
+<form class="panel" method="post" action="/rubrics/{{ task }}">
+  <label for="name">Name</label>
+  <input type="text" id="name" name="name" value="{{ form.name }}" maxlength="200" required>
+  {% if errors and errors.name %}<div class="field-error">{{ errors.name }}</div>{% endif %}
+
+  <div class="inline" style="margin-top:12px">
+    <div><label for="scale_min">Lowest score</label><input type="number" id="scale_min" name="scale_min" value="{{ form.scale_min }}" min="0" max="10" style="width:110px" required></div>
+    <div><label for="scale_max">Highest score</label><input type="number" id="scale_max" name="scale_max" value="{{ form.scale_max }}" min="1" max="10" style="width:110px" required></div>
+  </div>
+  {% if errors and errors.scale %}<div class="field-error">{{ errors.scale }}</div>{% endif %}
+
+  <label for="criteria">Criteria</label>
+  <p class="small muted" style="margin-top:0">What each score means. Graders see this next to every answer, and the judge gets it in its prompt.</p>
+  <textarea id="criteria" name="criteria" rows="8" required>{{ form.criteria }}</textarea>
+  {% if errors and errors.criteria %}<div class="field-error">{{ errors.criteria }}</div>{% endif %}
+
+  <label for="judge_prompt">Judge prompt template</label>
+  <p class="small muted" style="margin-top:0">Placeholders: <code>{{ "{{ question }}" }}</code>, <code>{{ "{{ answers }}" }}</code> (the reference and candidate answers, in the order the run asks for), <code>{{ "{{ criteria }}" }}</code>, <code>{{ "{{ scale_min }}" }}</code> and <code>{{ "{{ scale_max }}" }}</code>. <code>{{ "{{ answers }}" }}</code> is required. Ask for JSON with a <code>rationale</code> and a <code>score</code>.</p>
+  <textarea id="judge_prompt" name="judge_prompt" rows="16" class="mono" required>{{ form.judge_prompt }}</textarea>
+  {% if errors and errors.judge_prompt %}<div class="field-error">{{ errors.judge_prompt }}</div>{% endif %}
+
+  <p style="margin-bottom:0"><button type="submit" {% if busy %}disabled{% endif %}>Save as version {{ next_version }}</button>
+    <a class="button secondary" href="/rubrics">Cancel</a></p>
+</form>
+
+{% if versions | length > 1 %}
+<h2>Version history</h2>
+<table>
+  <tr><th class="num">Version</th><th>Name</th><th class="num">Scale</th><th class="num">Human grades</th><th class="num">Judge calls</th><th></th></tr>
+  {% for v in versions %}
+  <tr><td class="num">{{ v.rubric.version }}</td><td>{{ v.rubric.name }}</td><td class="num">{{ v.rubric.scale_min }} to {{ v.rubric.scale_max }}</td>
+      <td class="num">{{ v.human }}</td><td class="num">{{ v.judge }}</td><td>{% if v.rubric.is_active %}<span class="badge done">active</span>{% endif %}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

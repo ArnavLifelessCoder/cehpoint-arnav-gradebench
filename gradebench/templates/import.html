@@ -16,6 +16,8 @@
 </div>
 {% endif %}
 
+{% set n_items = counts.values() | sum %}
+<p class="muted">{% if n_items %}The database has {{ n_items }} items: {% for t in task_types %}{{ t }} {{ counts[t] }}{% if not loop.last %}, {% endif %}{% endfor %}.{% else %}The database has no items yet. Upload a CSV or JSON file to start.{% endif %}</p>
 <div class="panel">
   <form method="post" action="/import" enctype="multipart/form-data" class="inline">
     <div style="flex:1"><label for="file">CSV or JSON file (up to 10 MB)</label><input type="file" id="file" name="file" accept=".csv,.json" required></div>

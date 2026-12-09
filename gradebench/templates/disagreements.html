@@ -13,7 +13,7 @@
 {% if not run %}
   <div class="notice warn">No judge run has results yet. <a href="/judge">Start a judge run</a>.</div>
 {% elif not rows %}
-  <p class="muted">No item has both a human grade and a judge score yet{{ " for " ~ task if task }}.</p>
+  <p class="muted">No item has both a human grade and a judge score yet{{ " for " ~ task if task }}. <a href="/grade{{ '?task=' ~ task if task }}">Grade some items</a>{% if run.status in ("queued", "running") %}, or wait for <a href="/judge/{{ run.id }}">run #{{ run.id }}</a> to finish{% endif %}.</p>
 {% else %}
 <p class="small muted">Run #{{ run.id }} ({{ run.model }}). Sorted by the absolute difference between the judge's median score and the mean human score. Top {{ rows | length }} shown.</p>
 {% for d in rows %}{% set r = d.row %}

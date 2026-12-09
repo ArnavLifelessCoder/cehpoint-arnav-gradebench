@@ -73,3 +73,6 @@ kbd { font: 12px ui-monospace, monospace; border: 1px solid var(--line); border-
 .confusion td.diag { font-weight: 700; }
 .rationale { white-space: pre-wrap; font-size: 13px; }
 label.check { display: inline-flex; gap: 6px; align-items: center; font-weight: 400; margin: 0 12px 0 0; }
+.field-error { color: var(--bad); font-size: 13px; margin-top: 4px; }
+textarea.mono { font: 13px/1.45 ui-monospace, Consolas, monospace; }
+button:disabled { opacity: .5; cursor: not-allowed; }

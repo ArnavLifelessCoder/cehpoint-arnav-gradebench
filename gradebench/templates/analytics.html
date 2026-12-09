@@ -10,7 +10,8 @@
     </select></div>
   <noscript><button type="submit">Show</button></noscript>
 </form>
-{% if not run %}<div class="notice warn">No judge run has results yet. Human-human agreement is shown below; <a href="/judge">start a judge run</a> to compare.</div>{% endif %}
+{% if n_items == 0 %}<div class="notice warn">There are no items yet. <a href="/import">Import a dataset</a>, then grade items and run the judge.</div>
+{% elif not run %}<div class="notice warn">No judge run has results yet. Human-human agreement is shown below; <a href="/judge">start a judge run</a> to compare.</div>{% endif %}
 
 <p class="small muted">Scores are ordinal, so kappa is quadratic weighted. The judge "can replace humans" on a task when the upper end of the 95% CI of (human-human kappa minus judge-human kappa) is below {{ thresholds.gap }}, the judge gives the same score on every call for at least {{ (thresholds.stability * 100) | int }}% of items, and no bias check is significant (p &lt; {{ thresholds.alpha }} after Holm correction).</p>
 
@@ -19,6 +20,7 @@
 <div class="panel">
   <h2 style="margin-top:0">{{ rep.task_type | capitalize }} <span class="badge {{ vclass }}">{{ rep.verdict }}</span></h2>
   <ul class="small">{% for r in rep.verdict_reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+  {% if rep.other_version_calls %}<div class="notice warn small">{{ rep.other_version_calls }} judge call{{ "s" if rep.other_version_calls != 1 }} in this run used another version of the {{ rep.task_type }} rubric and {{ "are" if rep.other_version_calls != 1 else "is" }} left out. Start a new judge run to compare against rubric version {{ rep.rubric_version }}.</div>{% endif %}
   {% if rep.n_human_graded == 0 and rep.n_judged == 0 %}
   <p class="muted" style="margin-bottom:0">No {{ rep.task_type }} item has a human grade or a judge score yet. <a href="/grade?task={{ rep.task_type }}">Grade {{ rep.task_type }} items</a>.</p>
   {% else %}

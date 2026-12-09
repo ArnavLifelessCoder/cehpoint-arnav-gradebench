@@ -8,6 +8,8 @@
   <code>JUDGE_BASE_URL</code> (an OpenAI-compatible endpoint), <code>JUDGE_MODEL</code>, and <code>JUDGE_API_KEY</code> if the provider needs one.
   The README lists working values for Gemini, Groq, OpenRouter and Ollama.
 </div>
+{% elif n_items == 0 %}
+<div class="notice warn">There are no items to judge yet. <a href="/import">Import a dataset</a> first.</div>
 {% else %}
 <div class="panel">
   <p style="margin-top:0">Model <strong>{{ settings.judge_model }}</strong> at <code>{{ settings.judge_base_url }}</code>, at most {{ settings.judge_rpm }} requests per minute.</p>
@@ -24,9 +26,10 @@
 {% endif %}
 
 <h2>Runs</h2>
-{% if runs %}{% include "_runs_table.html" %}{% else %}<p class="muted">No runs yet.</p>{% endif %}
+{% if runs %}{% include "_runs_table.html" %}{% else %}<p class="muted">No runs yet.{% if configured and n_items %} Start one with the form above.{% endif %}</p>{% endif %}
 
 <h2>Rubrics</h2>
+<p class="small muted">The judge uses the active rubric of each task type. <a href="/rubrics">Edit rubrics</a>.</p>
 {% for r in rubrics %}
 <details class="panel"><summary><strong>{{ r.task_type }}</strong>: {{ r.name }} (version {{ r.version }}, {{ r.scale_min }}–{{ r.scale_max }})</summary>
   <h3>Criteria</h3><div class="rubric">{{ r.criteria }}</div>
