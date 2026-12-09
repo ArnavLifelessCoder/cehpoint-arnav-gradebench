@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Assignments page for admins: choose graders and how many items per task type they all share (default 30); the rest are split between them, balanced by task type and quality tier. Grading queues and progress count only a grader's own items. Assigning again never deletes grades.
 - Dataset collector `python -m scripts.dataset.collect`: gathers law questions from Law Stack Exchange, tax questions from the IRS FAQ pages and support requests from the Bitext dataset, with source links, licences and a note of every edit. Downloads are cached so reruns give identical files.
 - Collected question and reference answer pools in `scripts/dataset/raw/` (100 selected per task type plus spares).
 - Candidate answer generator `python -m scripts.dataset.generate`: a seeded plan gives every item a quality tier (strong, partial, subtly wrong, poor), a length and a writer (two model families plus the author). Replies are checked, retried when unusable and cached so a stopped run resumes. Settings `GEN_A_*` and `GEN_B_*` in `.env.example`.
@@ -13,6 +14,8 @@
 - `generate --redo SOURCE_ID` makes one answer again even if it is cached.
 
 ### Fixed
+- Grading progress counts only grades under the active rubric, matching the grading queue.
+- The top bar wraps on narrow screens instead of scrolling sideways.
 - IRS tax references no longer end with "Subcategory" and "Category" labels.
 - A cached generated answer is made again when its question or reference text has changed.
 - Stricter generator wording for partial, subtly wrong and refusal answers, after the spot check found answers that missed their tier.

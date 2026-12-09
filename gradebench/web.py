@@ -19,14 +19,14 @@ from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import __version__, analytics
+from . import __version__, analytics, assignments
 from .auth import LoginRequired, admin_user, current_user, hash_password, verify_password
 from .config import Settings
 from .db import get_session, init_engine, session_scope
 from .importer import import_items, item_counts
 from .judge.client import ChatClient
 from .judge.runner import create_run, recover_interrupted_runs, start_in_background
-from .models import TASK_TYPES, HumanGrade, Item, JudgeGrade, JudgeRun, Rubric, User
+from .models import TASK_TYPES, Assignment, HumanGrade, Item, JudgeGrade, JudgeRun, Rubric, User
 from .seed import seed_rubrics, seed_sample_items
 
 log = logging.getLogger(__name__)
@@ -150,10 +150,11 @@ def create_app(settings: Settings, client_factory: Callable[[], ChatClient] | No
 
     @app.get("/", response_class=HTMLResponse)
     def home(request: Request, user: User = Depends(current_user), db: Session = Depends(get_session)):
-        my_done = db.scalar(select(func.count()).select_from(HumanGrade).where(HumanGrade.grader_id == user.id))
-        ctx = {"counts": item_counts(db), "my_done": my_done}
+        mine = set(assignments.visible_item_ids(db, user.id))
+        ctx = {"counts": item_counts(db), "my_done": len(mine & assignments.graded_item_ids(db, user.id)),
+               "my_total": len(mine), "assigned": assignments.has_assignments(db)}
         if user.is_admin:
-            ctx["progress"] = analytics.grader_progress(db)
+            ctx["progress"] = assignments.progress(db)
             ctx["runs"] = db.scalars(select(JudgeRun).order_by(JudgeRun.id.desc()).limit(5)).all()
             ctx["judge_configured"] = bool(settings.judge_base_url and settings.judge_model)
         return render(request, "home.html", user, **ctx)
@@ -182,15 +183,18 @@ def create_app(settings: Settings, client_factory: Callable[[], ChatClient] | No
     def _active_rubrics(db: Session) -> dict[str, Rubric]:
         return {r.task_type: r for r in db.scalars(select(Rubric).where(Rubric.is_active))}
 
+    def _check_assigned(db: Session, user: User, item: Item) -> None:
+        """Graders grade only their own items once assignments exist. Admins may open any item."""
+        if user.is_admin or not assignments.has_assignments(db):
+            return
+        if not db.scalar(select(func.count()).select_from(Assignment).where(
+                Assignment.item_id == item.id, Assignment.grader_id == user.id)):
+            raise HTTPException(403, "This item is not assigned to you. Go to Grade to get your next item.")
+
     def _next_item_id(db: Session, user: User, task: str | None, after: int | None = None) -> int | None:
         """First ungraded item in this grader's order; with `after`, start just past that item (Skip)."""
-        rubrics = _active_rubrics(db)
-        q = select(Item.id)
-        if task:
-            q = q.where(Item.task_type == task)
-        ids = db.scalars(q).all()
-        graded = set(db.scalars(select(HumanGrade.item_id).where(
-            HumanGrade.grader_id == user.id, HumanGrade.rubric_id.in_([r.id for r in rubrics.values()]))))
+        ids = assignments.visible_item_ids(db, user.id, task)
+        graded = assignments.graded_item_ids(db, user.id)
         order = grading_order(user.id, ids)
         if after in order:
             cut = order.index(after) + 1
@@ -207,7 +211,9 @@ def create_app(settings: Settings, client_factory: Callable[[], ChatClient] | No
         item_id = _next_item_id(db, user, task, after)
         if item_id is None:
             total = db.scalar(select(func.count()).select_from(Item))
-            return render(request, "grade_done.html", user, task=task, total=total)
+            mine = len(assignments.visible_item_ids(db, user.id, task))
+            return render(request, "grade_done.html", user, task=task, total=total, mine=mine,
+                          assigned=assignments.has_assignments(db))
         return RedirectResponse(f"/grade/{item_id}" + (f"?task={task}" if task else ""), status_code=303)
 
     @app.get("/grade/{item_id}", response_class=HTMLResponse)
@@ -220,16 +226,13 @@ def create_app(settings: Settings, client_factory: Callable[[], ChatClient] | No
         rubric = _active_rubrics(db).get(item.task_type)
         if rubric is None:
             raise HTTPException(409, f"There is no active rubric for '{item.task_type}'.")
+        _check_assigned(db, user, item)
         mine = db.scalar(select(HumanGrade).where(HumanGrade.item_id == item.id, HumanGrade.grader_id == user.id,
                                                   HumanGrade.rubric_id == rubric.id))
-        q = select(Item.id)
-        if task:
-            q = q.where(Item.task_type == task)
-        all_ids = db.scalars(q).all()
-        done = db.scalar(select(func.count()).select_from(HumanGrade).join(Item).where(
-            HumanGrade.grader_id == user.id, *( [Item.task_type == task] if task else [])))
+        queue = set(assignments.visible_item_ids(db, user.id, task))
+        done = len(queue & assignments.graded_item_ids(db, user.id))
         return render(request, "grade.html", user, item=item, rubric=rubric, mine=mine, task=task,
-                      done=done, total=len(all_ids), started=int(time.time()))
+                      done=done, total=len(queue), started=int(time.time()))
 
     @app.post("/grade/{item_id}")
     def grade_submit(request: Request, item_id: int, score: int = Form(...), comment: str = Form(""),
@@ -239,6 +242,7 @@ def create_app(settings: Settings, client_factory: Callable[[], ChatClient] | No
         rubric = db.get(Rubric, rubric_id)
         if item is None or rubric is None or rubric.task_type != item.task_type or not rubric.is_active:
             raise HTTPException(400, "This item or rubric changed. Reload the page and grade again.")
+        _check_assigned(db, user, item)
         if not rubric.scale_min <= score <= rubric.scale_max:
             raise HTTPException(400, f"Score must be between {rubric.scale_min} and {rubric.scale_max}.")
         seconds = int(time.time()) - started if started else None
@@ -279,18 +283,68 @@ def create_app(settings: Settings, client_factory: Callable[[], ChatClient] | No
 
     @app.get("/users", response_class=HTMLResponse)
     def users_page(request: Request, user: User = Depends(admin_user), db: Session = Depends(get_session)):
-        return render(request, "users.html", user, progress=analytics.grader_progress(db))
+        return render(request, "users.html", user, progress=assignments.progress(db))
 
     @app.post("/users")
     def users_create(request: Request, username: str = Form(...), password: str = Form(...),
                      role: str = Form("grader"), user: User = Depends(admin_user), db: Session = Depends(get_session)):
         error = _validate_new_user(db, username, password) or (None if role in ("grader", "admin") else "Unknown role.")
         if error:
-            return render(request, "users.html", user, status_code=400, progress=analytics.grader_progress(db),
+            return render(request, "users.html", user, status_code=400, progress=assignments.progress(db),
                           error=error, username=username)
         db.add(User(username=username.strip().lower(), password_hash=hash_password(password), role=role))
         flash(request, f"Created {role} '{username.strip().lower()}'.")
         return RedirectResponse("/users", status_code=303)
+
+    def _assignments_page(request: Request, user: User, db: Session, status_code: int = 200, **ctx) -> HTMLResponse:
+        counts = item_counts(db)
+        current = assignments.summary(db)
+        users = db.scalars(select(User).order_by(User.username)).all()
+        chosen = ctx.pop("chosen", None)
+        if chosen is None:
+            assigned_names = {r["username"] for r in current}
+            chosen = {u.id for u in users if not current or u.username in assigned_names}
+        overlap = ctx.pop("overlap", None) or {t: min(assignments.DEFAULT_OVERLAP, counts[t]) for t in TASK_TYPES}
+        covered = db.scalar(select(func.count(func.distinct(Assignment.item_id))))
+        return render(request, "assignments.html", user, status_code=status_code, counts=counts, current=current,
+                      users=users, chosen=chosen, overlap=overlap,
+                      unassigned=sum(counts.values()) - covered if current else 0, **ctx)
+
+    @app.get("/assignments", response_class=HTMLResponse)
+    def assignments_page(request: Request, user: User = Depends(admin_user), db: Session = Depends(get_session)):
+        return _assignments_page(request, user, db)
+
+    @app.post("/assignments")
+    async def assignments_submit(request: Request, user: User = Depends(admin_user),
+                                 db: Session = Depends(get_session)):
+        form = await request.form()
+        valid_ids = set(db.scalars(select(User.id)))
+        chosen = {int(v) for v in form.getlist("grader") if str(v).isdigit() and int(v) in valid_ids}
+        counts = item_counts(db)
+        overlap, error = {}, None
+        for t in TASK_TYPES:
+            raw = str(form.get(f"overlap_{t}", "0")).strip() or "0"
+            if not raw.isdigit() or int(raw) > counts[t]:
+                error = f"Overlap for {t} must be a whole number from 0 to {counts[t]}."
+            overlap[t] = int(raw) if raw.isdigit() else 0
+        if not chosen:
+            error = "Pick at least one grader."
+        if error:
+            return _assignments_page(request, user, db, status_code=400, error=error, chosen=chosen, overlap=overlap)
+        result = assignments.assign(db, sorted(chosen), overlap)
+        msg = (f"Assigned items to {result.graders} grader{'s' if result.graders != 1 else ''}: "
+               f"{result.overlap_items} shared by everyone, {result.split_items} split between them.")
+        if result.kept:
+            msg += f" {result.kept} items a grader had already graded stay assigned to them."
+        log.info(msg)
+        flash(request, msg)
+        return RedirectResponse("/assignments", status_code=303)
+
+    @app.post("/assignments/clear")
+    def assignments_clear(request: Request, user: User = Depends(admin_user), db: Session = Depends(get_session)):
+        n = assignments.clear(db)
+        flash(request, f"Removed {n} assignments. Every grader now sees every item. No grades were changed.")
+        return RedirectResponse("/assignments", status_code=303)
 
     @app.get("/judge", response_class=HTMLResponse)
     def judge_page(request: Request, user: User = Depends(admin_user), db: Session = Depends(get_session)):

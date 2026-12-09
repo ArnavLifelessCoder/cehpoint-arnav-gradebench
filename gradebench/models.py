@@ -90,6 +90,18 @@ class HumanGrade(Base):
     grader: Mapped[User] = relationship()
 
 
+class Assignment(Base):
+    """An item a grader is asked to grade. With no rows at all, every grader sees every item."""
+    __tablename__ = "assignments"
+    __table_args__ = (UniqueConstraint("item_id", "grader_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    item_id: Mapped[int] = mapped_column(ForeignKey("items.id"), index=True)
+    grader_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    overlap: Mapped[bool] = mapped_column(default=False)  # shared by every selected grader
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 class JudgeRun(Base):
     __tablename__ = "judge_runs"
 

@@ -11,9 +11,9 @@
   </div>
   <div class="panel">
     <div class="muted small">You have graded</div>
-    <div class="stat">{{ my_done }} <span class="muted small">of {{ total }}</span></div>
-    <div class="progress"><div style="width:{{ (100 * my_done / total) | round(1) if total else 0 }}%"></div></div>
-    <p style="margin-bottom:0">{% if total == 0 %}<span class="muted">No items yet.{% if user.is_admin %} <a href="/import">Import a dataset</a>.{% endif %}</span>{% elif my_done < total %}<a class="button" href="/grade">Continue grading</a>{% else %}<span class="muted">You have graded every item.</span>{% endif %}</p>
+    <div class="stat">{{ my_done }} <span class="muted small">of {{ my_total }}{% if assigned %} assigned to you{% endif %}</span></div>
+    <div class="progress"><div style="width:{{ (100 * my_done / my_total) | round(1) if my_total else 0 }}%"></div></div>
+    <p style="margin-bottom:0">{% if total == 0 %}<span class="muted">No items yet.{% if user.is_admin %} <a href="/import">Import a dataset</a>.{% endif %}</span>{% elif my_total == 0 %}<span class="muted">No items are assigned to you.{% if user.is_admin %} <a href="/assignments">Change assignments</a>.{% else %} Ask your admin to assign you some.{% endif %}</span>{% elif my_done < my_total %}<a class="button" href="/grade">Continue grading</a>{% else %}<span class="muted">You have graded every item{% if assigned %} assigned to you{% endif %}.</span>{% endif %}</p>
   </div>
   {% if user.is_admin %}
   <div class="panel">
@@ -36,7 +36,8 @@
       <td><div class="progress"><div style="width:{{ (100 * p.done / p.total) | round(1) if p.total else 0 }}%"></div></div></td></tr>
   {% endfor %}
 </table>
-{% if progress | length < 2 %}<p class="muted small">Agreement needs at least two human graders. <a href="/users">Add a grader</a>.</p>{% endif %}
+{% if progress | length < 2 %}<p class="muted small">Agreement needs at least two human graders. <a href="/users">Add a grader</a>.</p>
+{% elif not assigned %}<p class="muted small">Every grader sees every item. To share the work and keep a common set for agreement, <a href="/assignments">assign items</a>.</p>{% endif %}
 
 <h2>Recent judge runs</h2>
 {% if runs %}

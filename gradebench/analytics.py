@@ -5,7 +5,6 @@ import itertools
 import math
 import re
 import statistics
-from collections import defaultdict
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -256,12 +255,3 @@ def disagreements(db: Session, task_type: str | None, run_id: int, limit: int = 
                 out.append({"row": r, "gap": r.judge_median - r.human_mean})
     out.sort(key=lambda d: abs(d["gap"]), reverse=True)
     return out[:limit]
-
-
-def grader_progress(db: Session) -> list[dict]:
-    total = len(db.scalars(select(Item.id)).all())
-    counts = defaultdict(int)
-    for gid in db.scalars(select(HumanGrade.grader_id)):
-        counts[gid] += 1
-    return [{"username": u.username, "role": u.role, "done": counts[u.id], "total": total}
-            for u in db.scalars(select(User).order_by(User.username))]

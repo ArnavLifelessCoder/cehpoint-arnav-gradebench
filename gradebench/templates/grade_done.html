@@ -5,8 +5,11 @@
   {% if total == 0 %}
     <h1>Nothing to grade yet</h1>
     <p>No items have been imported. {% if user.is_admin %}<a href="/import">Import a dataset</a>.{% else %}Ask your admin to import a dataset.{% endif %}</p>
+  {% elif assigned and mine == 0 %}
+    <h1>No {{ task ~ " " if task }}items are assigned to you</h1>
+    <p>{% if user.is_admin %}<a href="/assignments">Change assignments</a> to give yourself items, or go{% else %}Ask your admin to assign you items, or go{% endif %} <a href="/">back to the overview</a>.</p>
   {% else %}
-    <h1>You have graded every {{ task ~ " " if task }}item</h1>
+    <h1>You have graded every {{ task ~ " " if task }}item{% if assigned %} assigned to you{% endif %}</h1>
     <p>Thank you. {% if task %}<a href="/grade">Grade other task types</a> or go{% else %}Go{% endif %} <a href="/">back to the overview</a>.</p>
   {% endif %}
 </div>

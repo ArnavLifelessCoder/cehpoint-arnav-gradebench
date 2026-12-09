@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Assignments{% endblock %}
+{% block content %}
+<h1>Assignments</h1>
+{% set total = counts.values() | sum %}
+
+{% if total == 0 %}
+<div class="panel"><p style="margin:0">There are no items to assign yet. <a href="/import">Import a dataset</a> first.</p></div>
+{% else %}
+
+<h2>Current assignments</h2>
+{% if current %}
+<table>
+  <tr><th>Grader</th><th>Role</th>{% for t in task_types %}<th class="num">{{ t }}</th>{% endfor %}<th class="num">Shared</th><th class="num">Graded</th></tr>
+  {% for r in current %}
+  <tr><td>{{ r.username }}</td><td>{{ r.role }}</td>{% for t in task_types %}<td class="num">{{ r.tasks[t] }}</td>{% endfor %}
+      <td class="num">{{ r.overlap }}</td><td class="num">{{ r.done }} / {{ r.total }}</td></tr>
+  {% endfor %}
+</table>
+{% if unassigned %}<div class="notice warn small" style="margin-top:12px">{{ unassigned }} item{{ "s are" if unassigned != 1 else " is" }} not assigned to anyone, for example because they were imported after the last assignment. Assign again to include them.</div>{% endif %}
+<p class="small muted">Graders not listed here see no items. Grades are kept whatever you change on this page.</p>
+<form method="post" action="/assignments/clear" style="margin-bottom:8px">
+  <button type="submit" class="secondary">Remove all assignments</button>
+  <span class="small muted">Every grader then sees every item again.</span>
+</form>
+{% else %}
+<p class="muted">No assignments yet, so every grader sees all {{ total }} items. Assign items to share the work and keep a common set for measuring agreement.</p>
+{% endif %}
+
+<h2>{{ "Assign again" if current else "Assign items" }}</h2>
+{% if error %}<div class="notice error">{{ error }}</div>{% endif %}
+<form class="panel" method="post" action="/assignments">
+  <label>Graders</label>
+  {% if users | length < 2 %}<p class="small muted" style="margin-top:0">Measuring agreement needs at least two graders. <a href="/users">Add a grader</a>.</p>{% endif %}
+  <div class="inline">
+  {% for u in users %}
+    <label class="check"><input type="checkbox" name="grader" value="{{ u.id }}" {% if u.id in chosen %}checked{% endif %}> {{ u.username }}{% if u.is_admin %} <span class="muted small">(admin)</span>{% endif %}</label>
+  {% endfor %}
+  </div>
+
+  <label>Shared items per task type</label>
+  <p class="small muted" style="margin-top:0">Every selected grader grades these. Agreement between graders is measured on them. The rest are split between the graders.</p>
+  <div class="inline">
+  {% for t in task_types %}
+    <div><label for="overlap_{{ t }}" class="small">{{ t }} (of {{ counts[t] }})</label>
+      <input type="number" id="overlap_{{ t }}" name="overlap_{{ t }}" min="0" max="{{ counts[t] }}" value="{{ overlap[t] }}" style="width:110px"></div>
+  {% endfor %}
+  </div>
+  <p style="margin-bottom:0"><button type="submit">Assign</button>
+  {% if current %}<span class="small muted">This replaces the current assignments. No grades are deleted, and items a grader has already graded stay assigned to them.</span>{% endif %}</p>
+</form>
+<p class="small muted">The split is balanced by task type and by quality tier, so each grader gets a similar mix. Graders never see the tier.</p>
+{% endif %}
+{% endblock %}

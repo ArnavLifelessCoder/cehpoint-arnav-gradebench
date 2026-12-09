@@ -13,12 +13,12 @@ h3 { font-size: 15px; margin: 18px 0 6px; }
 .muted { color: var(--muted); }
 .small { font-size: 13px; }
 
-.topbar { display: flex; align-items: center; gap: 24px; padding: 10px 20px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding: 10px 20px; background: var(--panel); border-bottom: 1px solid var(--line); }
 .brand { font-weight: 700; color: var(--text); text-decoration: none; }
-.topbar nav { display: flex; gap: 16px; flex: 1; }
+.topbar nav { display: flex; flex-wrap: wrap; gap: 4px 16px; flex: 1; }
 .topbar nav a { text-decoration: none; color: var(--text); }
 .topbar nav a:hover { color: var(--accent); }
-.logout { display: flex; gap: 10px; align-items: center; }
+.logout { display: flex; gap: 10px; align-items: center; white-space: nowrap; }
 
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px; margin-bottom: 16px; }
 .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
@@ -72,3 +72,4 @@ kbd { font: 12px ui-monospace, monospace; border: 1px solid var(--line); border-
 .confusion td { text-align: center; min-width: 36px; }
 .confusion td.diag { font-weight: 700; }
 .rationale { white-space: pre-wrap; font-size: 13px; }
+label.check { display: inline-flex; gap: 6px; align-items: center; font-weight: 400; margin: 0 12px 0 0; }
