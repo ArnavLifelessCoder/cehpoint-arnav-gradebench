@@ -54,6 +54,7 @@ class ItemIn(BaseModel):
 class ImportResult:
     created: int = 0
     updated: int = 0
+    unchanged: int = 0  # already present with exactly the same values
     skipped_graded: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
 
@@ -127,6 +128,8 @@ def import_items(db: Session, data: bytes, filename: str) -> ImportResult:
         if current is None:
             db.add(Item(**values))
             result.created += 1
+        elif all(getattr(current, k) == v for k, v in values.items()):
+            result.unchanged += 1
         elif current.id in graded_ids:
             # Changing an item after it has grades would make those grades meaningless.
             result.skipped_graded.append(incoming.external_id)

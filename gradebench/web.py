@@ -1,8 +1,6 @@
 """FastAPI app: server-rendered pages for grading, judging and analytics."""
 from __future__ import annotations
 
-import csv
-import io
 import logging
 import math
 import random
@@ -12,7 +10,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import func, select, text
@@ -20,7 +18,7 @@ from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import __version__, analytics, assignments
+from . import __version__, analytics, assignments, export
 from .auth import LoginRequired, admin_user, current_user, hash_password, verify_password
 from .config import Settings
 from .db import get_session, init_engine, session_scope
@@ -297,8 +295,8 @@ def create_app(settings: Settings, client_factory: Callable[[JudgeProfile], Chat
             log.info("Import of %s rejected with %d errors", file.filename, len(result.errors))
             return render(request, "import.html", user, status_code=400, counts=item_counts(db),
                           errors=result.errors, filename=file.filename)
-        log.info("Imported %s: %d new, %d updated, %d skipped", file.filename, result.created, result.updated,
-                 len(result.skipped_graded))
+        log.info("Imported %s: %d new, %d updated, %d unchanged, %d skipped because graded", file.filename,
+                 result.created, result.updated, result.unchanged, len(result.skipped_graded))
         return render(request, "import.html", user, counts=item_counts(db), result=result, filename=file.filename)
 
     @app.get("/users", response_class=HTMLResponse)
@@ -562,34 +560,24 @@ def create_app(settings: Settings, client_factory: Callable[[JudgeProfile], Chat
 
     # ---------- export ----------
 
-    def _csv_response(name: str, header: list[str], rows) -> StreamingResponse:  # noqa: ANN001
-        buf = io.StringIO()
-        w = csv.writer(buf)
-        w.writerow(header)
-        w.writerows(rows)
-        buf.seek(0)
-        return StreamingResponse(iter([buf.getvalue()]), media_type="text/csv",
-                                 headers={"Content-Disposition": f'attachment; filename="{name}"'})
+    def _csv_response(name: str, header: list[str], rows) -> Response:  # noqa: ANN001
+        return Response(export.to_csv(header, rows), media_type="text/csv",
+                        headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
     @app.get("/export/human_grades.csv")
     def export_human(user: User = Depends(admin_user), db: Session = Depends(get_session)):
-        q = (select(Item.external_id, Item.task_type, User.username, HumanGrade.rubric_id, HumanGrade.score,
-                    HumanGrade.comment, HumanGrade.seconds_spent, HumanGrade.created_at)
-             .join(Item, HumanGrade.item_id == Item.id).join(User, HumanGrade.grader_id == User.id)
-             .order_by(Item.external_id, User.username))
-        return _csv_response("human_grades.csv", ["external_id", "task_type", "grader", "rubric_id", "score",
-                                                  "comment", "seconds_spent", "created_at"], db.execute(q).all())
+        return _csv_response("human_grades.csv", export.HUMAN_COLUMNS, export.human_rows(db))
 
     @app.get("/export/judge_grades.csv")
     def export_judge(user: User = Depends(admin_user), db: Session = Depends(get_session)):
-        q = (select(JudgeGrade.run_id, JudgeRun.model, Item.external_id, Item.task_type, JudgeGrade.rubric_id,
-                    JudgeGrade.order, JudgeGrade.repeat_idx, JudgeGrade.score, JudgeGrade.rationale,
-                    JudgeGrade.error, JudgeGrade.latency_ms)
-             .join(Item, JudgeGrade.item_id == Item.id).join(JudgeRun, JudgeGrade.run_id == JudgeRun.id)
-             .order_by(JudgeGrade.run_id, Item.external_id, JudgeGrade.order, JudgeGrade.repeat_idx))
-        return _csv_response("judge_grades.csv", ["run_id", "model", "external_id", "task_type", "rubric_id", "order",
-                                                  "repeat", "score", "rationale", "error", "latency_ms"],
-                             db.execute(q).all())
+        return _csv_response("judge_grades.csv", export.JUDGE_COLUMNS, export.judge_rows(db))
+
+    @app.get("/export/all.zip")
+    def export_all(user: User = Depends(admin_user), db: Session = Depends(get_session)):
+        name, data = export.full_export(db)
+        log.info("Full export by %s (%d bytes)", user.username, len(data))
+        return Response(data, media_type="application/zip",
+                        headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
     return app
 

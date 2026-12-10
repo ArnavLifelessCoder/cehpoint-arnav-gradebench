@@ -3,7 +3,7 @@
   serve                    start the web app (default host 0.0.0.0, port 8000)
   create-user NAME         create a grader or admin (asks for the password)
   import FILE              import items from CSV or JSON
-  judge [--judge NAME] ... run the judge without the web UI
+  judge [--judge NAME] ... run the judge without the web UI (--resume RUN_ID to continue one)
 """
 from __future__ import annotations
 
@@ -46,6 +46,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--temperature", type=float, default=0.7)
     p.add_argument("--no-swap", action="store_true")
     p.add_argument("--judge", default="", metavar="NAME", help="judge profile (default: the first one)")
+    p.add_argument("--resume", type=int, metavar="RUN_ID", help="continue a failed or cancelled run")
     args = parser.parse_args(argv)
 
     settings = load_settings()
@@ -85,45 +86,61 @@ def main(argv: list[str] | None = None) -> int:
                 db.rollback()
                 print("Nothing was imported:", *result.errors, sep="\n  ", file=sys.stderr)
                 return 1
-        print(f"{result.created} new, {result.updated} updated, {len(result.skipped_graded)} left unchanged (already graded).")
+        print(f"{result.created} new, {result.updated} updated, {result.unchanged} already the same, "
+              f"{len(result.skipped_graded)} not changed because they already have grades.")
         return 0
 
     if args.cmd == "judge":
-        from .judge.client import ChatClient
-        from .judge.profiles import load_profiles
-        from .judge.runner import create_run, execute_run
-        from .models import JudgeRun
-        profiles = load_profiles(settings)
-        for problem in profiles.errors:
-            print(f"Judge profiles: {problem}", file=sys.stderr)
-        profile = profiles.get(args.judge) if args.judge else (profiles.profiles[0] if profiles.profiles else None)
-        if profile is None:
-            names = ", ".join(p.name for p in profiles.profiles) or "none"
-            print(f"No judge profile '{args.judge}'. Configured: {names}." if args.judge else
-                  "No judge is configured. Set JUDGE_BASE_URL and JUDGE_MODEL, or add judges.json.", file=sys.stderr)
+        return _judge(args, settings)
+    return 0
+
+
+def _judge(args, settings) -> int:  # noqa: ANN001
+    from .judge.client import ChatClient
+    from .judge.profiles import load_profiles
+    from .judge.runner import create_run, execute_run
+    from .models import JudgeRun
+    profiles = load_profiles(settings)
+    for problem in profiles.errors:
+        print(f"Judge profiles: {problem}", file=sys.stderr)
+    with session_scope() as db:
+        if db.scalar(select(JudgeRun).where(JudgeRun.status.in_(["queued", "running"]))):
+            print("Another judge run is in progress.", file=sys.stderr)
             return 1
-        with session_scope() as db:
-            if db.scalar(select(JudgeRun).where(JudgeRun.status.in_(["queued", "running"]))):
-                print("Another judge run is in progress.", file=sys.stderr)
+        if args.resume:
+            run = db.get(JudgeRun, args.resume)
+            if run is None or run.status not in ("failed", "cancelled"):
+                print(f"Run #{args.resume} does not exist or is not failed or cancelled.", file=sys.stderr)
+                return 1
+            profile = profiles.for_run(run.model, run.base_url)
+            if profile is None:
+                print(f"No judge profile uses {run.model} at {run.base_url}. Add it back to resume.", file=sys.stderr)
+                return 1
+            run.status = "queued"
+        else:
+            profile = profiles.get(args.judge) if args.judge else (profiles.profiles[0] if profiles.profiles else None)
+            if profile is None:
+                names = ", ".join(p.name for p in profiles.profiles) or "none"
+                print(f"No judge profile '{args.judge}'. Configured: {names}." if args.judge else
+                      "No judge is configured. Set JUDGE_BASE_URL and JUDGE_MODEL, or add judges.json.",
+                      file=sys.stderr)
                 return 1
             try:
-                run = create_run(db, model=profile.model, base_url=profile.base_url,
-                                 task_type=args.task, repeats=args.repeats, swap=not args.no_swap,
-                                 temperature=args.temperature)
+                run = create_run(db, model=profile.model, base_url=profile.base_url, task_type=args.task,
+                                 repeats=args.repeats, swap=not args.no_swap, temperature=args.temperature)
             except ValueError as exc:
                 print(exc, file=sys.stderr)
                 return 1
-            run_id = run.id
-        print(f"Run #{run_id} with judge '{profile.name}' ({profile.model}).")
-        execute_run(run_id, lambda: ChatClient(profile.base_url, profile.api_key(), profile.model,
-                                               rpm=profile.rpm, timeout_s=profile.timeout_s))
-        with session_scope() as db:
-            run = db.get(JudgeRun, run_id)
-            print(f"Run #{run.id}: {run.status}, {run.done_calls}/{run.total_calls} calls, {run.failed_calls} failed.")
-            if run.error:
-                print(run.error, file=sys.stderr)
-            return 0 if run.status == "done" else 1
-    return 0
+        run_id = run.id
+    print(f"Run #{run_id} with judge '{profile.name}' ({profile.model}){' resumed' if args.resume else ''}.", flush=True)
+    execute_run(run_id, lambda: ChatClient(profile.base_url, profile.api_key(), profile.model,
+                                           rpm=profile.rpm, timeout_s=profile.timeout_s))
+    with session_scope() as db:
+        run = db.get(JudgeRun, run_id)
+        print(f"Run #{run.id}: {run.status}, {run.done_calls}/{run.total_calls} calls, {run.failed_calls} failed.")
+        if run.error:
+            print(run.error, file=sys.stderr)
+        return 0 if run.status == "done" else 1
 
 
 if __name__ == "__main__":

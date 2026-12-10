@@ -11,7 +11,7 @@
 {% endif %}
 {% if result %}
 <div class="notice ok">
-  Imported {{ filename }}: {{ result.created }} new item{{ "s" if result.created != 1 }}, {{ result.updated }} updated.
+  Imported {{ filename }}: {{ result.created }} new item{{ "s" if result.created != 1 }}, {{ result.updated }} updated{% if result.unchanged %}, {{ result.unchanged }} already the same{% endif %}.
   {% if result.skipped_graded %}<br>Left unchanged because they already have grades: {{ result.skipped_graded | join(", ") }}.{% endif %}
 </div>
 {% endif %}
@@ -41,5 +41,6 @@
 
 <h2>Current items</h2>
 <p>{% for t in task_types %}{{ t }}: {{ counts[t] }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
-<p><a href="/export/human_grades.csv">Download human grades (CSV)</a> · <a href="/export/judge_grades.csv">Download judge grades (CSV)</a></p>
+<p><a class="button" href="/export/all.zip">Download everything (zip)</a></p>
+<p class="small muted">One zip with <code>items.csv</code> (can be imported again as it is), <code>human_grades.csv</code>, <code>judge_grades.csv</code> with every raw judge reply, <code>judge_runs.csv</code> and <code>rubrics.json</code> with every rubric version. No passwords or keys. Or only the grades: <a href="/export/human_grades.csv">human grades (CSV)</a> · <a href="/export/judge_grades.csv">judge grades (CSV)</a>.</p>
 {% endblock %}
