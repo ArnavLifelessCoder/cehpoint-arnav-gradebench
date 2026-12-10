@@ -7,3 +7,6 @@ dist/
 .venv/
 .claude/
 scripts/dataset/cache/
+
+# Filled-in grading sheets hold study data; keep them out of git.
+grading-sheet-*.csv
