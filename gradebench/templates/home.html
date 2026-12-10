@@ -7,7 +7,7 @@
   <div class="panel">
     <div class="muted small">Items</div>
     <div class="stat">{{ total }}</div>
-    <div class="small muted">{% for t in task_types %}{{ t }} {{ counts[t] }}{% if not loop.last %} · {% endif %}{% endfor %}</div>
+    <div class="small muted">{% for t in task_types %}{{ t | capitalize }} {{ counts[t] }}{% if not loop.last %} · {% endif %}{% endfor %}</div>
   </div>
   <div class="panel">
     <div class="muted small">You have graded</div>

@@ -11,7 +11,7 @@
 <h2>Current assignments</h2>
 {% if current %}
 <table>
-  <tr><th>Grader</th><th>Role</th>{% for t in task_types %}<th class="num">{{ t }}</th>{% endfor %}<th class="num">Shared</th><th class="num">Graded</th></tr>
+  <tr><th>Grader</th><th>Role</th>{% for t in task_types %}<th class="num">{{ t | capitalize }}</th>{% endfor %}<th class="num">Shared</th><th class="num">Graded</th></tr>
   {% for r in current %}
   <tr><td>{{ r.username }}</td><td>{{ r.role }}</td>{% for t in task_types %}<td class="num">{{ r.tasks[t] }}</td>{% endfor %}
       <td class="num">{{ r.overlap }}</td><td class="num">{{ r.done }} / {{ r.total }}</td></tr>
@@ -42,7 +42,7 @@
   <p class="small muted" style="margin-top:0">Every selected grader grades these. Agreement between graders is measured on them. The rest are split between the graders.</p>
   <div class="inline">
   {% for t in task_types %}
-    <div><label for="overlap_{{ t }}" class="small">{{ t }} (of {{ counts[t] }})</label>
+    <div><label for="overlap_{{ t }}" class="small">{{ t | capitalize }} (of {{ counts[t] }})</label>
       <input type="number" id="overlap_{{ t }}" name="overlap_{{ t }}" min="0" max="{{ counts[t] }}" value="{{ overlap[t] }}" style="width:110px"></div>
   {% endfor %}
   </div>

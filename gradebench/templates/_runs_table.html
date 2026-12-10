@@ -4,7 +4,7 @@
   <tr>
     <td><a href="/judge/{{ r.id }}">#{{ r.id }}</a></td>
     <td>{{ r.model }}</td>
-    <td>{{ r.task_type or "all" }}</td>
+    <td>{{ (r.task_type or "all") | capitalize }}</td>
     <td class="small">{{ r.repeats }} repeat{{ "s" if r.repeats != 1 }}{% if r.swap %}, swapped{% endif %}, temp {{ r.temperature }}</td>
     <td><span class="badge {{ r.status }}">{{ r.status }}</span></td>
     <td class="num">{{ r.done_calls }} / {{ r.total_calls }}</td>

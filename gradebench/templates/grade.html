@@ -6,7 +6,7 @@
 {% endif %}
 <div class="inline" style="justify-content:space-between;margin-bottom:12px">
   <div>
-    <span class="badge">{{ item.task_type }}</span>
+    <span class="badge">{{ item.task_type | capitalize }}</span>
     <strong>{% if mine %}Graded earlier{% elif in_queue %}Item {{ done + 1 }} of {{ total }}{% else %}Not in your queue{% endif %}</strong>
     <span class="muted small">{{ item.external_id }}</span>
     {% if back %}<a class="small" href="/grade/{{ back }}{{ '?task=' ~ task if task }}" style="margin-left:8px" title="The item you graded before this one">Back</a>{% endif %}

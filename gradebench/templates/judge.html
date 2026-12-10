@@ -22,7 +22,7 @@
     <div><label for="profile">Judge</label>
       <select id="profile" name="profile">{% for p in profiles.profiles %}<option value="{{ p.name }}">{{ p.name }}: {{ p.model }}</option>{% endfor %}</select></div>
     <div><label for="task_type">Items</label>
-      <select id="task_type" name="task_type"><option value="">All task types</option>{% for t in task_types %}<option value="{{ t }}">{{ t }}</option>{% endfor %}</select></div>
+      <select id="task_type" name="task_type"><option value="">All task types</option>{% for t in task_types %}<option value="{{ t }}">{{ t | capitalize }}</option>{% endfor %}</select></div>
     <div><label for="repeats">Repeats per order</label><input type="number" id="repeats" name="repeats" value="3" min="1" max="10" style="width:90px"></div>
     <div><label for="temperature">Temperature</label><input type="number" id="temperature" name="temperature" value="0.7" min="0" max="2" step="0.1" style="width:90px"></div>
     <div><label><input type="checkbox" name="swap" value="true" checked> Position swap</label></div>
@@ -50,7 +50,7 @@
 <h2>Rubrics</h2>
 <p class="small muted">The judge uses the active rubric of each task type. <a href="/rubrics">Edit rubrics</a>.</p>
 {% for r in rubrics %}
-<details class="panel"><summary><strong>{{ r.task_type }}</strong>: {{ r.name }} (version {{ r.version }}, {{ r.scale_min }}–{{ r.scale_max }})</summary>
+<details class="panel"><summary><strong>{{ r.task_type | capitalize }}</strong>: {{ r.name }} (version {{ r.version }}, {{ r.scale_min }}–{{ r.scale_max }})</summary>
   <h3>Criteria</h3><div class="rubric">{{ r.criteria }}</div>
   <h3>Judge prompt template</h3><pre class="rubric">{{ r.judge_prompt }}</pre>
 </details>

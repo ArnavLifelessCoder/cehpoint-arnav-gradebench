@@ -31,6 +31,7 @@
 - `generate --redo SOURCE_ID` makes one answer again even if it is cached.
 
 ### Fixed
+- After an update, browsers could keep the old stylesheet; its address now includes the version.
 - The Judge page no longer scrolls sideways on narrow screens.
 - Importing a file whose items are already in the database with the same values reports them as "already the same" instead of "updated" or "left unchanged because they already have grades".
 - The self-preference check matches the judge's model family exactly. Before, a short family name such as "o" counted any answer source containing that letter as the judge's own.
@@ -54,6 +55,7 @@
 - Dataset collector no longer copies Stack Exchange tag badges such as "united-states" into reference answers.
 
 ### Changed
+- The navigation marks the current page; task types are capitalised in labels; the Import page's lower section is called Export; clearer keyboard focus outlines.
 - README rewritten: Windows commands for every step, how to read the verdict, more troubleshooting, data licences.
 - Buttons say what they do, for example "Start judge run" and "Assign items".
 - Successful health checks and every judge HTTP request are no longer written to the log, so `docker compose logs` shows what matters. Judge runs log resume and cancel too.

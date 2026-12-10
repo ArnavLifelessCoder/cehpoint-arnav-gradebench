@@ -82,3 +82,5 @@ pre.prompt { white-space: pre-wrap; word-break: break-word; font: 13px/1.45 ui-m
 .example .answer { max-height: 240px; overflow: auto; }
 .table-wrap { overflow-x: auto; margin-bottom: 12px; }
 .table-wrap > table { margin-bottom: 0; }
+.topbar nav a[aria-current="page"] { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

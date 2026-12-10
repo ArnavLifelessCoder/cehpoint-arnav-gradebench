@@ -4,23 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}GradeBench{% endblock %} · GradeBench</title>
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/style.css?v={{ version }}">
 </head>
 <body>
 <header class="topbar">
   <a class="brand" href="/">GradeBench</a>
   {% if user %}
-  <nav>
-    <a href="/grade">Grade</a>
+  {% set here = request.url.path %}
+  <nav aria-label="Main">
+    <a href="/grade"{% if here == '/grade' or here.startswith('/grade/') or here == '/grading-sheet' %} aria-current="page"{% endif %}>Grade</a>
     {% if user.is_admin %}
-    <a href="/judge">Judge</a>
-    <a href="/rubrics">Rubrics</a>
-    <a href="/analytics">Analytics</a>
-    <a href="/disagreements">Disagreements</a>
-    <a href="/report">Report</a>
-    <a href="/import">Import</a>
-    <a href="/users">Graders</a>
-    <a href="/assignments">Assignments</a>
+    <a href="/judge"{% if here.startswith('/judge') %} aria-current="page"{% endif %}>Judge</a>
+    <a href="/rubrics"{% if here == '/rubrics' or here.startswith('/rubrics/') %} aria-current="page"{% endif %}>Rubrics</a>
+    <a href="/analytics"{% if here == '/analytics' or here.startswith('/analytics/') %} aria-current="page"{% endif %}>Analytics</a>
+    <a href="/disagreements"{% if here == '/disagreements' or here.startswith('/disagreements/') %} aria-current="page"{% endif %}>Disagreements</a>
+    <a href="/report"{% if here == '/report' or here.startswith('/report/') %} aria-current="page"{% endif %}>Report</a>
+    <a href="/import"{% if here == '/import' or here.startswith('/import/') %} aria-current="page"{% endif %}>Import</a>
+    <a href="/users"{% if here == '/users' or here.startswith('/users/') %} aria-current="page"{% endif %}>Graders</a>
+    <a href="/assignments"{% if here == '/assignments' or here.startswith('/assignments/') %} aria-current="page"{% endif %}>Assignments</a>
     {% endif %}
   </nav>
   <form method="post" action="/logout" class="logout">

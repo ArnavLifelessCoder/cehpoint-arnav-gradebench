@@ -8,7 +8,7 @@
   {% for t in tasks %}
   {% set active = (t.versions | selectattr("rubric.is_active") | list | first) if t.versions else none %}
   <tr>
-    <td>{{ t.task }}</td>
+    <td>{{ t.task | capitalize }}</td>
     {% if active %}
     <td>{{ active.rubric.name }}</td><td class="num">{{ active.rubric.version }}</td>
     <td class="num">{{ active.rubric.scale_min }} to {{ active.rubric.scale_max }}</td>

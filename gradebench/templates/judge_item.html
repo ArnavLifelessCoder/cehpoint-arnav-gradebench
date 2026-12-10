@@ -2,7 +2,7 @@
 {% block title %}Run #{{ run.id }}, {{ item.external_id }}{% endblock %}
 {% block content %}
 <p class="small"><a href="/disagreements?run_id={{ run.id }}&task={{ item.task_type }}">Disagreements</a> · <a href="/judge/{{ run.id }}">Run #{{ run.id }}</a></p>
-<h1>{{ item.external_id }} <span class="badge">{{ item.task_type }}</span></h1>
+<h1>{{ item.external_id }} <span class="badge">{{ item.task_type | capitalize }}</span></h1>
 <p class="muted">Judge run #{{ run.id }}: {{ run.model }}, temperature {{ run.temperature }}, rubric version {{ rubric.version }}. Every call made for this item, with the exact prompt and the judge's full reply.</p>
 
 <div class="grid">
