@@ -55,6 +55,7 @@
 - Dataset collector no longer copies Stack Exchange tag badges such as "united-states" into reference answers.
 
 ### Changed
+- Different judges can run at the same time; only the same judge is limited to one run at a time.
 - The navigation marks the current page; task types are capitalised in labels; the Import page's lower section is called Export; clearer keyboard focus outlines.
 - README rewritten: Windows commands for every step, how to read the verdict, more troubleshooting, data licences.
 - Buttons say what they do, for example "Start judge run" and "Assign items".

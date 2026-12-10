@@ -95,3 +95,50 @@ def test_run_with_a_chosen_profile_and_resume_needs_it(admin, settings, monkeypa
     assert "There is no judge profile called &#39;nobody&#39;" in r.text
     with session_scope() as db:
         assert len(db.scalars(select(JudgeRun)).all()) == 1
+
+
+def test_different_judges_may_run_at_the_same_time_but_not_the_same_judge(admin, settings, monkeypatch, capsys):
+    from gradebench import __main__ as cli
+    monkeypatch.setenv("OTHER_KEY", "secret-value")
+    _write(settings, [SECOND])
+    admin.post("/judge", data={"profile": "default", "task_type": "law", "repeats": 1})
+    with session_scope() as db:
+        first = db.scalars(select(JudgeRun)).one()
+        first.status = "running"  # as if the default judge were still working
+        first_id = first.id
+
+    # The same judge is refused, with the busy run named, in the web app and on the command line.
+    r = admin.post("/judge", data={"profile": "default", "repeats": 1}, follow_redirects=True)
+    assert f"Judge &#39;default&#39; is busy with run #{first_id}" in r.text
+    monkeypatch.setenv("GRADEBENCH_DATA_DIR", str(settings.data_dir))
+    monkeypatch.setenv("DATABASE_URL", settings.database_url)
+    monkeypatch.setenv("JUDGE_BASE_URL", settings.judge_base_url)
+    monkeypatch.setenv("JUDGE_MODEL", settings.judge_model)
+    assert cli.main(["judge", "--judge", "default", "--repeats", "1"]) == 1
+    assert f"Judge 'default' is busy with run #{first_id}" in capsys.readouterr().err
+
+    # Another judge starts and finishes while the first one is still running.
+    r = admin.post("/judge", data={"profile": "second", "task_type": "law", "repeats": 1}, follow_redirects=False)
+    second_id = int(re.search(r"/judge/(\d+)", r.headers["location"]).group(1))
+    with session_scope() as db:
+        assert db.get(JudgeRun, second_id).status == "done" and db.get(JudgeRun, first_id).status == "running"
+        assert db.get(JudgeRun, second_id).model == "llama-3.3-70b"
+
+    # A stopped run of the busy judge cannot be resumed next to it.
+    with session_scope() as db:
+        db.get(JudgeRun, second_id).status = "cancelled"
+        extra = JudgeRun(model=settings.judge_model, base_url=settings.judge_base_url, task_type="law", repeats=1,
+                         swap=False, temperature=0.0, total_calls=1, status="failed")
+        db.add(extra)
+        db.flush()
+        extra_id = extra.id
+    r = admin.post(f"/judge/{extra_id}/resume", follow_redirects=True)
+    assert f"is busy with run #{first_id}" in r.text
+    assert cli.main(["judge", "--resume", str(extra_id)]) == 1
+    with session_scope() as db:
+        assert db.get(JudgeRun, extra_id).status == "failed"
+
+    # Rubrics still cannot change while any judge is working.
+    r = admin.post("/rubrics/law", data={"name": "x", "scale_min": "1", "scale_max": "5", "criteria": "c",
+                                         "judge_prompt": "p {question} {reference} {candidate} {criteria}"})
+    assert "A judge run is in progress" in r.text

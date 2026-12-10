@@ -26,7 +26,7 @@ from .importer import import_items, item_counts
 from .judge.client import ChatClient
 from .judge.profiles import JudgeProfile, Profiles, load_profiles
 from .judge.prompts import DEFAULT_JUDGE_PROMPT, SYSTEM_PROMPT, check_template, render_prompt
-from .judge.runner import create_run, recover_interrupted_runs, start_in_background
+from .judge.runner import active_run_for, create_run, recover_interrupted_runs, start_in_background
 from .models import TASK_TYPES, Assignment, HumanGrade, Item, JudgeGrade, JudgeRun, Rubric, User
 from .seed import seed_rubrics, seed_sample_items
 
@@ -490,14 +490,15 @@ def create_app(settings: Settings, client_factory: Callable[[JudgeProfile], Chat
     def judge_start(request: Request, task_type: str = Form(""), repeats: int = Form(1), swap: bool = Form(False),
                     temperature: float = Form(0.0), profile: str = Form(""), user: User = Depends(admin_user),
                     db: Session = Depends(get_session)):
-        if db.scalar(select(func.count()).select_from(JudgeRun).where(JudgeRun.status.in_(["queued", "running"]))):
-            flash(request, "A judge run is already in progress. Wait for it to finish or cancel it.", "error")
-            return RedirectResponse("/judge", status_code=303)
         profiles = judges()
         chosen = profiles.get(profile) if profile else (profiles.profiles[0] if profiles.profiles else None)
         if chosen is None:
             flash(request, f"There is no judge profile called '{profile}'." if profile else
                   "No judge is configured.", "error")
+            return RedirectResponse("/judge", status_code=303)
+        if busy := active_run_for(db, chosen.model, chosen.base_url):
+            flash(request, f"Judge '{chosen.name}' is busy with run #{busy.id}. Wait for it to finish or cancel it. "
+                           "Other judges can run at the same time.", "error")
             return RedirectResponse("/judge", status_code=303)
         try:
             run = create_run(db, model=chosen.model, base_url=chosen.base_url,
@@ -538,6 +539,10 @@ def create_app(settings: Settings, client_factory: Callable[[JudgeProfile], Chat
         if chosen is None:
             flash(request, f"No judge profile uses {run.model} at {run.base_url} any more. Add it back to "
                            "judges.json or the JUDGE_* settings to resume this run.", "error")
+            return RedirectResponse(f"/judge/{run_id}", status_code=303)
+        if busy := active_run_for(db, run.model, run.base_url):
+            flash(request, f"Judge '{chosen.name}' is busy with run #{busy.id}. Wait for it or cancel it first.",
+                  "error")
             return RedirectResponse(f"/judge/{run_id}", status_code=303)
         run.status = "queued"
         db.commit()

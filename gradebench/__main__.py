@@ -161,15 +161,12 @@ def main(argv: list[str] | None = None) -> int:
 def _judge(args, settings) -> int:  # noqa: ANN001
     from .judge.client import ChatClient
     from .judge.profiles import load_profiles
-    from .judge.runner import create_run, execute_run
+    from .judge.runner import active_run_for, create_run, execute_run
     from .models import JudgeRun
     profiles = load_profiles(settings)
     for problem in profiles.errors:
         print(f"Judge profiles: {problem}", file=sys.stderr)
     with session_scope() as db:
-        if db.scalar(select(JudgeRun).where(JudgeRun.status.in_(["queued", "running"]))):
-            print("Another judge run is in progress.", file=sys.stderr)
-            return 1
         if args.resume:
             run = db.get(JudgeRun, args.resume)
             if run is None or run.status not in ("failed", "cancelled"):
@@ -179,6 +176,9 @@ def _judge(args, settings) -> int:  # noqa: ANN001
             if profile is None:
                 print(f"No judge profile uses {run.model} at {run.base_url}. Add it back to resume.", file=sys.stderr)
                 return 1
+            if busy := active_run_for(db, run.model, run.base_url):
+                print(f"Judge '{profile.name}' is busy with run #{busy.id}. Wait for it or cancel it.", file=sys.stderr)
+                return 1
             run.status = "queued"
         else:
             profile = profiles.get(args.judge) if args.judge else (profiles.profiles[0] if profiles.profiles else None)
@@ -187,6 +187,9 @@ def _judge(args, settings) -> int:  # noqa: ANN001
                 print(f"No judge profile '{args.judge}'. Configured: {names}." if args.judge else
                       "No judge is configured. Set JUDGE_BASE_URL and JUDGE_MODEL, or add judges.json.",
                       file=sys.stderr)
+                return 1
+            if busy := active_run_for(db, profile.model, profile.base_url):
+                print(f"Judge '{profile.name}' is busy with run #{busy.id}. Wait for it or cancel it.", file=sys.stderr)
                 return 1
             try:
                 run = create_run(db, model=profile.model, base_url=profile.base_url, task_type=args.task,

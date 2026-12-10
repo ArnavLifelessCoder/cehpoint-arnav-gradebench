@@ -24,6 +24,7 @@ def init_engine(database_url: str) -> Engine:
             cur = dbapi_conn.cursor()
             cur.execute("PRAGMA foreign_keys=ON")
             cur.execute("PRAGMA journal_mode=WAL")  # judge thread writes while graders read
+            cur.execute("PRAGMA busy_timeout=30000")  # runs of different judges may write at the same moment
             cur.close()
 
     Base.metadata.create_all(_engine)

@@ -131,6 +131,13 @@ def _judge_one(client: ChatClient, item: Item, rubric: Rubric, order: str, rep: 
     return grade
 
 
+def active_run_for(db: Session, model: str, base_url: str) -> JudgeRun | None:
+    """The queued or running run of this judge, if any. Different judges may run at the same time (each has its
+    own provider quota); the same judge may not, because two runs would share one rate limit."""
+    return db.scalar(select(JudgeRun).where(JudgeRun.status.in_(["queued", "running"]), JudgeRun.model == model,
+                                            JudgeRun.base_url == base_url))
+
+
 def recover_interrupted_runs(db: Session) -> int:
     """At server start no run can really be running, so mark leftovers as failed and resumable."""
     runs = db.scalars(select(JudgeRun).where(JudgeRun.status.in_(["queued", "running"]))).all()

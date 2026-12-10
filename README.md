@@ -107,6 +107,8 @@ docker compose up -d --force-recreate
 
 A judge run remembers its model and address, so it can only be resumed while a profile with that model and address exists. Two profiles may not share both.
 
+Different judges can run at the same time, which uses each provider's free quota in parallel. The same judge cannot run twice at once, because two runs would share one rate limit; the Judge page names the run it is busy with. Rubrics cannot be edited while any judge run is working.
+
 ## Use
 
 A typical study, start to finish:
