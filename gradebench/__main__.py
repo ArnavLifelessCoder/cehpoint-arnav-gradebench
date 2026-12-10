@@ -4,6 +4,7 @@
   create-user NAME         create a grader or admin (asks for the password)
   import FILE              import items from CSV or JSON
   judge [--judge NAME] ... run the judge without the web UI (--resume RUN_ID to continue one)
+  report --out FILE        write the study report as one HTML file
 """
 from __future__ import annotations
 
@@ -47,6 +48,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--no-swap", action="store_true")
     p.add_argument("--judge", default="", metavar="NAME", help="judge profile (default: the first one)")
     p.add_argument("--resume", type=int, metavar="RUN_ID", help="continue a failed or cancelled run")
+    p = sub.add_parser("report")
+    p.add_argument("--out", type=Path, default=Path("study_report.html"))
+    p.add_argument("--runs", default="", metavar="ID,ID", help="judge runs to include (default: latest per model)")
     args = parser.parse_args(argv)
 
     settings = load_settings()
@@ -92,6 +96,25 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "judge":
         return _judge(args, settings)
+
+    if args.cmd == "report":
+        from jinja2 import Environment, FileSystemLoader, select_autoescape
+
+        from .report import build_report, render_standalone
+        try:
+            runs = [int(x) for x in args.runs.split(",") if x.strip()]
+        except ValueError:
+            print("--runs takes run numbers separated by commas, for example 1,2.", file=sys.stderr)
+            return 1
+        env = Environment(loader=FileSystemLoader(Path(__file__).parent / "templates"),
+                          autoescape=select_autoescape(["html"]))
+        with session_scope() as db:
+            r = build_report(db, settings, runs or None)
+            args.out.write_text(render_standalone(env, r), encoding="utf-8")
+            used = ", ".join(f"#{c.run.id} {c.run.model}" for c in r["columns"]) or "none"
+        print(f"Wrote {args.out} (judge runs: {used}; author's notes: "
+              f"{r['notes_file'] if r['notes_exist'] else 'not written yet'}).")
+        return 0
     return 0
 
 

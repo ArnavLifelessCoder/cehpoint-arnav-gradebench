@@ -85,11 +85,26 @@ A run remembers its model and address, so a run can only be resumed while a prof
    **Rubrics** (optional): Rubrics page. Each save makes a new version. Grades made with an older version are kept but never mixed into analytics for the new one, so graders start that task type again and the judge needs a new run.
 5. **Run the judge**: Judge page. Choose the judge profile, repeats, temperature and position swap. Runs can be cancelled and resumed.
 6. **Read the results**: Analytics shows agreement per task type with a verdict. Pick a second run under "Compare with" to see two judges side by side on the items both scored, including each judge's self-preference on answers from its own model family. Disagreements lists the items where the judge and humans differ most, with both sides' reasoning; filter by direction or to items where the humans agree, and open any item to see the exact prompts and the judge's raw replies.
-7. **Export**: Import page. "Download everything" gives one zip with the items (importable again as they are), all human and judge grades with the judge's raw replies, the judge runs and every rubric version. The two grade CSVs are also there on their own.
+7. **Study report**: Report page. All nine sections of the study, built from the data: summary of verdicts per judge, data, method, results per task type with confidence intervals, bias checks in plain words, the worst disagreements, a check by intended quality tier, limitations and the recommendation. Tick the judge runs to include (by default each model's latest finished run). "Download report" saves one HTML file that opens anywhere. The limitations and the recommendation also need your own words: download the notes template from the Report page, fill it in, and save it as `report_notes.md` in the data folder. The report shows your text marked as yours and never types a number for you. From the command line: `python -m gradebench report --out study_report.html`.
+8. **Export**: Import page. "Download everything" gives one zip with the items (importable again as they are), all human and judge grades with the judge's raw replies, the judge runs and every rubric version. The two grade CSVs are also there on their own.
 
 Command-line equivalents: `python -m gradebench create-user NAME [--admin]`, `python -m gradebench import FILE`, `python -m gradebench judge --judge NAME --repeats 3` and `python -m gradebench judge --resume RUN_ID` to continue a stopped run. In Docker, put `docker compose exec gradebench` in front.
 
 How the verdict is reached and why: see [DESIGN.md](DESIGN.md).
+
+### The study report with Docker
+
+The data folder is the `gradebench-data` volume, so copy your notes in and the report out:
+
+```powershell
+docker compose cp report_notes.md gradebench:/data/report_notes.md
+```
+```powershell
+docker compose exec gradebench python -m gradebench report --out /data/study_report.html
+```
+```powershell
+docker compose cp gradebench:/data/study_report.html study_report.html
+```
 
 ## Check that it is healthy
 

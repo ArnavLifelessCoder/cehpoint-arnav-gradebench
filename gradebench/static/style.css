@@ -77,3 +77,8 @@ label.check { display: inline-flex; gap: 6px; align-items: center; font-weight: 
 textarea.mono { font: 13px/1.45 ui-monospace, Consolas, monospace; }
 button:disabled { opacity: .5; cursor: not-allowed; }
 pre.prompt { white-space: pre-wrap; word-break: break-word; font: 13px/1.45 ui-monospace, Consolas, monospace; background: #fbfbfa; border: 1px solid var(--line); border-radius: 6px; padding: 12px; margin: 8px 0 0; }
+.author-text { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin: 10px 0; }
+.author-label { margin: 0 0 4px; }
+.example .answer { max-height: 240px; overflow: auto; }
+.table-wrap { overflow-x: auto; margin-bottom: 12px; }
+.table-wrap > table { margin-bottom: 0; }

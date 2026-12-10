@@ -9,7 +9,7 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import __version__, analytics, assignments, export
+from . import __version__, analytics, assignments, export, report, stats
 from .auth import LoginRequired, admin_user, current_user, hash_password, verify_password
 from .config import Settings
 from .db import get_session, init_engine, session_scope
@@ -514,7 +514,8 @@ def create_app(settings: Settings, client_factory: Callable[[JudgeProfile], Chat
                       comparison=comparison,
                       n_items=sum(item_counts(db).values()),
                       thresholds={"gap": analytics.MAX_KAPPA_GAP, "stability": analytics.MIN_STABILITY,
-                                  "alpha": analytics.BIAS_ALPHA, "probe_group": analytics.MIN_PROBE_GROUP})
+                                  "alpha": analytics.BIAS_ALPHA, "probe_group": analytics.MIN_PROBE_GROUP,
+                                  "n_boot": stats.N_BOOT})
 
     @app.get("/disagreements", response_class=HTMLResponse)
     def disagreements_page(request: Request, run_id: int | None = None, task: str | None = None,
@@ -557,6 +558,36 @@ def create_app(settings: Settings, client_factory: Callable[[JudgeProfile], Chat
                             .order_by(User.username)).all()
         return render(request, "judge_item.html", user, run=run, item=item, calls=calls, prompts=prompts,
                       rubric=rubric, humans=humans, system_prompt=SYSTEM_PROMPT)
+
+    # ---------- study report ----------
+
+    def _report_runs(db: Session, runs: list[int]) -> tuple[list[JudgeRun], list[int]]:
+        all_runs = db.scalars(select(JudgeRun).where(JudgeRun.done_calls > 0).order_by(JudgeRun.id)).all()
+        chosen = [r.id for r in report.report_runs(db, runs or None)]
+        return all_runs, chosen
+
+    @app.get("/report", response_class=HTMLResponse)
+    def report_page(request: Request, runs: list[int] = Query(default=[]), user: User = Depends(admin_user),
+                    db: Session = Depends(get_session)):
+        all_runs, chosen = _report_runs(db, runs)
+        r = report.build_report(db, settings, chosen)
+        query = ("?" + "&".join(f"runs={i}" for i in chosen)) if runs else ""
+        return render(request, "report.html", user, r=r, all_runs=all_runs, chosen_ids=chosen, query=query,
+                      notes_file=r["notes_file"], notes_exist=r["notes_exist"])
+
+    @app.get("/report/download")
+    def report_download(runs: list[int] = Query(default=[]), user: User = Depends(admin_user),
+                        db: Session = Depends(get_session)):
+        _, chosen = _report_runs(db, runs)
+        page = report.render_standalone(templates.env, report.build_report(db, settings, chosen))
+        log.info("Study report downloaded by %s (runs %s)", user.username, chosen)
+        return Response(page, media_type="text/html; charset=utf-8",
+                        headers={"Content-Disposition": 'attachment; filename="study_report.html"'})
+
+    @app.get("/report/notes-template")
+    def report_notes_template(user: User = Depends(admin_user)):
+        return Response(report.NOTES_TEMPLATE, media_type="text/markdown; charset=utf-8",
+                        headers={"Content-Disposition": 'attachment; filename="report_notes.md"'})
 
     # ---------- export ----------
 

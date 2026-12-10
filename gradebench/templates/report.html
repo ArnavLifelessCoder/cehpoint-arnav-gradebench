@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Study report{% endblock %}
+{% block content %}
+<h1>Study report</h1>
+<div class="panel">
+  <form method="get" class="inline">
+    {% if all_runs %}
+    <div><label>Judge runs in the report</label>
+      {% for run in all_runs %}<label class="check"><input type="checkbox" name="runs" value="{{ run.id }}" {% if run.id in chosen_ids %}checked{% endif %}> #{{ run.id }} {{ run.model }} <span class="muted small">({{ run.status }}, {{ run.done_calls }} of {{ run.total_calls }} calls)</span></label>{% endfor %}
+    </div>
+    <button type="submit" class="secondary">Show</button>
+    {% endif %}
+    <a class="button" href="/report/download{{ query }}">Download report (HTML)</a>
+  </form>
+  <p class="small muted" style="margin-bottom:0">By default the report uses each judge model's latest finished run. The download is one HTML file with no outside files, so it opens anywhere.
+  {% if notes_exist %}Author's text is read from <code>{{ notes_file }}</code>.{% else %}No author's notes yet: copy <a href="/report/notes-template">the notes template</a> to <code>{{ notes_file }}</code> and write sections 8 and 9 there.{% endif %}</p>
+</div>
+{% include "report_body.html" %}
+{% endblock %}

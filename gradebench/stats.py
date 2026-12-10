@@ -89,10 +89,13 @@ def exact_agreement(a: Sequence[int], b: Sequence[int]) -> float:
     return sum(x == y for x, y in zip(a, b)) / len(a)
 
 
+N_BOOT = 2000  # bootstrap resamples for every confidence interval
+
+
 def bootstrap_ci(
     stat: Callable[[np.ndarray], float],
     n_items: int,
-    n_boot: int = 2000,
+    n_boot: int = N_BOOT,
     alpha: float = 0.05,
     seed: int = 0,
 ) -> tuple[float, float]:

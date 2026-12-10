@@ -1,0 +1,165 @@
+{% set f = r.fmt %}
+{% macro pct(x) %}{{ "n/a" if x != x else ((x * 100) | round(0) | int) ~ "%" }}{% endmacro %}
+{% macro ci(c) %}[{{ f(c[0]) }}, {{ f(c[1]) }}]{% endmacro %}
+{% macro author(section) %}
+  {% if r.notes[section] %}<div class="author-text"><p class="small muted author-label">Written by the author:</p>{{ r.notes[section] }}</div>
+  {% else %}<div class="notice warn author-missing">Not written yet. The author writes this part in <code>report_notes.md</code> ("## {{ section }}") after reading the numbers.</div>{% endif %}
+{% endmacro %}
+
+<p class="muted">GradeBench {{ r.version }} · generated {{ r.generated_at }} from the data in this installation. Every number below is computed by the app; only the parts marked "Written by the author" are typed by a person.</p>
+
+<h2 id="summary">1. Summary</h2>
+{% if not r.columns %}
+<div class="notice warn">No judge run has results yet, so there is nothing to compare with the human grades.</div>
+{% else %}
+<table>
+  <tr><th>Task type</th>{% for c in r.columns %}<th>{{ c.run.model }} <span class="muted small">(run #{{ c.run.id }})</span></th>{% endfor %}</tr>
+  {% for t in r.task_types %}
+  <tr><td><strong>{{ t }}</strong></td>
+    {% for c in r.columns %}{% set rep = c.reports[t] %}
+    <td><span class="badge {{ {'judge can replace humans': 'replace', 'use judge with spot checks': 'spot', 'keep humans': 'keep'}.get(rep.verdict, '') }}">{{ rep.verdict }}</span><br>
+      <span class="small">judge-human kappa {{ f(rep.judge_kappa) }} vs human-human {{ f(rep.human_kappa) }}; gap CI upper {{ f(rep.gap_ci[1]) }}; stability {{ pct(rep.stability) }}; {{ rep.n_overlap }} items with 2+ human grades</span></td>
+    {% endfor %}</tr>
+  {% endfor %}
+</table>
+{% endif %}
+
+<h2 id="data">2. Data</h2>
+<p>{{ r.total_items }} items: {% for t in r.task_types %}{{ r.counts[t] }} {{ t }}{{ ", " if not loop.last }}{% endfor %}. {{ r.model_written_share[0] }} of {{ r.model_written_share[1] }} candidate answers were written by language models, the rest by the author. Sources and licences are in <code>DATA_SOURCES.md</code>.</p>
+<table>
+  <tr><th>Task type</th><th>Answer writers</th><th>Intended quality tiers</th><th class="num">Shared (overlap) items assigned</th><th class="num">Items with 2+ human grades</th></tr>
+  {% for t in r.task_types %}
+  <tr><td>{{ t }}</td>
+    <td class="small">{% for s, n in r.sources[t] %}{{ s }} {{ n }}{{ ", " if not loop.last }}{% endfor %}</td>
+    <td class="small">{% for k, n in r.tiers[t] %}{{ k }} {{ n }}{{ ", " if not loop.last }}{% endfor %}</td>
+    <td class="num">{{ r.assigned_overlap.get(t, 0) }}</td>
+    <td class="num">{{ r.human_only[t].n_overlap }}</td></tr>
+  {% endfor %}
+</table>
+<h3>Who graded how many (current rubric versions)</h3>
+{% if r.graders %}
+<table>
+  <tr><th>Grader</th>{% for t in r.task_types %}<th class="num">{{ t }}</th>{% endfor %}<th class="num">Total</th></tr>
+  {% for name, per_task, total in r.graders %}
+  <tr><td>{{ name }}</td>{% for t in r.task_types %}<td class="num">{{ per_task.get(t, 0) }}</td>{% endfor %}<td class="num">{{ total }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}<p class="muted">No human grades yet.</p>{% endif %}
+
+<h2 id="method">3. Method</h2>
+<h3>Rubrics</h3>
+{% for t in r.task_types %}{% set rb = r.rubrics.get(t) %}
+{% if rb %}<details class="panel"><summary><strong>{{ t }}</strong>: {{ rb.name }}, version {{ rb.version }}, scores {{ rb.scale_min }} to {{ rb.scale_max }}</summary><pre class="prompt">{{ rb.criteria }}</pre></details>{% endif %}
+{% endfor %}
+<h3>Judges</h3>
+{% if r.columns %}
+<div class="table-wrap"><table>
+  <tr><th>Run</th><th>Model</th><th>Family</th><th>Endpoint</th><th class="num">Repeats per order</th><th>Swap</th><th class="num">Temperature</th><th class="num">Calls done / planned</th><th class="num">Failed</th><th>Status</th></tr>
+  {% for c in r.columns %}{% set run = c.run %}
+  <tr><td>#{{ run.id }}</td><td>{{ run.model }}</td><td>{{ c.family }}</td><td>{{ c.host }}</td><td class="num">{{ run.repeats }}</td><td>{{ "on" if run.swap else "off" }}</td><td class="num">{{ run.temperature }}</td><td class="num">{{ run.done_calls }} / {{ run.total_calls }}</td><td class="num">{{ run.failed_calls }}</td><td>{{ run.status }}</td></tr>
+  {% endfor %}
+</table></div>
+{% for c in r.columns if c.run.status != "done" %}<div class="notice warn">Run #{{ c.run.id }} ({{ c.run.model }}) has not finished: {{ c.run.done_calls }} of {{ c.run.total_calls }} calls. Its numbers cover only the items judged so far.</div>{% endfor %}
+{% else %}<p class="muted">No judge runs yet.</p>{% endif %}
+<h3>Decision rule</h3>
+<p>For each task type and judge: the judge <strong>can replace humans</strong> when the upper end of the 95% confidence interval of (human-human kappa minus judge-human kappa) is below {{ r.thresholds.gap }}, the judge gives the same score on every call for at least {{ pct(r.thresholds.stability) }} of items, and no bias check is significant at p &lt; {{ r.thresholds.alpha }} after Holm correction. If the gap is small enough but stability or a bias check fails, the verdict is <strong>use judge with spot checks</strong>. Otherwise <strong>keep humans</strong>. Fewer than 10 items with two or more human grades gives <strong>not enough data</strong>.</p>
+<h3>Statistics</h3>
+<ul>
+  <li>Agreement: Cohen's kappa with quadratic weights, because scores are ordinal. Human-human kappa is the mean over grader pairs; judge-human kappa is the mean over graders, comparing the judge's median score (rounded) with each grader.</li>
+  <li>Both are computed on the same items: those with two or more human grades and a judge score. Confidence intervals come from resampling items ({{ "{:,}".format(r.n_boot) }} resamples, percentile method).</li>
+  <li>Fleiss' kappa (unweighted) on items graded by every grader; Spearman correlation between the judge median and the mean human score.</li>
+  <li>Stability: share of items where every judge call gave the same score. Position flips: share of items whose median score differs between the two orders.</li>
+  <li>Bias checks: length (Spearman between answer length and judge minus human score), position (paired Wilcoxon between the two orders), self-preference (Mann-Whitney U on judge minus human score, own model family against others, at least {{ r.thresholds.probe_group }} items on each side). P-values are Holm corrected within each task type and judge.</li>
+</ul>
+
+<h2 id="results">4. Results per task type</h2>
+{% for t in r.task_types %}
+<h3>{{ t | capitalize }}</h3>
+{% if not r.columns %}<p class="muted">No judge runs yet. Human-human kappa (all items each pair shares): {% for p in r.human_only[t].human_pairs %}{{ p.a }} vs {{ p.b }} {{ f(p.kappa) }} on {{ p.n }} items{{ "; " if not loop.last }}{% else %}no two graders share items yet{% endfor %}.</p>
+{% else %}
+<table>
+  <tr><th>Measure</th>{% for c in r.columns %}<th class="num">{{ c.run.model }}</th>{% endfor %}</tr>
+  <tr><td>Items with 2+ human grades and a judge score</td>{% for c in r.columns %}<td class="num">{{ c.reports[t].n_overlap }}</td>{% endfor %}</tr>
+  <tr><td>Human-human kappa, 95% CI</td>{% for c in r.columns %}{% set rep = c.reports[t] %}<td class="num">{{ f(rep.human_kappa) }} {{ ci(rep.human_kappa_ci) }}</td>{% endfor %}</tr>
+  <tr><td>Judge-human kappa, 95% CI</td>{% for c in r.columns %}{% set rep = c.reports[t] %}<td class="num">{{ f(rep.judge_kappa) }} {{ ci(rep.judge_kappa_ci) }}</td>{% endfor %}</tr>
+  <tr><td>Gap (human minus judge), 95% CI</td>{% for c in r.columns %}{% set rep = c.reports[t] %}<td class="num">{{ f(rep.gap) }} {{ ci(rep.gap_ci) }}</td>{% endfor %}</tr>
+  <tr><td>Fleiss' kappa, all graders</td>{% for c in r.columns %}{% set rep = c.reports[t] %}<td class="num">{{ f(rep.fleiss) }} <span class="small muted">({{ rep.fleiss_n }} items)</span></td>{% endfor %}</tr>
+  <tr><td>Spearman, judge median vs human mean</td>{% for c in r.columns %}<td class="num">{{ f(c.reports[t].spearman) }}</td>{% endfor %}</tr>
+  <tr><td>Stability</td>{% for c in r.columns %}<td class="num">{{ pct(c.reports[t].stability) }}</td>{% endfor %}</tr>
+  <tr><td>Position flips</td>{% for c in r.columns %}<td class="num">{{ pct(c.reports[t].position_flip_rate) }}</td>{% endfor %}</tr>
+  <tr><td>Verdict</td>{% for c in r.columns %}<td class="num"><strong>{{ c.reports[t].verdict }}</strong></td>{% endfor %}</tr>
+</table>
+{% for c in r.columns %}{% set rep = c.reports[t] %}
+{% if rep.confusion %}
+<details class="panel"><summary>Confusion matrix for {{ c.run.model }}: judge score (rows) against each human grade (columns)</summary>
+  <table class="confusion" style="width:auto">
+    <tr><th></th>{% for l in rep.labels %}<th>H {{ l }}</th>{% endfor %}</tr>
+    {% for row in rep.confusion %}{% set i = loop.index0 %}<tr><th>J {{ rep.labels[i] }}</th>{% for n in row %}<td class="{{ 'diag' if loop.index0 == i }}">{{ n }}</td>{% endfor %}</tr>{% endfor %}
+  </table>
+</details>
+{% endif %}
+{% endfor %}
+{% endif %}
+{% endfor %}
+
+<h2 id="bias">5. Bias checks</h2>
+{% if not r.columns %}<p class="muted">No judge runs yet.</p>{% endif %}
+{% for c in r.columns %}
+<h3>{{ c.run.model }} (run #{{ c.run.id }})</h3>
+{% for t in r.task_types %}
+<p><strong>{{ t }}</strong></p>
+<ul>{% for p in c.reports[t].probes %}<li>{{ r.probe_sentence(p) }}</li>{% endfor %}</ul>
+{% endfor %}
+{% endfor %}
+
+<h2 id="failures">6. Where the judge fails</h2>
+<p class="small muted">The largest differences between the judge's median score and the mean human score, preferring items where the human graders agree with each other. Picked by the app, not by hand.</p>
+{% for c in r.columns %}
+<h3>{{ c.run.model }} (run #{{ c.run.id }})</h3>
+{% for t in r.task_types %}
+{% for d in c.examples[t] %}{% set row = d.row %}
+<div class="panel example">
+  <p style="margin-top:0"><strong>{{ row.item.external_id }}</strong> <span class="badge">{{ t }}</span> {% if row.item.quality_tier %}<span class="badge">{{ row.item.quality_tier }}</span>{% endif %}
+    judge {{ f(row.judge_median, 1) }} vs humans {{ f(row.human_mean, 1) }} <span class="muted">({{ "%+.1f" | format(d.gap) }}{{ ", humans agree" if d.humans_agree }})</span></p>
+  <p class="small"><strong>Question:</strong> {{ row.item.question | truncate(400) }}</p>
+  <details><summary class="small">Candidate answer</summary><div class="answer">{{ row.item.candidate_answer }}</div></details>
+  <details><summary class="small">Reference answer</summary><div class="answer">{{ row.item.reference_answer }}</div></details>
+  <p class="small"><strong>Judge's reasoning:</strong> <span class="rationale">{{ d.rationale or "(no rationale given)" }}</span></p>
+  <p class="small"><strong>Human grades:</strong> {% for name, score in row.human.items() %}{{ score }} from {{ name }}{% if row.comments.get(name) %} (<span class="rationale">{{ row.comments[name] }}</span>){% endif %}{{ "; " if not loop.last }}{% endfor %}</p>
+</div>
+{% else %}<p class="muted small">{{ t }}: no item has both human grades and a judge score yet.</p>{% endfor %}
+{% endfor %}
+{% else %}<p class="muted">No judge runs yet.</p>{% endfor %}
+
+<h2 id="sanity">7. Sanity check by intended quality tier</h2>
+<p class="small muted">Mean scores by the quality each answer was written to have. Both the humans and the judge should rank strong above partial above poor.</p>
+{% for t in r.task_types %}{% set tt = r.tier_tables[t] %}
+<h3>{{ t | capitalize }}</h3>
+{% if tt.rows %}
+<table>
+  <tr><th>Tier</th><th class="num">Items</th><th class="num">Mean human score</th>{% for c in r.columns %}<th class="num">Mean judge score, {{ c.run.model }}</th>{% endfor %}</tr>
+  {% for e in tt.rows %}<tr><td>{{ e.tier }}</td><td class="num">{{ e.n }}</td><td class="num">{{ f(e.human) }} <span class="small muted">({{ e.n_human }} graded)</span></td>{% for c in r.columns %}<td class="num">{{ f(e.judges[c.run.id]) }}</td>{% endfor %}</tr>{% endfor %}
+</table>
+<ul class="small">
+  {% for who, ok in tt.checks %}<li>{{ who }} rank strong &gt; partial &gt; poor: {{ ok if ok else "not measurable yet" }}.</li>{% endfor %}
+  {% for m in tt.misses %}<li>{{ m.run.model }} differs most from the humans on <strong>{{ m.tier }}</strong> answers ({{ "%+.2f" | format(m.diff) }}){% if m.tier == "subtly_wrong" and m.diff > 0 %}: the judge scores these answers higher than the humans do, so it misses errors that the humans catch{% endif %}.</li>{% endfor %}
+</ul>
+{% else %}<p class="muted small">No items have an intended quality tier.</p>{% endif %}
+{% endfor %}
+
+<h2 id="limitations">8. Limitations</h2>
+<p class="small muted">Facts from the data:</p>
+<ul class="small">
+  <li>{{ r.graders | length }} grader{{ "s" if r.graders | length != 1 }} with grades under the current rubrics.</li>
+  {% for t in r.task_types %}{% set rep = r.columns[0].reports[t] if r.columns else r.human_only[t] %}<li>{{ t }}: {{ rep.n_overlap }} items with two or more human grades{% if r.columns and rep.gap_ci[1] == rep.gap_ci[1] %}; the 95% CI of the kappa gap for {{ r.columns[0].run.model }} is {{ f(rep.gap_ci[1] - rep.gap_ci[0]) }} wide{% endif %}.</li>{% endfor %}
+  <li>{{ r.model_written_share[0] }} of {{ r.model_written_share[1] }} candidate answers were written by language models to an intended quality tier.</li>
+  <li>The thresholds in the decision rule ({{ r.thresholds.gap }}, {{ pct(r.thresholds.stability) }}, {{ r.thresholds.alpha }}) are set in <code>analytics.py</code>.</li>
+</ul>
+{{ author("Limitations") }}
+
+<h2 id="recommendation">9. Recommendation for Cehpoint</h2>
+{% for t in r.task_types %}
+<h3>{{ t | capitalize }}</h3>
+<p class="small">Verdict{{ "s" if r.columns | length > 1 }} from the data: {% for c in r.columns %}{{ c.run.model }}: <strong>{{ c.reports[t].verdict }}</strong>{{ "; " if not loop.last }}{% else %}no judge run yet{% endfor %}.</p>
+{{ author("Recommendation: " ~ t) }}
+{% endfor %}

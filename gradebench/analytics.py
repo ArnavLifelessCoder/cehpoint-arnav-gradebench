@@ -84,6 +84,8 @@ class TaskReport:
     verdict_reasons: list[str] = field(default_factory=list)
     rubric_version: int | None = None
     other_version_calls: int = 0  # judge calls in this run made with another rubric version, left out
+    human_kappa_ci: tuple[float, float] = (math.nan, math.nan)  # only filled with kappa_cis=True (study report)
+    judge_kappa_ci: tuple[float, float] = (math.nan, math.nan)
 
 
 def load_rows(db: Session, task_type: str, run_id: int | None, rubric_id: int | None = None) -> list[ItemRow]:
@@ -132,9 +134,16 @@ def gap_statistic(rows: list[ItemRow], human_pairs: list[tuple[str, str]], judge
     [rows[i] for i in idx], but every score is looked up once, up front, as an array of label positions, so
     one resample costs a few array operations instead of rebuilding lists and judge medians 2,000 times.
     """
+    human, judge = kappa_statistic(rows, human_pairs, labels), kappa_statistic(rows, judge_pairs, labels)
+    return lambda idx: human(idx) - judge(idx)
+
+
+def kappa_statistic(rows: list[ItemRow], pairs: list[tuple[str, str]],
+                    labels: list[int]) -> Callable[[np.ndarray], float]:
+    """Mean quadratic weighted kappa over pairs on a resample of rows (see gap_statistic)."""
     missing = -1
     position = {lab: i for i, lab in enumerate(labels)}
-    raters = {g for pair in human_pairs + judge_pairs for g in pair}
+    raters = {g for pair in pairs for g in pair}
     codes = {g: np.array([position[r.judge_score] if r.judge_score is not None else missing for r in rows]
                          if g == "__judge__" else
                          [position[r.human[g]] if g in r.human else missing for r in rows], dtype=np.int64)
@@ -158,15 +167,15 @@ def gap_statistic(rows: list[ItemRow], human_pairs: list[tuple[str, str]], judge
         diff = xs - ys
         return float(1 - (diff @ diff) / chance)
 
-    def mean_kappa(idx: np.ndarray, pairs: list[tuple[str, str]]) -> float:
+    def mean_kappa(idx: np.ndarray) -> float:
         vals = [v for a, b in pairs if not math.isnan(v := kappa(codes[a][idx], codes[b][idx]))]
         return float(np.mean(vals)) if vals else math.nan
 
-    return lambda idx: mean_kappa(idx, human_pairs) - mean_kappa(idx, judge_pairs)
+    return mean_kappa
 
 
 def build_task_report(db: Session, task_type: str, run: JudgeRun | None,
-                      item_ids: set[int] | None = None) -> TaskReport:
+                      item_ids: set[int] | None = None, kappa_cis: bool = False) -> TaskReport:
     """Agreement report for one task type. With item_ids, only those items count (used to compare judges)."""
     rubric = db.scalar(select(Rubric).where(Rubric.task_type == task_type, Rubric.is_active))
     labels = list(range(rubric.scale_min, rubric.scale_max + 1)) if rubric else [1, 2, 3, 4, 5]
@@ -201,6 +210,9 @@ def build_task_report(db: Session, task_type: str, run: JudgeRun | None,
         rep.gap = rep.human_kappa - rep.judge_kappa
 
         rep.gap_ci = stats.bootstrap_ci(gap_statistic(shared, human_pairs, judge_pairs, labels), len(shared))
+        if kappa_cis:
+            rep.human_kappa_ci = stats.bootstrap_ci(kappa_statistic(shared, human_pairs, labels), len(shared))
+            rep.judge_kappa_ci = stats.bootstrap_ci(kappa_statistic(shared, judge_pairs, labels), len(shared))
 
     # Fleiss on items graded by every grader.
     if len(graders) >= 2:

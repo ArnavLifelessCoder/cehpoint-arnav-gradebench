@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Report page for admins with the full study report built from the data, and a download as one HTML file that opens anywhere. `python -m gradebench report --out FILE` writes the same file. The author's own text for limitations and the recommendation comes from `report_notes.md` in the data folder, and the Report page offers a template for it.
 - Download everything: one zip from the Import page with the items, all human and judge grades (with the judge's raw replies), judge runs and every rubric version. The items file can be imported again as it is.
 - `python -m gradebench judge --resume RUN_ID` continues a failed or cancelled run from the command line.
 - Judge profiles: list several judges in `judges.json` in the data folder (or the file named by `JUDGE_PROFILES`) and pick one on the Judge page or with `judge --judge NAME`. A profile holds the name of the variable with its key, never the key. The `JUDGE_*` settings stay as the `default` profile.
@@ -46,6 +47,7 @@
 - Dataset collector no longer copies Stack Exchange tag badges such as "united-states" into reference answers.
 
 ### Changed
+- The Analytics page takes the number of bootstrap resamples from the code instead of fixed text.
 - The judge grades CSV includes the judge's raw reply.
 - Re-running the dataset collector keeps the earlier selection and fills a dropped item's slot with the next spare (`--reselect` starts over).
 - The 12 hand-written sample items are no longer bundled; they remain as a small fixture for the web tests.
