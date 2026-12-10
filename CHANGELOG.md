@@ -3,6 +3,9 @@
 ## Unreleased
 
 ### Added
+- MIT licence.
+- Release scripts `scripts/make_release.ps1` and `scripts/make_release.sh`: build the zip from committed files only, check it for API keys and run the tests on the unzipped copy.
+- `docs/demo_script.md`, a draft script for the demo video.
 - An unexpected error shows the normal error page with a plain message, and the full details go to the log.
 - Report page for admins with the full study report built from the data, and a download as one HTML file that opens anywhere. `python -m gradebench report --out FILE` writes the same file. The author's own text for limitations and the recommendation comes from `report_notes.md` in the data folder, and the Report page offers a template for it.
 - Download everything: one zip from the Import page with the items, all human and judge grades (with the judge's raw replies), judge runs and every rubric version. The items file can be imported again as it is.
@@ -49,6 +52,7 @@
 - Dataset collector no longer copies Stack Exchange tag badges such as "united-states" into reference answers.
 
 ### Changed
+- README rewritten: Windows commands for every step, how to read the verdict, more troubleshooting, data licences.
 - Buttons say what they do, for example "Start judge run" and "Assign items".
 - Successful health checks and every judge HTTP request are no longer written to the log, so `docker compose logs` shows what matters. Judge runs log resume and cancel too.
 - The Analytics page takes the number of bootstrap resamples from the code instead of fixed text.
