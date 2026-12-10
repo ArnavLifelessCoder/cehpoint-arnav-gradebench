@@ -13,7 +13,7 @@
     <div class="muted small">You have graded</div>
     <div class="stat">{{ my_done }} <span class="muted small">of {{ my_total }}{% if assigned %} assigned to you{% endif %}</span></div>
     <div class="progress"><div style="width:{{ (100 * my_done / my_total) | round(1) if my_total else 0 }}%"></div></div>
-    <p style="margin-bottom:0">{% if total == 0 %}<span class="muted">No items yet.{% if user.is_admin %} <a href="/import">Import a dataset</a>.{% endif %}</span>{% elif my_total == 0 %}<span class="muted">No items are assigned to you.{% if user.is_admin %} <a href="/assignments">Change assignments</a>.{% else %} Ask your admin to assign you some.{% endif %}</span>{% elif my_done < my_total %}<a class="button" href="/grade">Continue grading</a>{% else %}<span class="muted">You have graded every item{% if assigned %} assigned to you{% endif %}.</span>{% endif %}</p>
+    <p style="margin-bottom:0">{% if total == 0 %}<span class="muted">No items yet.{% if user.is_admin %} <a href="/import">Import a dataset</a>.{% endif %}</span>{% elif my_total == 0 %}<span class="muted">No items are assigned to you.{% if user.is_admin %} <a href="/assignments">Change assignments</a>.{% else %} Ask your admin to assign you some.{% endif %}</span>{% elif my_done < my_total %}<a class="button" href="/grade">Continue grading</a> <span class="small" style="display:inline-block;margin-left:8px">or <a href="/grading-sheet">grade in a spreadsheet</a></span>{% else %}<span class="muted">You have graded every item{% if assigned %} assigned to you{% endif %}.</span>{% endif %}</p>
   </div>
   {% if user.is_admin %}
   <div class="panel">

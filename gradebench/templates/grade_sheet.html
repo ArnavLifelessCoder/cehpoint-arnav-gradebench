@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Grade in a spreadsheet{% endblock %}
+{% block content %}
+<h1>Grade in a spreadsheet</h1>
+{% if result %}
+  {% if result.ok %}
+  <div class="notice ok">Uploaded {{ filename }}: {{ result.saved }} new grade{{ "s" if result.saved != 1 }}{% if result.updated %}, {{ result.updated }} changed{% endif %}{% if result.unchanged %}, {{ result.unchanged }} already the same{% endif %}.{% if result.blank %} {{ result.blank }} row{{ "s" if result.blank != 1 }} had no score yet and {{ "were" if result.blank != 1 else "was" }} left for later.{% endif %}</div>
+  {% else %}
+  <div class="notice error"><strong>Nothing was saved from {{ filename }}.</strong> Fix these rows and upload the file again:
+    <ul class="errors">{% for e in result.errors %}<li>{{ e }}</li>{% endfor %}</ul></div>
+  {% endif %}
+{% endif %}
+
+<div class="panel">
+  <h2 style="margin-top:0">1. Download your items</h2>
+  <p>The sheet lists the items you have not graded yet: the question, the reference answer (treat it as correct), the answer to grade and the rubric. Items shared with other graders come first, because agreement is measured on them.</p>
+  <p>
+    {% set total = left.values() | sum %}
+    <a class="button" href="/grading-sheet.csv">All my items ({{ total }})</a>
+    {% for t, n in left.items() %}{% if n %} <a class="button secondary" href="/grading-sheet.csv?task={{ t }}">{{ t | capitalize }} only ({{ n }})</a>{% endif %}{% endfor %}
+  </p>
+  <h2>2. Fill in the score column</h2>
+  <ul>
+    <li>Open the file in Excel, LibreOffice or Google Sheets. Type a whole number in <strong>score</strong> (the rubric column gives the range), and a short <strong>comment</strong> if the answer is borderline or has a specific error.</li>
+    <li>Judge whether the answer is right and useful, not how long it is. Read carefully: some answers have one wrong fact, number or deadline.</li>
+    <li>Leave the score empty for items you have not done yet; they stay in your queue. Do not change the <strong>item</strong> column.</li>
+    <li>Save as CSV. In Excel choose <em>CSV UTF-8 (Comma delimited)</em>.</li>
+  </ul>
+  <h2>3. Upload it</h2>
+  <form method="post" action="/grading-sheet" enctype="multipart/form-data" class="inline">
+    <div><label for="file">Filled-in sheet (CSV)</label><input type="file" id="file" name="file" accept=".csv,text/csv" required></div>
+    <button type="submit">Upload grades</button>
+  </form>
+  <p class="small muted" style="margin-bottom:0">Every score is checked first: if any row has a problem, nothing is saved and each problem is listed. Grades from a sheet count exactly like grades made on the Grade page. You can upload the same sheet again after filling in more rows.</p>
+</div>
+<p class="small"><a href="/grade">Back to grading in the browser</a></p>
+{% endblock %}

@@ -5,6 +5,7 @@
   import FILE              import items from CSV or JSON
   judge [--judge NAME] ... run the judge without the web UI (--resume RUN_ID to continue one)
   report --out FILE        write the study report as one HTML file
+  sheet --user NAME ...    download (--out) or upload (--upload) a grading sheet for that grader
 """
 from __future__ import annotations
 
@@ -57,6 +58,12 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("report")
     p.add_argument("--out", type=Path, default=Path("study_report.html"))
     p.add_argument("--runs", default="", metavar="ID,ID", help="judge runs to include (default: latest per model)")
+    p = sub.add_parser("sheet")
+    p.add_argument("--user", required=True)
+    group = p.add_mutually_exclusive_group(required=True)
+    group.add_argument("--out", type=Path, help="write the grader's remaining items to this CSV")
+    group.add_argument("--upload", type=Path, help="save the scores filled in on this CSV")
+    p.add_argument("--task", choices=["law", "tax", "support"])
     args = parser.parse_args(argv)
 
     settings = load_settings()
@@ -102,6 +109,33 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "judge":
         return _judge(args, settings)
+
+    if args.cmd == "sheet":
+        from .models import User
+        from .sheet import build_sheet, read_sheet
+        from .web import grading_order
+        with session_scope() as db:
+            user = db.scalar(select(User).where(User.username == args.user.strip().lower()))
+            if user is None:
+                print(f"No account called '{args.user}'.", file=sys.stderr)
+                return 1
+            if args.out:
+                text, n = build_sheet(db, user, args.task, grading_order)
+                args.out.write_bytes(text.encode("utf-8"))
+                print(f"Wrote {args.out}: {n} items for {user.username} to grade.")
+                return 0
+            if not args.upload.is_file():
+                print(f"File not found: {args.upload}", file=sys.stderr)
+                return 1
+            result = read_sheet(db, user, args.upload.read_bytes())
+            if not result.ok:
+                db.rollback()
+                print("Nothing was saved:", *result.errors, sep="\n  ", file=sys.stderr)
+                return 1
+            logging.getLogger("gradebench").info("Grading sheet for %s uploaded from the command line", user.username)
+        print(f"Saved for {user.username}: {result.saved} new, {result.updated} changed, {result.unchanged} already "
+              f"the same, {result.blank} rows without a score left for later.")
+        return 0
 
     if args.cmd == "report":
         from jinja2 import Environment, FileSystemLoader, select_autoescape

@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import __version__, analytics, assignments, export, report, stats
+from . import __version__, analytics, assignments, export, report, sheet, stats
 from .auth import LoginRequired, admin_user, current_user, hash_password, verify_password
 from .config import Settings
 from .db import get_session, init_engine, session_scope
@@ -289,6 +289,40 @@ def create_app(settings: Settings, client_factory: Callable[[JudgeProfile], Chat
         db.flush()
         nxt = "/grade" + (f"?task={task}" if task in TASK_TYPES else "")
         return RedirectResponse(nxt, status_code=303)
+
+    # ---------- grading in a spreadsheet ----------
+
+    @app.get("/grading-sheet", response_class=HTMLResponse)
+    def sheet_page(request: Request, user: User = Depends(current_user), db: Session = Depends(get_session)):
+        left = {t: len(sheet.sheet_items(db, user, t, grading_order)) for t in TASK_TYPES}
+        return render(request, "grade_sheet.html", user, left=left, result=None)
+
+    @app.get("/grading-sheet.csv")
+    def sheet_download(task: str | None = None, user: User = Depends(current_user), db: Session = Depends(get_session)):
+        task = task if task in TASK_TYPES else None
+        text, n = sheet.build_sheet(db, user, task, grading_order)
+        log.info("Grading sheet with %d items downloaded by %s", n, user.username)
+        name = f"grading-sheet-{user.username}{'-' + task if task else ''}.csv"
+        return Response(text.encode("utf-8"), media_type="text/csv; charset=utf-8",
+                        headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+    @app.post("/grading-sheet", response_class=HTMLResponse)
+    async def sheet_upload(request: Request, file: UploadFile = File(...), user: User = Depends(current_user),
+                           db: Session = Depends(get_session)):
+        data = await file.read(MAX_UPLOAD_BYTES + 1)
+        if len(data) > MAX_UPLOAD_BYTES:
+            result = sheet.SheetResult(errors=["The file is larger than 10 MB. Upload one task type at a time."])
+        else:
+            result = sheet.read_sheet(db, user, data)
+        if not result.ok:
+            db.rollback()
+            log.info("Grading sheet from %s rejected with %d errors", user.username, len(result.errors))
+        else:
+            log.info("Grading sheet from %s: %d new, %d changed, %d unchanged, %d blank", user.username,
+                     result.saved, result.updated, result.unchanged, result.blank)
+        left = {t: len(sheet.sheet_items(db, user, t, grading_order)) for t in TASK_TYPES}
+        return render(request, "grade_sheet.html", user, left=left, result=result, filename=file.filename,
+                      status_code=200 if result.ok else 400)
 
     # ---------- admin: import, users, judge ----------
 
