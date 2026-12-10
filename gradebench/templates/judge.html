@@ -2,18 +2,25 @@
 {% block title %}Judge{% endblock %}
 {% block content %}
 <h1>LLM judge</h1>
+{% if profiles.errors %}
+<div class="notice error">
+  <strong>Some judge profiles were left out{% if profiles.source %} ({{ profiles.source.name }}){% endif %}:</strong>
+  <ul class="errors">{% for e in profiles.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
 {% if not configured %}
 <div class="notice warn">
   The judge is not configured. Add these to <code>.env</code> and restart:<br>
   <code>JUDGE_BASE_URL</code> (an OpenAI-compatible endpoint), <code>JUDGE_MODEL</code>, and <code>JUDGE_API_KEY</code> if the provider needs one.
-  The README lists working values for Gemini, Groq, OpenRouter and Ollama.
+  For more than one judge, list them in <code>judges.json</code> in the data folder. The README lists working values for Gemini, Groq, OpenRouter and Ollama.
 </div>
 {% elif n_items == 0 %}
 <div class="notice warn">There are no items to judge yet. <a href="/import">Import a dataset</a> first.</div>
 {% else %}
 <div class="panel">
-  <p style="margin-top:0">Model <strong>{{ settings.judge_model }}</strong> at <code>{{ settings.judge_base_url }}</code>, at most {{ settings.judge_rpm }} requests per minute.</p>
   <form method="post" action="/judge" class="inline">
+    <div><label for="profile">Judge</label>
+      <select id="profile" name="profile">{% for p in profiles.profiles %}<option value="{{ p.name }}">{{ p.name }}: {{ p.model }}</option>{% endfor %}</select></div>
     <div><label for="task_type">Items</label>
       <select id="task_type" name="task_type"><option value="">All task types</option>{% for t in task_types %}<option value="{{ t }}">{{ t }}</option>{% endfor %}</select></div>
     <div><label for="repeats">Repeats per order</label><input type="number" id="repeats" name="repeats" value="3" min="1" max="10" style="width:90px"></div>
@@ -23,6 +30,18 @@
   </form>
   <p class="small muted">Each item is judged once per repeat, in each order when swap is on (reference first, then candidate first). Repeats at temperature 0 mostly return the same answer, so use a temperature above 0 to measure stability. The final judge score is the median of all calls.</p>
 </div>
+{% endif %}
+
+{% if configured %}
+<h2>Judge profiles</h2>
+<table>
+  <tr><th>Name</th><th>Model</th><th>Address</th><th class="num">Requests per minute</th><th>API key</th></tr>
+  {% for p in profiles.profiles %}
+  <tr><td>{{ p.name }}</td><td>{{ p.model }}</td><td><code>{{ p.base_url }}</code></td><td class="num">{{ p.rpm if p.rpm else "no limit" }}</td>
+      <td>{% if not p.api_key_env %}<span class="muted">none needed</span>{% elif p.key_missing %}<span class="badge failed">{{ p.api_key_env }} is not set</span>{% else %}<span class="badge done">{{ p.api_key_env }} is set</span>{% endif %}</td></tr>
+  {% endfor %}
+</table>
+<p class="small muted">"default" comes from the <code>JUDGE_*</code> settings. Other profiles come from <code>judges.json</code> in the data folder{% if profiles.source %} (found: <code>{{ profiles.source }}</code>){% endif %}, or the file named by <code>JUDGE_PROFILES</code>. Keys stay in <code>.env</code>; a profile only names the variable. See the README.</p>
 {% endif %}
 
 <h2>Runs</h2>

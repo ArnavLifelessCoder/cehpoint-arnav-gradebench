@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Run #{{ run.id }}, {{ item.external_id }}{% endblock %}
+{% block content %}
+<p class="small"><a href="/disagreements?run_id={{ run.id }}&task={{ item.task_type }}">Disagreements</a> · <a href="/judge/{{ run.id }}">Run #{{ run.id }}</a></p>
+<h1>{{ item.external_id }} <span class="badge">{{ item.task_type }}</span></h1>
+<p class="muted">Judge run #{{ run.id }}: {{ run.model }}, temperature {{ run.temperature }}, rubric version {{ rubric.version }}. Every call made for this item, with the exact prompt and the judge's full reply.</p>
+
+<div class="grid">
+  <div class="panel">
+    <h3 style="margin-top:0">Judge scores</h3>
+    <p style="margin:0">{% for g in calls %}{% if g.score is not none %}<strong>{{ g.score }}</strong>{% else %}<span style="color:var(--bad)">failed</span>{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+    <p class="small muted" style="margin-bottom:0">{{ calls | length }} call{{ "s" if calls | length != 1 }}</p>
+  </div>
+  <div class="panel">
+    <h3 style="margin-top:0">Human grades</h3>
+    {% if humans %}<ul style="margin:0;padding-left:18px">{% for name, score, comment in humans %}<li><strong>{{ score }}</strong> from {{ name }}{% if comment %}: <span class="rationale">{{ comment }}</span>{% endif %}</li>{% endfor %}</ul>
+    {% else %}<p class="muted" style="margin:0">No human grades with this rubric version yet.</p>{% endif %}
+  </div>
+</div>
+
+<h2>System prompt</h2>
+<pre class="prompt">{{ system_prompt }}</pre>
+
+{% for order, prompt in prompts.items() %}
+<h2>{{ "Reference first" if order == "ref_first" else "Candidate first" }}</h2>
+<details class="panel"><summary>Prompt sent ({{ prompt | length }} characters)</summary><pre class="prompt">{{ prompt }}</pre></details>
+{% for g in calls if g.order == order %}
+<div class="panel">
+  <h3 style="margin-top:0">Repeat {{ g.repeat_idx + 1 }}:
+    {% if g.score is not none %}score {{ g.score }}{% else %}<span style="color:var(--bad)">no score</span>{% endif %}
+    {% if g.latency_ms %}<span class="muted small">{{ g.latency_ms }} ms</span>{% endif %}</h3>
+  {% if g.error %}<div class="notice error small">{{ g.error }}</div>{% endif %}
+  {% if g.rationale %}<p class="rationale">{{ g.rationale }}</p>{% endif %}
+  <details><summary class="small">Raw reply</summary><pre class="prompt">{{ g.raw_response or "(no reply received)" }}</pre></details>
+</div>
+{% endfor %}
+{% endfor %}
+{% endblock %}

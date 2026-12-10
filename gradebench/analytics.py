@@ -5,6 +5,7 @@ import itertools
 import math
 import re
 import statistics
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -13,7 +14,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from . import stats
-from .models import HumanGrade, Item, JudgeGrade, JudgeRun, Rubric, User
+from .models import TASK_TYPES, HumanGrade, Item, JudgeGrade, JudgeRun, Rubric, User
 
 # Decision thresholds (DESIGN.md, "Decision rule").
 MAX_KAPPA_GAP = 0.10
@@ -123,10 +124,55 @@ def _mean_kappa(rows: list[ItemRow], pairs: list[tuple[str, str]], labels: list[
     return float(np.mean(vals)) if vals else math.nan
 
 
-def build_task_report(db: Session, task_type: str, run: JudgeRun | None) -> TaskReport:
+def gap_statistic(rows: list[ItemRow], human_pairs: list[tuple[str, str]], judge_pairs: list[tuple[str, str]],
+                  labels: list[int]) -> Callable[[np.ndarray], float]:
+    """Mean human-human kappa minus mean judge-human kappa on a resample of rows, for the bootstrap.
+
+    Gives the same value as _mean_kappa(sample, human_pairs) - _mean_kappa(sample, judge_pairs) on
+    [rows[i] for i in idx], but every score is looked up once, up front, as an array of label positions, so
+    one resample costs a few array operations instead of rebuilding lists and judge medians 2,000 times.
+    """
+    missing = -1
+    position = {lab: i for i, lab in enumerate(labels)}
+    raters = {g for pair in human_pairs + judge_pairs for g in pair}
+    codes = {g: np.array([position[r.judge_score] if r.judge_score is not None else missing for r in rows]
+                         if g == "__judge__" else
+                         [position[r.human[g]] if g in r.human else missing for r in rows], dtype=np.int64)
+             for g in raters}
+    def kappa(x: np.ndarray, y: np.ndarray) -> float:
+        """Quadratic weighted kappa, the same value as stats.cohen_kappa(..., "quadratic").
+
+        With weights (i - j)^2 the observed disagreement is sum((x - y)^2) and the chance disagreement
+        sum_ij row_i * col_j * (i - j)^2 / n works out to sum(x^2) + sum(y^2) - 2 * sum(x) * sum(y) / n.
+        The (k - 1)^2 scaling cancels, so no k x k table is needed.
+        """
+        keep = (x != missing) & (y != missing)
+        n = int(keep.sum())
+        if n == 0:
+            return math.nan
+        xs, ys = x[keep].astype(float), y[keep].astype(float)
+        sx, sy = xs.sum(), ys.sum()
+        chance = (xs @ xs) + (ys @ ys) - 2 * sx * sy / n
+        if chance <= 1e-12 * n:  # both raters gave one score each: undefined, as in stats.cohen_kappa
+            return math.nan
+        diff = xs - ys
+        return float(1 - (diff @ diff) / chance)
+
+    def mean_kappa(idx: np.ndarray, pairs: list[tuple[str, str]]) -> float:
+        vals = [v for a, b in pairs if not math.isnan(v := kappa(codes[a][idx], codes[b][idx]))]
+        return float(np.mean(vals)) if vals else math.nan
+
+    return lambda idx: mean_kappa(idx, human_pairs) - mean_kappa(idx, judge_pairs)
+
+
+def build_task_report(db: Session, task_type: str, run: JudgeRun | None,
+                      item_ids: set[int] | None = None) -> TaskReport:
+    """Agreement report for one task type. With item_ids, only those items count (used to compare judges)."""
     rubric = db.scalar(select(Rubric).where(Rubric.task_type == task_type, Rubric.is_active))
     labels = list(range(rubric.scale_min, rubric.scale_max + 1)) if rubric else [1, 2, 3, 4, 5]
     rows = load_rows(db, task_type, run.id if run else None, rubric.id if rubric else None)
+    if item_ids is not None:
+        rows = [r for r in rows if r.item.id in item_ids]
     rep = TaskReport(task_type=task_type, labels=labels, n_items=len(rows),
                      rubric_version=rubric.version if rubric else None)
     if run and rubric:
@@ -154,11 +200,7 @@ def build_task_report(db: Session, task_type: str, run: JudgeRun | None) -> Task
         rep.judge_kappa = _mean_kappa(shared, judge_pairs, labels, judge=True)
         rep.gap = rep.human_kappa - rep.judge_kappa
 
-        def gap_stat(idx: np.ndarray) -> float:
-            sample = [shared[i] for i in idx]
-            return (_mean_kappa(sample, human_pairs, labels, False)
-                    - _mean_kappa(sample, judge_pairs, labels, True))
-        rep.gap_ci = stats.bootstrap_ci(gap_stat, len(shared))
+        rep.gap_ci = stats.bootstrap_ci(gap_statistic(shared, human_pairs, judge_pairs, labels), len(shared))
 
     # Fleiss on items graded by every grader.
     if len(graders) >= 2:
@@ -185,6 +227,9 @@ def build_task_report(db: Session, task_type: str, run: JudgeRun | None) -> Task
     return rep
 
 
+MIN_PROBE_GROUP = 5  # fewest items on each side before the self-preference test is run
+
+
 def bias_probes(both: list[ItemRow], swapped: list[ItemRow], run: JudgeRun | None) -> list[dict]:
     probes: list[dict] = []
 
@@ -208,16 +253,18 @@ def bias_probes(both: list[ItemRow], swapped: list[ItemRow], run: JudgeRun | Non
                    "meaning": "Mean score with the candidate shown first minus with the reference first "
                               "(paired Wilcoxon). Needs position swap enabled."})
 
-    sp_p, sp_effect, n_own = math.nan, math.nan, 0
+    sp_p, sp_effect, n_own, n_other, family = math.nan, math.nan, 0, 0, None
     if run is not None:
+        # Exact family match: a substring test would let a judge called "o3" match every source with an "o".
         family = model_family(run.model)
-        own = [d for r, d in zip(both, diffs) if family in r.item.candidate_source.lower()]
-        other = [d for r, d in zip(both, diffs) if family not in r.item.candidate_source.lower()]
-        n_own = len(own)
-        if len(own) >= 5 and len(other) >= 5:
+        own = [d for r, d in zip(both, diffs) if model_family(r.item.candidate_source) == family]
+        other = [d for r, d in zip(both, diffs) if model_family(r.item.candidate_source) != family]
+        n_own, n_other = len(own), len(other)
+        if n_own >= MIN_PROBE_GROUP and n_other >= MIN_PROBE_GROUP:
             sp_effect = float(np.mean(own) - np.mean(other))
             sp_p = float(sps.mannwhitneyu(own, other).pvalue)
-    probes.append({"name": "Self-preference", "n": n_own, "effect": sp_effect, "p": sp_p,
+    probes.append({"name": "Self-preference", "n": n_own, "n_other": n_other, "family": family,
+                   "effect": sp_effect, "p": sp_p,
                    "meaning": "Judge minus human score on answers written by the judge's own model family, "
                               "minus the same on other answers (Mann-Whitney U)."})
 
@@ -255,13 +302,45 @@ def _decide(rep: TaskReport) -> None:
     rep.verdict_reasons = reasons
 
 
-def disagreements(db: Session, task_type: str | None, run_id: int, limit: int = 50) -> list[dict]:
+def disagreements(db: Session, task_type: str | None, run_id: int, limit: int = 50,
+                  direction: str | None = None, humans_agree: bool = False) -> list[dict]:
+    """Items sorted by |judge median - human mean|.
+
+    direction "higher" keeps items the judge scored above the humans, "lower" below. humans_agree keeps items
+    that two or more graders gave the same score: there the judge is most clearly the one that is off.
+    """
     task_types = [task_type] if task_type else [t for (t,) in db.execute(select(Item.task_type).distinct())]
     active = {r.task_type: r.id for r in db.scalars(select(Rubric).where(Rubric.is_active))}
     out = []
     for t in task_types:
         for r in load_rows(db, t, run_id, active.get(t)):
-            if r.human and r.judge_median is not None:
-                out.append({"row": r, "gap": r.judge_median - r.human_mean})
+            if not r.human or r.judge_median is None:
+                continue
+            gap = r.judge_median - r.human_mean
+            if direction == "higher" and gap <= 0 or direction == "lower" and gap >= 0:
+                continue
+            if humans_agree and (len(r.human) < 2 or len(set(r.human.values())) != 1):
+                continue
+            out.append({"row": r, "gap": gap})
     out.sort(key=lambda d: abs(d["gap"]), reverse=True)
     return out[:limit]
+
+
+def judged_item_ids(db: Session, run_id: int, task_type: str) -> set[int]:
+    """Items with at least one scored judge call in this run under the active rubric of the task type."""
+    rubric = db.scalar(select(Rubric).where(Rubric.task_type == task_type, Rubric.is_active))
+    if rubric is None:
+        return set()
+    return set(db.scalars(select(JudgeGrade.item_id).where(
+        JudgeGrade.run_id == run_id, JudgeGrade.rubric_id == rubric.id, JudgeGrade.score.is_not(None))))
+
+
+def compare_runs(db: Session, run_a: JudgeRun, run_b: JudgeRun) -> list[dict]:
+    """Per task type, both judges' reports on only the items both runs judged, so the numbers are comparable."""
+    out = []
+    for task in TASK_TYPES:
+        common = judged_item_ids(db, run_a.id, task) & judged_item_ids(db, run_b.id, task)
+        out.append({"task_type": task, "n_common": len(common),
+                    "a": build_task_report(db, task, run_a, common) if common else None,
+                    "b": build_task_report(db, task, run_b, common) if common else None})
+    return out

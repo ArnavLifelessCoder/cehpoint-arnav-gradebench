@@ -8,12 +8,50 @@
       {% for r in runs %}<option value="{{ r.id }}" {% if run and r.id == run.id %}selected{% endif %}>#{{ r.id }} {{ r.model }} ({{ r.status }}, {{ r.done_calls }} calls)</option>{% endfor %}
       {% if not runs %}<option>No judge runs yet</option>{% endif %}
     </select></div>
+  {% if run and runs | length > 1 %}
+  <div><label for="compare_id">Compare with</label>
+    <select id="compare_id" name="compare_id" onchange="this.form.submit()">
+      <option value="">No comparison</option>
+      {% for r in runs if r.id != run.id %}<option value="{{ r.id }}" {% if other and r.id == other.id %}selected{% endif %}>#{{ r.id }} {{ r.model }} ({{ r.status }}, {{ r.done_calls }} calls)</option>{% endfor %}
+    </select></div>
+  {% endif %}
   <noscript><button type="submit">Show</button></noscript>
 </form>
 {% if n_items == 0 %}<div class="notice warn">There are no items yet. <a href="/import">Import a dataset</a>, then grade items and run the judge.</div>
 {% elif not run %}<div class="notice warn">No judge run has results yet. Human-human agreement is shown below; <a href="/judge">start a judge run</a> to compare.</div>{% endif %}
 
 <p class="small muted">Scores are ordinal, so kappa is quadratic weighted. The judge "can replace humans" on a task when the upper end of the 95% CI of (human-human kappa minus judge-human kappa) is below {{ thresholds.gap }}, the judge gives the same score on every call for at least {{ (thresholds.stability * 100) | int }}% of items, and no bias check is significant (p &lt; {{ thresholds.alpha }} after Holm correction).</p>
+
+{% macro pct(x) %}{{ (x * 100) | round(0) | int ~ "%" if x == x else "n/a" }}{% endmacro %}
+{% if comparison %}
+<div class="panel">
+  <h2 style="margin-top:0">Compare judges: #{{ run.id }} {{ run.model }} and #{{ other.id }} {{ other.model }}</h2>
+  <p class="small muted">Both judges are measured only on the items that both runs scored, against the same human grades, so the numbers can be compared directly. The self-preference row shows each judge on answers from its own model family.</p>
+  {% for c in comparison %}
+  <h3>{{ c.task_type | capitalize }}</h3>
+  {% if not c.n_common %}
+  <p class="muted small">No {{ c.task_type }} item was scored by both runs.</p>
+  {% else %}
+  {% set a, b = c.a, c.b %}
+  <table>
+    <tr><th>Measure</th><th class="num">#{{ run.id }} {{ run.model }}</th><th class="num">#{{ other.id }} {{ other.model }}</th></tr>
+    <tr><td>Items scored by both runs</td><td class="num" colspan="2" style="text-align:center">{{ c.n_common }} ({{ a.n_overlap }} with 2+ human grades)</td></tr>
+    <tr><td>Judge vs human kappa</td><td class="num">{{ a.judge_kappa | fmt }}</td><td class="num">{{ b.judge_kappa | fmt }}</td></tr>
+    <tr><td>Gap to human-human kappa {{ a.human_kappa | fmt }}, 95% CI</td><td class="num">{{ a.gap | fmt }} [{{ a.gap_ci[0] | fmt }}, {{ a.gap_ci[1] | fmt }}]</td><td class="num">{{ b.gap | fmt }} [{{ b.gap_ci[0] | fmt }}, {{ b.gap_ci[1] | fmt }}]</td></tr>
+    <tr><td>Spearman, judge vs human mean</td><td class="num">{{ a.spearman | fmt }}</td><td class="num">{{ b.spearman | fmt }}</td></tr>
+    <tr><td>Stability</td><td class="num">{{ pct(a.stability) }}</td><td class="num">{{ pct(b.stability) }}</td></tr>
+    <tr><td>Position flips</td><td class="num">{{ pct(a.position_flip_rate) }}</td><td class="num">{{ pct(b.position_flip_rate) }}</td></tr>
+    {% for pa in a.probes %}{% set pb = b.probes[loop.index0] %}
+    <tr><td>{{ pa.name }} bias: effect, p (Holm){% if pa.name == "Self-preference" %}<br><span class="small muted">family; own / other answers</span>{% endif %}</td>
+        <td class="num">{{ pa.effect | fmt }}, {{ pa.p_holm | fmt(3) }}{% if pa.name == "Self-preference" %}<br><span class="small muted">{{ pa.family }}; {{ pa.n }} / {{ pa.n_other }}</span>{% endif %}</td>
+        <td class="num">{{ pb.effect | fmt }}, {{ pb.p_holm | fmt(3) }}{% if pb.name == "Self-preference" %}<br><span class="small muted">{{ pb.family }}; {{ pb.n }} / {{ pb.n_other }}</span>{% endif %}</td></tr>
+    {% endfor %}
+    <tr><td>Verdict on these items</td><td class="num">{{ a.verdict }}</td><td class="num">{{ b.verdict }}</td></tr>
+  </table>
+  {% endif %}
+  {% endfor %}
+</div>
+{% endif %}
 
 {% for rep in reports %}
 {% set vclass = {"judge can replace humans": "replace", "use judge with spot checks": "spot", "keep humans": "keep"}.get(rep.verdict, "") %}
@@ -58,7 +96,8 @@
   <table>
     <tr><th>Check</th><th class="num">Items</th><th class="num">Effect</th><th class="num">p (Holm)</th><th>What it measures</th></tr>
     {% for p in rep.probes %}
-    <tr><td>{{ p.name }}</td><td class="num">{{ p.n }}</td><td class="num">{{ p.effect | fmt }}</td><td class="num">{{ p.p_holm | fmt(3) }}</td><td class="small muted">{{ p.meaning }}</td></tr>
+    <tr><td>{{ p.name }}</td><td class="num">{{ p.n }}</td><td class="num">{{ p.effect | fmt }}</td><td class="num">{{ p.p_holm | fmt(3) }}</td><td class="small muted">{{ p.meaning }}
+      {% if p.name == "Self-preference" and p.family %}<br><span class="self-pref">Judge family <strong>{{ p.family }}</strong>: {{ p.n }} graded answer{{ "s" if p.n != 1 }} from that family, {{ p.n_other }} from others.{% if p.n < thresholds.probe_group or p.n_other < thresholds.probe_group %} Needs at least {{ thresholds.probe_group }} on each side, so not tested.{% endif %}</span>{% endif %}</td></tr>
     {% endfor %}
   </table>
   <p style="margin-bottom:0"><a href="/disagreements?task={{ rep.task_type }}{{ '&run_id=' ~ run.id if run }}">See the biggest disagreements for {{ rep.task_type }}</a></p>

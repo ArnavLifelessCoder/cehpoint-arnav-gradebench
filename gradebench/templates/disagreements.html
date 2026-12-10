@@ -3,19 +3,32 @@
 {% block content %}
 <h1>Where the judge and humans disagree most</h1>
 <form method="get" class="inline" style="margin-bottom:16px">
-  {% if run %}<input type="hidden" name="run_id" value="{{ run.id }}">{% endif %}
+  {% if runs | length > 1 %}
+  <div><label for="run_id">Judge run</label>
+    <select id="run_id" name="run_id" onchange="this.form.submit()">
+      {% for r in runs %}<option value="{{ r.id }}" {% if run and r.id == run.id %}selected{% endif %}>#{{ r.id }} {{ r.model }}</option>{% endfor %}
+    </select></div>
+  {% elif run %}<input type="hidden" name="run_id" value="{{ run.id }}">{% endif %}
   <div><label for="task">Task type</label>
     <select id="task" name="task" onchange="this.form.submit()">
       <option value="">All</option>{% for t in task_types %}<option value="{{ t }}" {% if t == task %}selected{% endif %}>{{ t }}</option>{% endfor %}
     </select></div>
+  <div><label for="direction">Direction</label>
+    <select id="direction" name="direction" onchange="this.form.submit()">
+      <option value="">Both</option>
+      <option value="higher" {% if direction == "higher" %}selected{% endif %}>Judge scored higher</option>
+      <option value="lower" {% if direction == "lower" %}selected{% endif %}>Judge scored lower</option>
+    </select></div>
+  <div><label class="check" style="margin-bottom:9px"><input type="checkbox" name="agree" value="1" {% if agree %}checked{% endif %} onchange="this.form.submit()"> Only items where the humans agree</label></div>
   <noscript><button type="submit">Show</button></noscript>
 </form>
 {% if not run %}
   <div class="notice warn">No judge run has results yet. <a href="/judge">Start a judge run</a>.</div>
 {% elif not rows %}
-  <p class="muted">No item has both a human grade and a judge score yet{{ " for " ~ task if task }}. <a href="/grade{{ '?task=' ~ task if task }}">Grade some items</a>{% if run.status in ("queued", "running") %}, or wait for <a href="/judge/{{ run.id }}">run #{{ run.id }}</a> to finish{% endif %}.</p>
+  {% if filtered %}<p class="muted">No item matches these filters{{ " for " ~ task if task }}. <a href="/disagreements?run_id={{ run.id }}{{ '&task=' ~ task if task }}">Clear the filters</a>.</p>
+  {% else %}<p class="muted">No item has both a human grade and a judge score yet{{ " for " ~ task if task }}. <a href="/grade{{ '?task=' ~ task if task }}">Grade some items</a>{% if run.status in ("queued", "running") %}, or wait for <a href="/judge/{{ run.id }}">run #{{ run.id }}</a> to finish{% endif %}.</p>{% endif %}
 {% else %}
-<p class="small muted">Run #{{ run.id }} ({{ run.model }}). Sorted by the absolute difference between the judge's median score and the mean human score. Top {{ rows | length }} shown.</p>
+<p class="small muted">Run #{{ run.id }} ({{ run.model }}). Sorted by the absolute difference between the judge's median score and the mean human score. Top {{ rows | length }} shown{% if agree %}, only items that two or more graders scored the same{% endif %}.</p>
 {% for d in rows %}{% set r = d.row %}
 <details class="panel" {% if loop.index <= 3 %}open{% endif %}>
   <summary><strong>{{ r.item.external_id }}</strong> <span class="badge">{{ r.item.task_type }}</span>
@@ -35,7 +48,8 @@
         <span class="muted small">({{ g.order }}, repeat {{ g.repeat_idx + 1 }})</span>: <span class="rationale">{{ g.rationale or g.error }}</span></li>{% endfor %}</ul>
     </div>
   </div>
-  <p class="small muted">Answer source: {{ r.item.candidate_source }}{% if r.item.quality_tier %} · intended tier: {{ r.item.quality_tier }}{% endif %}</p>
+  <p class="small muted">Answer source: {{ r.item.candidate_source }}{% if r.item.quality_tier %} · intended tier: {{ r.item.quality_tier }}{% endif %}
+    · <a href="/judge/{{ run.id }}/items/{{ r.item.id }}">Exact prompts and raw judge replies</a></p>
 </details>
 {% endfor %}
 {% endif %}

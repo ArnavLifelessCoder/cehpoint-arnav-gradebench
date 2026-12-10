@@ -3,6 +3,11 @@
 ## Unreleased
 
 ### Added
+- Judge profiles: list several judges in `judges.json` in the data folder (or the file named by `JUDGE_PROFILES`) and pick one on the Judge page or with `judge --judge NAME`. A profile holds the name of the variable with its key, never the key. The `JUDGE_*` settings stay as the `default` profile.
+- Analytics can compare two judge runs side by side on the items both scored: judge-human kappa and its gap to humans, stability, position flips, bias checks and verdict.
+- The self-preference check shows which model family it matched and how many answers came from that family and from others.
+- Disagreements can be filtered to items where the judge scored higher or lower, and to items where the human graders agree, and the run can be chosen on the page.
+- A page per judged item shows the exact prompts sent in both orders, the raw replies, errors and the human grades. Every disagreement links to it.
 - Rubrics page for admins: edit the criteria, score range and judge prompt of each task type. Every save makes a new version, problems are shown next to each field, and editing waits while a judge run is in progress.
 - Grading page shows "Item N of M" for your own queue, a Back link to the item you graded before, and a short help line until your first grade.
 - Every admin page says what to do next when there are no items, no other graders or no judge runs.
@@ -17,6 +22,10 @@
 - `generate --redo SOURCE_ID` makes one answer again even if it is cached.
 
 ### Fixed
+- The self-preference check matches the judge's model family exactly. Before, a short family name such as "o" counted any answer source containing that letter as the judge's own.
+- Analytics loads several times faster with 300 items, with the same confidence intervals as before.
+- Resuming a run whose judge profile was removed says so instead of resuming with a different judge.
+- The Groq example model is `openai/gpt-oss-120b`; Groq no longer serves `llama-3.3-70b-versatile`.
 - Analytics and the disagreement list no longer compare judge scores made with an older rubric version against human grades made with the current one.
 - A judge prompt template that fails with an ordinary Python error, such as dividing by zero, is reported as a template error instead of crashing.
 - Unknown addresses show the normal error page instead of raw JSON.

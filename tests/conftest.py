@@ -42,8 +42,8 @@ def settings(tmp_path):
 def app_client(settings, monkeypatch):
     from gradebench.web import create_app
 
-    def factory():
-        return ChatClient(settings.judge_base_url, "k", settings.judge_model, rpm=0,
+    def factory(profile):
+        return ChatClient(profile.base_url, "k", profile.model, rpm=0,
                           transport=fake_judge_transport(length_based_score), sleep=lambda s: None)
 
     # Run judge jobs inline so tests are deterministic.

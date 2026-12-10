@@ -26,7 +26,8 @@ from .config import Settings
 from .db import get_session, init_engine, session_scope
 from .importer import import_items, item_counts
 from .judge.client import ChatClient
-from .judge.prompts import DEFAULT_JUDGE_PROMPT, check_template
+from .judge.profiles import JudgeProfile, Profiles, load_profiles
+from .judge.prompts import DEFAULT_JUDGE_PROMPT, SYSTEM_PROMPT, check_template, render_prompt
 from .judge.runner import create_run, recover_interrupted_runs, start_in_background
 from .models import TASK_TYPES, Assignment, HumanGrade, Item, JudgeGrade, JudgeRun, Rubric, User
 from .seed import seed_rubrics, seed_sample_items
@@ -50,7 +51,7 @@ def grading_order(user_id: int, item_ids: list[int]) -> list[int]:
     return ids
 
 
-def create_app(settings: Settings, client_factory: Callable[[], ChatClient] | None = None) -> FastAPI:
+def create_app(settings: Settings, client_factory: Callable[[JudgeProfile], ChatClient] | None = None) -> FastAPI:
     init_engine(settings.database_url)
     with session_scope() as db:
         seed_rubrics(db)
@@ -58,9 +59,12 @@ def create_app(settings: Settings, client_factory: Callable[[], ChatClient] | No
         recover_interrupted_runs(db)
 
     if client_factory is None:
-        def client_factory() -> ChatClient:
-            return ChatClient(settings.judge_base_url, settings.judge_api_key, settings.judge_model,
-                              rpm=settings.judge_rpm, timeout_s=settings.judge_timeout_s)
+        def client_factory(profile: JudgeProfile) -> ChatClient:
+            return ChatClient(profile.base_url, profile.api_key(), profile.model,
+                              rpm=profile.rpm, timeout_s=profile.timeout_s)
+
+    def judges() -> Profiles:
+        return load_profiles(settings)  # read on each use, so edits to judges.json show without a restart
 
     app = FastAPI(title="GradeBench", version=__version__, docs_url=None, redoc_url=None)
     app.add_middleware(SessionMiddleware, secret_key=settings.secret_key, same_site="lax",
@@ -161,7 +165,7 @@ def create_app(settings: Settings, client_factory: Callable[[], ChatClient] | No
         if user.is_admin:
             ctx["progress"] = assignments.progress(db)
             ctx["runs"] = db.scalars(select(JudgeRun).order_by(JudgeRun.id.desc()).limit(5)).all()
-            ctx["judge_configured"] = bool(settings.judge_base_url and settings.judge_model)
+            ctx["judge_configured"] = judges().configured
         return render(request, "home.html", user, **ctx)
 
     @app.get("/health")
@@ -178,7 +182,7 @@ def create_app(settings: Settings, client_factory: Callable[[], ChatClient] | No
             "version": __version__,
             "database": "ok" if db_ok else "error",
             "items": db.scalar(select(func.count()).select_from(Item)) if db_ok else None,
-            "judge_configured": bool(settings.judge_base_url and settings.judge_model),
+            "judge_configured": judges().configured,
             "judge_runs_running": running,
         }
         return JSONResponse(body, status_code=200 if db_ok else 503)
@@ -431,26 +435,33 @@ def create_app(settings: Settings, client_factory: Callable[[], ChatClient] | No
     @app.get("/judge", response_class=HTMLResponse)
     def judge_page(request: Request, user: User = Depends(admin_user), db: Session = Depends(get_session)):
         runs = db.scalars(select(JudgeRun).order_by(JudgeRun.id.desc())).all()
-        return render(request, "judge.html", user, runs=runs, settings=settings, n_items=sum(item_counts(db).values()),
-                      configured=bool(settings.judge_base_url and settings.judge_model),
-                      rubrics=list(_active_rubrics(db).values()))
+        profiles = judges()
+        return render(request, "judge.html", user, runs=runs, n_items=sum(item_counts(db).values()),
+                      profiles=profiles, configured=profiles.configured, rubrics=list(_active_rubrics(db).values()),
+                      run_profile={r.id: getattr(profiles.for_run(r.model, r.base_url), "name", None) for r in runs})
 
     @app.post("/judge")
     def judge_start(request: Request, task_type: str = Form(""), repeats: int = Form(1), swap: bool = Form(False),
-                    temperature: float = Form(0.0), user: User = Depends(admin_user),
+                    temperature: float = Form(0.0), profile: str = Form(""), user: User = Depends(admin_user),
                     db: Session = Depends(get_session)):
         if db.scalar(select(func.count()).select_from(JudgeRun).where(JudgeRun.status.in_(["queued", "running"]))):
             flash(request, "A judge run is already in progress. Wait for it to finish or cancel it.", "error")
             return RedirectResponse("/judge", status_code=303)
+        profiles = judges()
+        chosen = profiles.get(profile) if profile else (profiles.profiles[0] if profiles.profiles else None)
+        if chosen is None:
+            flash(request, f"There is no judge profile called '{profile}'." if profile else
+                  "No judge is configured.", "error")
+            return RedirectResponse("/judge", status_code=303)
         try:
-            run = create_run(db, model=settings.judge_model, base_url=settings.judge_base_url,
+            run = create_run(db, model=chosen.model, base_url=chosen.base_url,
                              task_type=task_type or None, repeats=repeats, swap=swap, temperature=temperature)
         except ValueError as exc:
             flash(request, str(exc), "error")
             return RedirectResponse("/judge", status_code=303)
         db.commit()
-        log.info("Starting judge run %d (%d calls)", run.id, run.total_calls)
-        start_in_background(run.id, client_factory)
+        log.info("Starting judge run %d with profile %s (%d calls)", run.id, chosen.name, run.total_calls)
+        start_in_background(run.id, lambda: client_factory(chosen))
         return RedirectResponse(f"/judge/{run.id}", status_code=303)
 
     @app.get("/judge/{run_id}", response_class=HTMLResponse)
@@ -476,9 +487,14 @@ def create_app(settings: Settings, client_factory: Callable[[], ChatClient] | No
         run = db.get(JudgeRun, run_id)
         if run is None or run.status not in ("failed", "cancelled"):
             raise HTTPException(400, "Only failed or cancelled runs can be resumed.")
+        chosen = judges().for_run(run.model, run.base_url)
+        if chosen is None:
+            flash(request, f"No judge profile uses {run.model} at {run.base_url} any more. Add it back to "
+                           "judges.json or the JUDGE_* settings to resume this run.", "error")
+            return RedirectResponse(f"/judge/{run_id}", status_code=303)
         run.status = "queued"
         db.commit()
-        start_in_background(run.id, client_factory)
+        start_in_background(run.id, lambda: client_factory(chosen))
         return RedirectResponse(f"/judge/{run_id}", status_code=303)
 
     # ---------- analytics ----------
@@ -489,22 +505,60 @@ def create_app(settings: Settings, client_factory: Callable[[], ChatClient] | No
         return db.scalar(select(JudgeRun).where(JudgeRun.done_calls > 0).order_by(JudgeRun.id.desc()))
 
     @app.get("/analytics", response_class=HTMLResponse)
-    def analytics_page(request: Request, run_id: int | None = None, user: User = Depends(admin_user),
-                       db: Session = Depends(get_session)):
+    def analytics_page(request: Request, run_id: int | None = None, compare_id: int | None = None,
+                       user: User = Depends(admin_user), db: Session = Depends(get_session)):
         run = _pick_run(db, run_id)
         reports = [analytics.build_task_report(db, t, run) for t in TASK_TYPES]
         runs = db.scalars(select(JudgeRun).where(JudgeRun.done_calls > 0).order_by(JudgeRun.id.desc())).all()
-        return render(request, "analytics.html", user, reports=reports, run=run, runs=runs,
+        other = db.get(JudgeRun, compare_id) if compare_id and run and compare_id != run.id else None
+        comparison = analytics.compare_runs(db, run, other) if other else None
+        return render(request, "analytics.html", user, reports=reports, run=run, runs=runs, other=other,
+                      comparison=comparison,
                       n_items=sum(item_counts(db).values()),
                       thresholds={"gap": analytics.MAX_KAPPA_GAP, "stability": analytics.MIN_STABILITY,
-                                  "alpha": analytics.BIAS_ALPHA})
+                                  "alpha": analytics.BIAS_ALPHA, "probe_group": analytics.MIN_PROBE_GROUP})
 
     @app.get("/disagreements", response_class=HTMLResponse)
     def disagreements_page(request: Request, run_id: int | None = None, task: str | None = None,
+                           direction: str | None = None, agree: str | None = None,
                            user: User = Depends(admin_user), db: Session = Depends(get_session)):
         run = _pick_run(db, run_id)
-        rows = analytics.disagreements(db, task if task in TASK_TYPES else None, run.id) if run else []
-        return render(request, "disagreements.html", user, rows=rows, run=run, task=task)
+        direction = direction if direction in ("higher", "lower") else None
+        rows = analytics.disagreements(db, task if task in TASK_TYPES else None, run.id, direction=direction,
+                                       humans_agree=bool(agree)) if run else []
+        runs = db.scalars(select(JudgeRun).where(JudgeRun.done_calls > 0).order_by(JudgeRun.id.desc())).all()
+        filtered = bool(direction or agree)
+        if run and not rows and filtered:  # say whether the filters hid items or there were none to hide
+            filtered = bool(analytics.disagreements(db, task if task in TASK_TYPES else None, run.id, limit=1))
+        return render(request, "disagreements.html", user, rows=rows, run=run, runs=runs, task=task,
+                      direction=direction, agree=bool(agree), filtered=filtered)
+
+    @app.get("/judge/{run_id}/items/{item_id}", response_class=HTMLResponse)
+    def judge_item_page(request: Request, run_id: int, item_id: int, user: User = Depends(admin_user),
+                        db: Session = Depends(get_session)):
+        run, item = db.get(JudgeRun, run_id), db.get(Item, item_id)
+        if run is None or item is None:
+            raise HTTPException(404, "This judge run or item does not exist.")
+        calls = db.scalars(select(JudgeGrade).where(JudgeGrade.run_id == run_id, JudgeGrade.item_id == item_id)
+                           .order_by(JudgeGrade.order.desc(), JudgeGrade.repeat_idx)).all()
+        if not calls:
+            raise HTTPException(404, f"Run #{run_id} has no calls for item {item.external_id}.")
+        # Prompts are rebuilt from the stored rubric version. Items with grades cannot be changed by an import
+        # and rubric versions are never edited, so this is the text that was sent.
+        prompts = {}
+        for g in calls:
+            if g.order not in prompts:
+                r = db.get(Rubric, g.rubric_id)
+                prompts[g.order] = render_prompt(r.judge_prompt, question=item.question,
+                                                 reference=item.reference_answer, candidate=item.candidate_answer,
+                                                 criteria=r.criteria, scale_min=r.scale_min, scale_max=r.scale_max,
+                                                 order=g.order)
+        rubric = db.get(Rubric, calls[0].rubric_id)
+        humans = db.execute(select(User.username, HumanGrade.score, HumanGrade.comment).select_from(HumanGrade)
+                            .join(User, HumanGrade.grader_id == User.id).where(HumanGrade.item_id == item_id, HumanGrade.rubric_id == rubric.id)
+                            .order_by(User.username)).all()
+        return render(request, "judge_item.html", user, run=run, item=item, calls=calls, prompts=prompts,
+                      rubric=rubric, humans=humans, system_prompt=SYSTEM_PROMPT)
 
     # ---------- export ----------
 
