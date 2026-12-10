@@ -8,7 +8,7 @@
   <p>{{ run.done_calls }} of {{ run.total_calls }} calls done, {{ run.failed_calls }} failed.</p>
   {% if run.error %}<div class="notice error">{{ run.error }}</div>{% endif %}
   {% if run.status in ("queued", "running") %}
-    <form method="post" action="/judge/{{ run.id }}/cancel"><button class="secondary" type="submit">Cancel</button></form>
+    <form method="post" action="/judge/{{ run.id }}/cancel"><button class="secondary" type="submit">Cancel judge run</button></form>
     <p class="small muted">This page refreshes every 5 seconds.</p>
   {% elif run.status in ("failed", "cancelled") %}
     <form method="post" action="/judge/{{ run.id }}/resume"><button type="submit">Resume</button></form>

@@ -79,7 +79,9 @@ def create_app(settings: Settings, client_factory: Callable[[JudgeProfile], Chat
     def flash(request: Request, message: str, kind: str = "ok") -> None:
         request.session.setdefault("flash", []).append({"kind": kind, "text": message})
 
-    templates.env.globals["pop_flash"] = lambda request: request.session.pop("flash", [])
+    # An error page for a crash is drawn outside the session middleware, where there may be no session.
+    templates.env.globals["pop_flash"] = lambda request: (request.session.pop("flash", [])
+                                                          if "session" in request.scope else [])
 
     @app.exception_handler(LoginRequired)
     async def _login_required(request: Request, _exc: LoginRequired):  # noqa: ANN202
@@ -94,11 +96,23 @@ def create_app(settings: Settings, client_factory: Callable[[JudgeProfile], Chat
         text = exc.detail if isinstance(exc, HTTPException) else message.get(exc.status_code, exc.detail)
         return render(request, "error.html", status_code=exc.status_code, message=text)
 
+    @app.exception_handler(Exception)
+    async def _server_error(request: Request, exc: Exception):  # noqa: ANN202
+        # The traceback goes to the log; the person sees a plain message, never the exception text.
+        log.error("Unexpected error on %s %s", request.method, request.url.path, exc_info=exc)
+        if request.url.path.startswith("/api/"):
+            return JSONResponse({"detail": "Internal error. The details are in the server log."}, status_code=500)
+        return render(request, "error.html", status_code=500,
+                      message="Something went wrong on our side. Nothing you entered was lost; the details are "
+                              "in the server log (docker compose logs). Try again, or go back to the start page.")
+
     @app.middleware("http")
     async def _log_requests(request: Request, call_next):  # noqa: ANN001, ANN202
         start = time.monotonic()
         response = await call_next(request)
-        if not request.url.path.startswith("/static"):
+        # Static files and the Docker health check every 30 s would bury everything else in the log.
+        quiet = request.url.path.startswith("/static") or (request.url.path == "/health" and response.status_code == 200)
+        if not quiet:
             log.info("%s %s -> %d (%d ms)", request.method, request.url.path, response.status_code,
                      (time.monotonic() - start) * 1000)
         return response
@@ -477,6 +491,7 @@ def create_app(settings: Settings, client_factory: Callable[[JudgeProfile], Chat
         run = db.get(JudgeRun, run_id)
         if run and run.status in ("queued", "running"):
             run.status = "cancelled"
+            log.info("Judge run %d cancelled by %s", run_id, user.username)
         return RedirectResponse(f"/judge/{run_id}", status_code=303)
 
     @app.post("/judge/{run_id}/resume")
@@ -492,6 +507,8 @@ def create_app(settings: Settings, client_factory: Callable[[JudgeProfile], Chat
             return RedirectResponse(f"/judge/{run_id}", status_code=303)
         run.status = "queued"
         db.commit()
+        log.info("Resuming judge run %d with profile %s (%d of %d calls done)", run.id, chosen.name, run.done_calls,
+                 run.total_calls)
         start_in_background(run.id, lambda: client_factory(chosen))
         return RedirectResponse(f"/judge/{run_id}", status_code=303)
 

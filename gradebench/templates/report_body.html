@@ -54,7 +54,7 @@
 <h3>Judges</h3>
 {% if r.columns %}
 <div class="table-wrap"><table>
-  <tr><th>Run</th><th>Model</th><th>Family</th><th>Endpoint</th><th class="num">Repeats per order</th><th>Swap</th><th class="num">Temperature</th><th class="num">Calls done / planned</th><th class="num">Failed</th><th>Status</th></tr>
+  <tr><th>Judge run</th><th>Model</th><th>Family</th><th>Endpoint</th><th class="num">Repeats per order</th><th>Swap</th><th class="num">Temperature</th><th class="num">Calls done / planned</th><th class="num">Failed</th><th>Status</th></tr>
   {% for c in r.columns %}{% set run = c.run %}
   <tr><td>#{{ run.id }}</td><td>{{ run.model }}</td><td>{{ c.family }}</td><td>{{ c.host }}</td><td class="num">{{ run.repeats }}</td><td>{{ "on" if run.swap else "off" }}</td><td class="num">{{ run.temperature }}</td><td class="num">{{ run.done_calls }} / {{ run.total_calls }}</td><td class="num">{{ run.failed_calls }}</td><td>{{ run.status }}</td></tr>
   {% endfor %}

@@ -21,8 +21,14 @@ from .config import load_settings
 from .db import init_engine, session_scope
 
 
-def _setup(settings) -> None:  # noqa: ANN001
+def configure_logging(settings) -> None:  # noqa: ANN001
     logging.basicConfig(level=settings.log_level, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    # httpx logs every request at INFO; the judge client already logs failures and retries itself.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+
+
+def _setup(settings) -> None:  # noqa: ANN001
+    configure_logging(settings)
     init_engine(settings.database_url)
     from .seed import seed_rubrics, seed_sample_items
     with session_scope() as db:
@@ -59,7 +65,7 @@ def main(argv: list[str] | None = None) -> int:
         import uvicorn
 
         from .web import create_app
-        logging.basicConfig(level=settings.log_level, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+        configure_logging(settings)
         uvicorn.run(create_app(settings), host=args.host, port=args.port, log_level="warning")
         return 0
 
@@ -156,6 +162,8 @@ def _judge(args, settings) -> int:  # noqa: ANN001
                 return 1
         run_id = run.id
     print(f"Run #{run_id} with judge '{profile.name}' ({profile.model}){' resumed' if args.resume else ''}.", flush=True)
+    logging.getLogger("gradebench").info("%s judge run %d with profile %s from the command line",
+                                         "Resuming" if args.resume else "Starting", run_id, profile.name)
     execute_run(run_id, lambda: ChatClient(profile.base_url, profile.api_key(), profile.model,
                                            rpm=profile.rpm, timeout_s=profile.timeout_s))
     with session_scope() as db:

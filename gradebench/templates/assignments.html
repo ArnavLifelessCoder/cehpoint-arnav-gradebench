@@ -46,7 +46,7 @@
       <input type="number" id="overlap_{{ t }}" name="overlap_{{ t }}" min="0" max="{{ counts[t] }}" value="{{ overlap[t] }}" style="width:110px"></div>
   {% endfor %}
   </div>
-  <p style="margin-bottom:0"><button type="submit">Assign</button>
+  <p style="margin-bottom:0"><button type="submit">Assign items</button>
   {% if current %}<span class="small muted">This replaces the current assignments. No grades are deleted, and items a grader has already graded stay assigned to them.</span>{% endif %}</p>
 </form>
 <p class="small muted">The split is balanced by task type and by quality tier, so each grader gets a similar mix. Graders never see the tier.</p>

@@ -21,7 +21,7 @@
 <div class="panel">
   <form method="post" action="/import" enctype="multipart/form-data" class="inline">
     <div style="flex:1"><label for="file">CSV or JSON file (up to 10 MB)</label><input type="file" id="file" name="file" accept=".csv,.json" required></div>
-    <button type="submit">Import</button>
+    <button type="submit">Import items</button>
   </form>
   <p class="small muted">If any row is invalid, nothing is imported and every problem is listed. Items with an existing <code>external_id</code> are updated, unless they already have grades.</p>
 </div>

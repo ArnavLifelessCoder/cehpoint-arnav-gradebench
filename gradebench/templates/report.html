@@ -8,7 +8,7 @@
     <div><label>Judge runs in the report</label>
       {% for run in all_runs %}<label class="check"><input type="checkbox" name="runs" value="{{ run.id }}" {% if run.id in chosen_ids %}checked{% endif %}> #{{ run.id }} {{ run.model }} <span class="muted small">({{ run.status }}, {{ run.done_calls }} of {{ run.total_calls }} calls)</span></label>{% endfor %}
     </div>
-    <button type="submit" class="secondary">Show</button>
+    <button type="submit" class="secondary">Use these judge runs</button>
     {% endif %}
     <a class="button" href="/report/download{{ query }}">Download report (HTML)</a>
   </form>

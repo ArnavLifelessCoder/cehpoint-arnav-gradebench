@@ -18,7 +18,7 @@
   <div><label for="username">Username</label><input type="text" id="username" name="username" value="{{ username or '' }}" required></div>
   <div><label for="password">Password (8+ characters)</label><input type="password" id="password" name="password" minlength="8" autocomplete="new-password" required></div>
   <div><label for="role">Role</label><select id="role" name="role"><option value="grader">Grader</option><option value="admin">Admin</option></select></div>
-  <button type="submit">Add</button>
+  <button type="submit">Add account</button>
 </form>
 <p class="small muted">Graders can only grade. They never see other people's grades or the judge's scores. Share the username and password with them yourself.</p>
 {% endblock %}
