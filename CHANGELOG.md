@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- `docs/grading_guide.md`, the guide every grader reads before starting.
 - Grading in a spreadsheet: download your remaining items as a CSV, fill in the scores, upload it back. Also as the `sheet` command.
 - MIT licence.
 - Release scripts `scripts/make_release.ps1` and `scripts/make_release.sh`: build the zip from committed files only, check it for API keys and run the tests on the unzipped copy.

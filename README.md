@@ -114,7 +114,7 @@ A typical study, start to finish:
 1. **Add graders** on the Graders page. Each grader gets their own login and sees only the grading pages.
 2. **Import items** on the Import page (CSV or JSON; the page lists the columns), or use the 300 bundled items. A bad file is rejected as a whole, with every problem listed by row.
 3. **Assign items** on the Assignments page (optional). Pick the graders and how many items per task type they all share (default 30). Agreement between graders is measured on the shared items; the rest are split between them, balanced by task type and quality tier. Without assignments every grader sees every item. Assigning again never deletes grades.
-4. **Grade.** Each grader opens Grade. Keys `1` to `5` pick a score, `c` jumps to the comment, `Ctrl+Enter` saves, and Back returns to the item graded before. Graders never see other grades or the judge's output.
+4. **Grade.** Each grader opens Grade. Keys `1` to `5` pick a score, `c` jumps to the comment, `Ctrl+Enter` saves, and Back returns to the item graded before. Graders never see other grades or the judge's output. Give every grader [docs/grading_guide.md](docs/grading_guide.md) before they start.
    Prefer a spreadsheet? On Grade, choose **Grade in a spreadsheet instead**: download your remaining items as a CSV (question, reference answer, answer to grade, rubric; nothing a grader should not see), type a score in each row in Excel, LibreOffice or Google Sheets, save as CSV and upload it. Rows without a score stay in your queue; one bad row means nothing is saved and every problem is listed. With Docker the same works from the command line for any account:
 
    ```powershell
