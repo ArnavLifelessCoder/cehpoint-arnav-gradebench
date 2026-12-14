@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 (2026-12-14): first full release
 
 ### Added
 - `LOAD_SAMPLE_DATA=false` in `.env` starts the app with no items, so a new install can hold only your own data.
@@ -35,6 +35,7 @@
 - `generate --redo SOURCE_ID` makes one answer again even if it is cached.
 
 ### Fixed
+- The release script refuses to build while a tracked file has uncommitted changes, so the zip always matches a commit.
 - Analytics no longer offers to grade a task type that has no items; it points to the Import page instead.
 - DESIGN.md described statistics the app does not show (exact agreement, unweighted Cohen's kappa) and said Fleiss' kappa needs three graders.
 - The menu no longer wraps onto several lines on mid-size windows.
@@ -67,6 +68,7 @@
 - Dataset collector no longer copies Stack Exchange tag badges such as "united-states" into reference answers.
 
 ### Changed
+- The release script also checks for NVIDIA API keys.
 - A setting in `.env` that cannot be read now stops the command line with a one-line message instead of a stack trace.
 - New look across the app: sticky top bar, card panels, clearer tables, buttons, fields, badges and progress bars, and a centred login page.
 - Grading page: the score form stays in view while you scroll a long answer, and the answer being graded stands out from the question and reference.
