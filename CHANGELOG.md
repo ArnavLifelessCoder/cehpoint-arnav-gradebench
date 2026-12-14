@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- The study report, `study_report.html`, in the repo root: Gemini 2.5 Flash and NVIDIA Nemotron 3 Ultra against two human graders on 300 items.
 - A tab icon that matches the logo.
 - `docs/grading_guide.md`, the guide every grader reads before starting.
 - Grading in a spreadsheet: download your remaining items as a CSV, fill in the scores, upload it back. Also as the `sheet` command.

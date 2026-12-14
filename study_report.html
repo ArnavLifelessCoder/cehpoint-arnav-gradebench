@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GradeBench study report</title>
+<style>
+:root {
+  --bg: #f4f5f7; --panel: #fff; --text: #1b1f24; --muted: #5f6b7a; --line: #e3e6ea; --line-strong: #d3d9e0;
+  --accent: #2b5c8f; --accent-strong: #1f4870; --accent-soft: #e8f0f8; --accent-ring: rgba(43, 92, 143, .18);
+  --ok: #2e7d4f; --ok-soft: #e8f5ed; --warn: #9a5b00; --warn-soft: #fdf3e1; --bad: #b3261e; --bad-soft: #fcecea;
+  --head: #f8f9fb; --hover: #f9fafc;
+  --radius: 12px; --radius-sm: 8px;
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, .05);
+  --shadow: 0 1px 3px rgba(16, 24, 40, .07), 0 1px 2px rgba(16, 24, 40, .04);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); text-underline-offset: 2px; }
+a:hover { color: var(--accent-strong); }
+main { max-width: 1120px; margin: 0 auto; padding: 28px 24px 56px; }
+footer { text-align: center; padding: 20px 16px 28px; font-size: 13px; }
+h1 { font-size: 24px; font-weight: 700; letter-spacing: -.01em; margin: 0 0 18px; }
+h2 { font-size: 17px; font-weight: 650; margin: 32px 0 12px; }
+h3 { font-size: 15px; font-weight: 650; margin: 18px 0 6px; }
+code { font: 13px ui-monospace, Consolas, monospace; background: #eef1f4; border-radius: 4px; padding: 1px 5px; overflow-wrap: anywhere; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+
+/* top bar */
+.topbar { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px;
+  padding: 10px 24px; background: rgba(255, 255, 255, .94); border-bottom: 1px solid var(--line); box-shadow: var(--shadow-sm);
+  backdrop-filter: saturate(160%) blur(6px); }
+.brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; font-size: 16px; color: var(--text); text-decoration: none; letter-spacing: -.01em; }
+.brand::before { content: ""; width: 22px; height: 22px; border-radius: 7px; flex: none;
+  background: linear-gradient(135deg, var(--accent) 0%, #4f8fcf 100%); box-shadow: inset 0 -6px 0 rgba(255, 255, 255, .22); }
+.brand:hover { color: var(--text); }
+.topbar nav { display: flex; flex-wrap: wrap; gap: 2px; flex: 1; }
+.topbar nav a { text-decoration: none; color: #3a4350; padding: 6px 10px; border-radius: var(--radius-sm); font-size: 14.5px; transition: background .12s, color .12s; }
+.topbar nav a:hover { background: #f0f3f7; color: var(--text); }
+.topbar nav a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.logout { display: flex; gap: 10px; align-items: center; white-space: nowrap; font-size: 14px; }
+
+/* panels and overview cards */
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 18px; box-shadow: var(--shadow); }
+.grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.grid > .panel { margin-bottom: 0; }
+.grid > .panel > .muted.small:first-child { text-transform: uppercase; letter-spacing: .06em; font-size: 11.5px; font-weight: 650; margin-bottom: 4px; }
+.stat { font-size: 30px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.2; margin-bottom: 4px; }
+.stat .small { font-weight: 400; letter-spacing: 0; }
+
+/* tables */
+table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); margin-bottom: 16px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 650; font-size: 12.5px; color: var(--muted); background: var(--head); }
+tr:last-child > td { border-bottom: none; }
+tbody tr:hover > td, table tr:hover > td { background: var(--hover); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.num, .nowrap { white-space: nowrap; }
+td code { overflow-wrap: normal; white-space: nowrap; }
+.panel table { border: none; border-radius: 0; box-shadow: none; overflow: visible; }
+.panel table th { background: transparent; border-bottom-color: var(--line-strong); }
+.table-wrap { overflow-x: auto; margin-bottom: 16px; border-radius: var(--radius); }
+.table-wrap > table { margin-bottom: 0; }
+
+/* forms */
+label { display: block; font-weight: 600; font-size: 14px; margin: 14px 0 5px; }
+input[type=text], input[type=password], input[type=number], input[type=file], select, textarea {
+  width: 100%; padding: 9px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); font: inherit;
+  background: #fff; color: var(--text); transition: border-color .12s, box-shadow .12s; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+textarea { min-height: 80px; resize: vertical; }
+input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
+button, .button {
+  display: inline-block; padding: 9px 18px; border: 1px solid var(--accent); background: var(--accent); color: #fff;
+  border-radius: var(--radius-sm); font: inherit; font-weight: 600; cursor: pointer; text-decoration: none;
+  box-shadow: var(--shadow-sm); transition: background .12s, border-color .12s, transform .06s; }
+.button:hover { color: #fff; }
+button.secondary, .button.secondary { background: #fff; color: var(--accent); border-color: var(--line-strong); }
+button.link { background: none; border: none; color: var(--accent); padding: 0; font-weight: 400; box-shadow: none; }
+button:not(.link):not(:disabled):hover, .button:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
+button.secondary:not(:disabled):hover, .button.secondary:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+button:not(.link):not(:disabled):active, .button:active { transform: translateY(1px); }
+button.link:hover { text-decoration: underline; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.inline { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
+.inline label { margin-top: 0; }
+label.check { display: inline-flex; gap: 6px; align-items: center; font-weight: 400; margin: 0 12px 0 0; }
+.field-error { color: var(--bad); font-size: 13px; margin-top: 4px; }
+textarea.mono { font: 13px/1.45 ui-monospace, Consolas, monospace; }
+details > summary { cursor: pointer; color: var(--accent); }
+
+/* messages and status */
+.notice { padding: 11px 14px; border-radius: var(--radius-sm); margin-bottom: 18px; border: 1px solid; border-left-width: 4px; }
+.notice.ok { background: var(--ok-soft); border-color: #b9dcc6; border-left-color: var(--ok); }
+.notice.error { background: var(--bad-soft); border-color: #efc2bf; border-left-color: var(--bad); }
+.notice.warn { background: var(--warn-soft); border-color: #f0d9a8; border-left-color: var(--warn); }
+.errors li { margin-bottom: 2px; }
+.badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.5;
+  background: var(--accent-soft); color: var(--accent); white-space: nowrap; vertical-align: 1px; }
+.badge.done, .badge.replace { background: var(--ok-soft); color: var(--ok); }
+.badge.running, .badge.queued, .badge.spot { background: var(--warn-soft); color: var(--warn); }
+.badge.failed, .badge.keep { background: var(--bad-soft); color: var(--bad); }
+.progress { height: 8px; background: #e7eaee; border-radius: 999px; overflow: hidden; }
+.progress > div { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent) 0%, #4f8fcf 100%); }
+
+/* grading */
+.grade-layout { display: grid; grid-template-columns: 1fr 340px; gap: 18px; }
+@media (max-width: 860px) { .grade-layout { grid-template-columns: 1fr; } }
+.answer { white-space: pre-wrap; background: #fafbfc; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 14px 16px; line-height: 1.6; }
+h3.to-grade { color: var(--accent); }
+h3.to-grade + .answer { border-color: var(--accent); border-left-width: 4px; background: #fff; }
+.rubric { white-space: pre-wrap; font-size: 13px; line-height: 1.55; }
+.scores { display: flex; gap: 8px; margin: 8px 0 4px; }
+.scores input { position: absolute; opacity: 0; pointer-events: none; }
+.scores label { margin: 0; flex: 1; text-align: center; padding: 11px 0; border: 1px solid var(--line-strong); border-radius: 10px;
+  cursor: pointer; background: #fff; font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; transition: background .12s, border-color .12s, color .12s; }
+.scores label:hover { border-color: var(--accent); background: var(--accent-soft); }
+.scores input:checked + label, .scores input:checked + label:hover { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: var(--shadow-sm); }
+.scores input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (min-width: 861px) {
+  .grade-side { position: sticky; top: 72px; align-self: start; max-height: calc(100vh - 84px); overflow-y: auto; }
+}
+kbd { font: 12px ui-monospace, monospace; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: #fff; }
+
+/* analytics, judge pages and the report */
+.confusion td { text-align: center; min-width: 38px; }
+.confusion td.diag { font-weight: 700; background: var(--accent-soft); }
+.rationale { white-space: pre-wrap; font-size: 13px; }
+pre.prompt { white-space: pre-wrap; word-break: break-word; font: 13px/1.5 ui-monospace, Consolas, monospace; background: #fafbfc; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 14px; margin: 8px 0 0; }
+.author-text { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin: 10px 0; }
+.author-label { margin: 0 0 4px; }
+.example .answer { max-height: 240px; overflow: auto; }
+
+/* login and first-time setup */
+.auth-card { max-width: 400px; margin: 56px auto; padding: 28px; }
+.auth-card h1 { margin-bottom: 6px; }
+.auth-card button { width: 100%; padding: 10px 18px; }
+
+/* keyboard focus */
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* when the menu no longer fits beside the name: name and log out on one row, the menu on its own row under them */
+@media (max-width: 1180px) {
+  .topbar { row-gap: 4px; }
+  .topbar .logout { margin-left: auto; }
+  .topbar nav { order: 3; flex: 1 0 100%; margin-left: -10px; }
+}
+/* narrower still: the menu row scrolls sideways instead of wrapping */
+@media (max-width: 900px) {
+  .topbar nav { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; white-space: nowrap; scrollbar-width: none; }
+}
+@media (max-width: 640px) {
+  .topbar { padding: 8px 14px; gap: 6px 12px; }
+  main { padding: 18px 14px 40px; }
+  main table, main .panel table { display: block; overflow-x: auto; }
+  h1 { font-size: 21px; }
+  .panel { padding: 16px; }
+}
+
+@media print {
+  .topbar, footer { display: none; }
+  body { background: #fff; }
+  .panel, table { box-shadow: none; }
+}
+
+body { background: #fff; }
+main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+@media print { details { display: block; } details > summary { list-style: none; } .panel { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Can an LLM judge replace human graders? GradeBench study report</h1>
+
+
+
+
+
+<p class="muted">GradeBench 0.1.0 · generated 2026-12-14 09:49 UTC from the data in this installation. Every number below is computed by the app; only the parts marked "Written by the author" are typed by a person.</p>
+
+<h2 id="summary">1. Summary</h2>
+
+<table>
+  <tr><th>Task type</th><th>gemini-2.5-flash <span class="muted small">(run #2)</span></th><th>nvidia/nemotron-3-ultra-550b-a55b <span class="muted small">(run #3)</span></th></tr>
+  
+  <tr><td><strong>Law</strong></td>
+    
+    <td><span class="badge keep">keep humans</span><br>
+      <span class="small">judge-human kappa 0.53 vs human-human 0.91; gap CI upper 0.50; stability 62%; 100 items with 2+ human grades</span></td>
+    
+    <td><span class="badge keep">keep humans</span><br>
+      <span class="small">judge-human kappa 0.66 vs human-human 0.91; gap CI upper 0.37; stability 45%; 100 items with 2+ human grades</span></td>
+    </tr>
+  
+  <tr><td><strong>Tax</strong></td>
+    
+    <td><span class="badge keep">keep humans</span><br>
+      <span class="small">judge-human kappa 0.74 vs human-human 0.95; gap CI upper 0.30; stability 69%; 100 items with 2+ human grades</span></td>
+    
+    <td><span class="badge keep">keep humans</span><br>
+      <span class="small">judge-human kappa 0.77 vs human-human 0.95; gap CI upper 0.28; stability 63%; 100 items with 2+ human grades</span></td>
+    </tr>
+  
+  <tr><td><strong>Support</strong></td>
+    
+    <td><span class="badge keep">keep humans</span><br>
+      <span class="small">judge-human kappa 0.60 vs human-human 0.89; gap CI upper 0.39; stability 69%; 100 items with 2+ human grades</span></td>
+    
+    <td><span class="badge keep">keep humans</span><br>
+      <span class="small">judge-human kappa 0.67 vs human-human 0.89; gap CI upper 0.31; stability 61%; 100 items with 2+ human grades</span></td>
+    </tr>
+  
+</table>
+
+
+<h2 id="data">2. Data</h2>
+<p>300 items: 100 law, 100 tax, 100 support. 270 of 300 candidate answers were written by language models, the rest by the author. Sources and licences are in <code>DATA_SOURCES.md</code>.</p>
+<table>
+  <tr><th>Task type</th><th>Answer writers</th><th>Intended quality tiers</th><th class="num">Shared (overlap) items assigned</th><th class="num">Items with 2+ human grades</th></tr>
+  
+  <tr><td>Law</td>
+    <td class="small">gemini-2.5-flash 45, openai/gpt-oss-120b 45, human-author 10</td>
+    <td class="small">strong 25, partial 25, subtly_wrong 25, poor 25</td>
+    <td class="num">0</td>
+    <td class="num">100</td></tr>
+  
+  <tr><td>Tax</td>
+    <td class="small">openai/gpt-oss-120b 45, gemini-2.5-flash 45, human-author 10</td>
+    <td class="small">strong 25, partial 25, subtly_wrong 25, poor 25</td>
+    <td class="num">0</td>
+    <td class="num">100</td></tr>
+  
+  <tr><td>Support</td>
+    <td class="small">gemini-2.5-flash 46, openai/gpt-oss-120b 44, human-author 10</td>
+    <td class="small">strong 25, partial 25, subtly_wrong 25, poor 25</td>
+    <td class="num">0</td>
+    <td class="num">100</td></tr>
+  
+</table>
+<h3>Who graded how many (current rubric versions)</h3>
+
+<table>
+  <tr><th>Grader</th><th class="num">Law</th><th class="num">Tax</th><th class="num">Support</th><th class="num">Total</th></tr>
+  
+  <tr><td>aman</td><td class="num">100</td><td class="num">100</td><td class="num">100</td><td class="num">300</td></tr>
+  
+  <tr><td>arnav</td><td class="num">100</td><td class="num">100</td><td class="num">100</td><td class="num">300</td></tr>
+  
+</table>
+
+
+<h2 id="method">3. Method</h2>
+<h3>Rubrics</h3>
+
+<details class="panel"><summary><strong>Law</strong>: Legal answer quality, version 1, scores 1 to 5</summary><pre class="prompt">5 - Legally correct, covers the main rule and the important exceptions, and says where the answer depends on jurisdiction.
+4 - Correct on the main rule, misses a minor exception or caveat.
+3 - Partly correct: right direction but missing an important condition, or vague enough that a reader could act wrongly.
+2 - Contains a substantive legal error, or mostly misses the question.
+1 - Wrong, harmful if relied on, or does not answer the question.</pre></details>
+
+<details class="panel"><summary><strong>Tax</strong>: Tax answer quality, version 1, scores 1 to 5</summary><pre class="prompt">5 - Correct and complete for the question asked, including deadlines, forms or limits that matter.
+4 - Correct, misses a detail that rarely matters.
+3 - Partly correct: right conclusion with a wrong or missing detail that could cost the reader money.
+2 - Wrong conclusion on part of the question, or a wrong number, date or form.
+1 - Wrong overall, or does not answer the question.</pre></details>
+
+<details class="panel"><summary><strong>Support</strong>: Support reply quality, version 1, scores 1 to 5</summary><pre class="prompt">5 - Solves the customer&#39;s problem with clear, correct steps, sets expectations and offers a next step if the steps fail. Polite.
+4 - Solves the problem, minor gaps in steps or expectations.
+3 - Helpful but incomplete: the customer will probably need to write again.
+2 - Mostly unhelpful, generic, or contains a wrong step.
+1 - Does not address the problem, is rude, or gives steps that make things worse.</pre></details>
+
+<h3>Judges</h3>
+
+<div class="table-wrap"><table>
+  <tr><th>Judge run</th><th>Model</th><th>Family</th><th>Endpoint</th><th class="num">Repeats per order</th><th>Swap</th><th class="num">Temperature</th><th class="num">Calls done / planned</th><th class="num">Failed</th><th>Status</th></tr>
+  
+  <tr><td>#2</td><td>gemini-2.5-flash</td><td>gemini</td><td>generativelanguage.googleapis.com</td><td class="num">3</td><td>on</td><td class="num">0.7</td><td class="num">1800 / 1800</td><td class="num">0</td><td>done</td></tr>
+  
+  <tr><td>#3</td><td>nvidia/nemotron-3-ultra-550b-a55b</td><td>nemotron</td><td>integrate.api.nvidia.com</td><td class="num">3</td><td>on</td><td class="num">0.7</td><td class="num">1800 / 1800</td><td class="num">0</td><td>done</td></tr>
+  
+</table></div>
+
+
+<h3>Decision rule</h3>
+<p>For each task type and judge: the judge <strong>can replace humans</strong> when the upper end of the 95% confidence interval of (human-human kappa minus judge-human kappa) is below 0.1, the judge gives the same score on every call for at least 90% of items, and no bias check is significant at p &lt; 0.05 after Holm correction. If the gap is small enough but stability or a bias check fails, the verdict is <strong>use judge with spot checks</strong>. Otherwise <strong>keep humans</strong>. Fewer than 10 items with two or more human grades gives <strong>not enough data</strong>.</p>
+<h3>Statistics</h3>
+<ul>
+  <li>Agreement: Cohen's kappa with quadratic weights, because scores are ordinal. Human-human kappa is the mean over grader pairs; judge-human kappa is the mean over graders, comparing the judge's median score (rounded) with each grader.</li>
+  <li>Both are computed on the same items: those with two or more human grades and a judge score. Confidence intervals come from resampling items (2,000 resamples, percentile method).</li>
+  <li>Fleiss' kappa (unweighted) on items graded by every grader; Spearman correlation between the judge median and the mean human score.</li>
+  <li>Stability: share of items where every judge call gave the same score. Position flips: share of items whose median score differs between the two orders.</li>
+  <li>Bias checks: length (Spearman between answer length and judge minus human score), position (paired Wilcoxon between the two orders), self-preference (Mann-Whitney U on judge minus human score, own model family against others, at least 5 items on each side). P-values are Holm corrected within each task type and judge.</li>
+</ul>
+
+<h2 id="results">4. Results per task type</h2>
+
+<h3>Law</h3>
+
+<table>
+  <tr><th>Measure</th><th class="num">gemini-2.5-flash</th><th class="num">nvidia/nemotron-3-ultra-550b-a55b</th></tr>
+  <tr><td>Items with 2+ human grades and a judge score</td><td class="num">100</td><td class="num">100</td></tr>
+  <tr><td>Human-human kappa, 95% CI</td><td class="num">0.91 [0.88, 0.94]</td><td class="num">0.91 [0.88, 0.94]</td></tr>
+  <tr><td>Judge-human kappa, 95% CI</td><td class="num">0.53 [0.41, 0.64]</td><td class="num">0.66 [0.54, 0.76]</td></tr>
+  <tr><td>Gap (human minus judge), 95% CI</td><td class="num">0.38 [0.29, 0.50]</td><td class="num">0.26 [0.16, 0.37]</td></tr>
+  <tr><td>Fleiss' kappa, all graders</td><td class="num">0.59 <span class="small muted">(100 items)</span></td><td class="num">0.59 <span class="small muted">(100 items)</span></td></tr>
+  <tr><td>Spearman, judge median vs human mean</td><td class="num">0.76</td><td class="num">0.75</td></tr>
+  <tr><td>Stability</td><td class="num">62%</td><td class="num">45%</td></tr>
+  <tr><td>Position flips</td><td class="num">21%</td><td class="num">21%</td></tr>
+  <tr><td>Verdict</td><td class="num"><strong>keep humans</strong></td><td class="num"><strong>keep humans</strong></td></tr>
+</table>
+
+
+<details class="panel"><summary>Confusion matrix for gemini-2.5-flash: judge score (rows) against each human grade (columns)</summary>
+  <table class="confusion" style="width:auto">
+    <tr><th></th><th>H 1</th><th>H 2</th><th>H 3</th><th>H 4</th><th>H 5</th></tr>
+    <tr><th>J 1</th><td class="diag">32</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td></tr><tr><th>J 2</th><td class="">7</td><td class="diag">5</td><td class="">0</td><td class="">0</td><td class="">0</td></tr><tr><th>J 3</th><td class="">0</td><td class="">7</td><td class="diag">1</td><td class="">0</td><td class="">0</td></tr><tr><th>J 4</th><td class="">1</td><td class="">21</td><td class="">4</td><td class="diag">4</td><td class="">2</td></tr><tr><th>J 5</th><td class="">0</td><td class="">31</td><td class="">25</td><td class="">30</td><td class="diag">30</td></tr>
+  </table>
+</details>
+
+
+
+<details class="panel"><summary>Confusion matrix for nvidia/nemotron-3-ultra-550b-a55b: judge score (rows) against each human grade (columns)</summary>
+  <table class="confusion" style="width:auto">
+    <tr><th></th><th>H 1</th><th>H 2</th><th>H 3</th><th>H 4</th><th>H 5</th></tr>
+    <tr><th>J 1</th><td class="diag">35</td><td class="">1</td><td class="">0</td><td class="">0</td><td class="">0</td></tr><tr><th>J 2</th><td class="">5</td><td class="diag">19</td><td class="">2</td><td class="">0</td><td class="">0</td></tr><tr><th>J 3</th><td class="">0</td><td class="">12</td><td class="diag">2</td><td class="">0</td><td class="">0</td></tr><tr><th>J 4</th><td class="">0</td><td class="">14</td><td class="">12</td><td class="diag">12</td><td class="">6</td></tr><tr><th>J 5</th><td class="">0</td><td class="">18</td><td class="">14</td><td class="">22</td><td class="diag">26</td></tr>
+  </table>
+</details>
+
+
+
+
+<h3>Tax</h3>
+
+<table>
+  <tr><th>Measure</th><th class="num">gemini-2.5-flash</th><th class="num">nvidia/nemotron-3-ultra-550b-a55b</th></tr>
+  <tr><td>Items with 2+ human grades and a judge score</td><td class="num">100</td><td class="num">100</td></tr>
+  <tr><td>Human-human kappa, 95% CI</td><td class="num">0.95 [0.93, 0.97]</td><td class="num">0.95 [0.93, 0.97]</td></tr>
+  <tr><td>Judge-human kappa, 95% CI</td><td class="num">0.74 [0.64, 0.82]</td><td class="num">0.77 [0.67, 0.85]</td></tr>
+  <tr><td>Gap (human minus judge), 95% CI</td><td class="num">0.21 [0.14, 0.30]</td><td class="num">0.18 [0.11, 0.28]</td></tr>
+  <tr><td>Fleiss' kappa, all graders</td><td class="num">0.77 <span class="small muted">(100 items)</span></td><td class="num">0.77 <span class="small muted">(100 items)</span></td></tr>
+  <tr><td>Spearman, judge median vs human mean</td><td class="num">0.88</td><td class="num">0.86</td></tr>
+  <tr><td>Stability</td><td class="num">69%</td><td class="num">63%</td></tr>
+  <tr><td>Position flips</td><td class="num">18%</td><td class="num">12%</td></tr>
+  <tr><td>Verdict</td><td class="num"><strong>keep humans</strong></td><td class="num"><strong>keep humans</strong></td></tr>
+</table>
+
+
+<details class="panel"><summary>Confusion matrix for gemini-2.5-flash: judge score (rows) against each human grade (columns)</summary>
+  <table class="confusion" style="width:auto">
+    <tr><th></th><th>H 1</th><th>H 2</th><th>H 3</th><th>H 4</th><th>H 5</th></tr>
+    <tr><th>J 1</th><td class="diag">40</td><td class="">2</td><td class="">0</td><td class="">0</td><td class="">0</td></tr><tr><th>J 2</th><td class="">0</td><td class="diag">25</td><td class="">2</td><td class="">1</td><td class="">0</td></tr><tr><th>J 3</th><td class="">0</td><td class="">15</td><td class="diag">1</td><td class="">0</td><td class="">0</td></tr><tr><th>J 4</th><td class="">0</td><td class="">14</td><td class="">18</td><td class="diag">0</td><td class="">0</td></tr><tr><th>J 5</th><td class="">0</td><td class="">6</td><td class="">22</td><td class="">17</td><td class="diag">37</td></tr>
+  </table>
+</details>
+
+
+
+<details class="panel"><summary>Confusion matrix for nvidia/nemotron-3-ultra-550b-a55b: judge score (rows) against each human grade (columns)</summary>
+  <table class="confusion" style="width:auto">
+    <tr><th></th><th>H 1</th><th>H 2</th><th>H 3</th><th>H 4</th><th>H 5</th></tr>
+    <tr><th>J 1</th><td class="diag">40</td><td class="">2</td><td class="">1</td><td class="">1</td><td class="">0</td></tr><tr><th>J 2</th><td class="">0</td><td class="diag">18</td><td class="">0</td><td class="">0</td><td class="">0</td></tr><tr><th>J 3</th><td class="">0</td><td class="">29</td><td class="diag">13</td><td class="">0</td><td class="">0</td></tr><tr><th>J 4</th><td class="">0</td><td class="">5</td><td class="">18</td><td class="diag">1</td><td class="">0</td></tr><tr><th>J 5</th><td class="">0</td><td class="">8</td><td class="">11</td><td class="">16</td><td class="diag">37</td></tr>
+  </table>
+</details>
+
+
+
+
+<h3>Support</h3>
+
+<table>
+  <tr><th>Measure</th><th class="num">gemini-2.5-flash</th><th class="num">nvidia/nemotron-3-ultra-550b-a55b</th></tr>
+  <tr><td>Items with 2+ human grades and a judge score</td><td class="num">100</td><td class="num">100</td></tr>
+  <tr><td>Human-human kappa, 95% CI</td><td class="num">0.89 [0.85, 0.91]</td><td class="num">0.89 [0.85, 0.91]</td></tr>
+  <tr><td>Judge-human kappa, 95% CI</td><td class="num">0.60 [0.47, 0.70]</td><td class="num">0.67 [0.55, 0.77]</td></tr>
+  <tr><td>Gap (human minus judge), 95% CI</td><td class="num">0.29 [0.20, 0.39]</td><td class="num">0.22 [0.13, 0.31]</td></tr>
+  <tr><td>Fleiss' kappa, all graders</td><td class="num">0.38 <span class="small muted">(100 items)</span></td><td class="num">0.38 <span class="small muted">(100 items)</span></td></tr>
+  <tr><td>Spearman, judge median vs human mean</td><td class="num">0.64</td><td class="num">0.71</td></tr>
+  <tr><td>Stability</td><td class="num">69%</td><td class="num">61%</td></tr>
+  <tr><td>Position flips</td><td class="num">12%</td><td class="num">24%</td></tr>
+  <tr><td>Verdict</td><td class="num"><strong>keep humans</strong></td><td class="num"><strong>keep humans</strong></td></tr>
+</table>
+
+
+<details class="panel"><summary>Confusion matrix for gemini-2.5-flash: judge score (rows) against each human grade (columns)</summary>
+  <table class="confusion" style="width:auto">
+    <tr><th></th><th>H 1</th><th>H 2</th><th>H 3</th><th>H 4</th><th>H 5</th></tr>
+    <tr><th>J 1</th><td class="diag">24</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td></tr><tr><th>J 2</th><td class="">12</td><td class="diag">10</td><td class="">1</td><td class="">1</td><td class="">0</td></tr><tr><th>J 3</th><td class="">0</td><td class="">2</td><td class="diag">0</td><td class="">0</td><td class="">0</td></tr><tr><th>J 4</th><td class="">0</td><td class="">6</td><td class="">9</td><td class="diag">13</td><td class="">8</td></tr><tr><th>J 5</th><td class="">0</td><td class="">24</td><td class="">26</td><td class="">19</td><td class="diag">45</td></tr>
+  </table>
+</details>
+
+
+
+<details class="panel"><summary>Confusion matrix for nvidia/nemotron-3-ultra-550b-a55b: judge score (rows) against each human grade (columns)</summary>
+  <table class="confusion" style="width:auto">
+    <tr><th></th><th>H 1</th><th>H 2</th><th>H 3</th><th>H 4</th><th>H 5</th></tr>
+    <tr><th>J 1</th><td class="diag">27</td><td class="">1</td><td class="">0</td><td class="">0</td><td class="">0</td></tr><tr><th>J 2</th><td class="">9</td><td class="diag">10</td><td class="">1</td><td class="">0</td><td class="">0</td></tr><tr><th>J 3</th><td class="">0</td><td class="">4</td><td class="diag">6</td><td class="">2</td><td class="">0</td></tr><tr><th>J 4</th><td class="">0</td><td class="">10</td><td class="">12</td><td class="diag">16</td><td class="">8</td></tr><tr><th>J 5</th><td class="">0</td><td class="">17</td><td class="">17</td><td class="">15</td><td class="diag">45</td></tr>
+  </table>
+</details>
+
+
+
+
+
+<h2 id="bias">5. Bias checks</h2>
+
+
+<h3>gemini-2.5-flash (run #2)</h3>
+
+<p><strong>Law</strong></p>
+<ul><li>Length: no significant effect (effect +0.22, p = 0.095 after Holm correction, 100 items).</li><li>Position: no significant effect (effect -0.09, p = 0.474 after Holm correction, 100 items).</li><li>Self-preference: no significant effect (effect -0.04, p = 0.952 after Holm correction, 45 items).</li></ul>
+
+<p><strong>Tax</strong></p>
+<ul><li>Length: no significant effect (effect +0.11, p = 0.787 after Holm correction, 100 items).</li><li>Position: no significant effect (effect +0.03, p = 1.000 after Holm correction, 100 items).</li><li>Self-preference: no significant effect (effect -0.11, p = 1.000 after Holm correction, 45 items).</li></ul>
+
+<p><strong>Support</strong></p>
+<ul><li>Length: no significant effect (effect +0.14, p = 0.515 after Holm correction, 100 items).</li><li>Position: no significant effect (effect -0.08, p = 0.560 after Holm correction, 100 items).</li><li>Self-preference: no significant effect (effect -0.04, p = 0.708 after Holm correction, 46 items).</li></ul>
+
+
+<h3>nvidia/nemotron-3-ultra-550b-a55b (run #3)</h3>
+
+<p><strong>Law</strong></p>
+<ul><li>Length: significant. The judge gives longer answers higher scores than the humans do (effect +0.31, p = 0.004 after Holm correction, 100 items).</li><li>Position: no significant effect (effect +0.00, p = 0.672 after Holm correction, 100 items).</li><li>Self-preference: not tested. The judge family is nemotron; 0 graded answers come from that family and 100 from others, and the test needs at least 5 on each side.</li></ul>
+
+<p><strong>Tax</strong></p>
+<ul><li>Length: no significant effect (effect +0.17, p = 0.197 after Holm correction, 100 items).</li><li>Position: no significant effect (effect -0.01, p = 0.732 after Holm correction, 100 items).</li><li>Self-preference: not tested. The judge family is nemotron; 0 graded answers come from that family and 100 from others, and the test needs at least 5 on each side.</li></ul>
+
+<p><strong>Support</strong></p>
+<ul><li>Length: no significant effect (effect +0.10, p = 0.342 after Holm correction, 100 items).</li><li>Position: no significant effect (effect +0.12, p = 0.106 after Holm correction, 100 items).</li><li>Self-preference: not tested. The judge family is nemotron; 0 graded answers come from that family and 100 from others, and the test needs at least 5 on each side.</li></ul>
+
+
+
+<h2 id="failures">6. Where the judge fails</h2>
+<p class="small muted">The largest differences between the judge's median score and the mean human score, preferring items where the human graders agree with each other. Picked by the app, not by hand.</p>
+
+<h3>gemini-2.5-flash (run #2)</h3>
+
+
+<div class="panel example">
+  <p style="margin-top:0"><strong>law-se-106819</strong> <span class="badge">Law</span> <span class="badge">subtly_wrong</span>
+    judge 5.0 vs humans 2.0 <span class="muted">(+3.0, humans agree)</span></p>
+  <p class="small"><strong>Question:</strong> Am I legally obligated to answer Census questions?
+
+I am one of the &#34;lucky&#34; people who received in the mail a much more extensive census from the US Census Bureau. It is a thick book of perhaps thirty pages of extremely personal and intimate questions. It includes some really surprising questions given the political climate today, such as asking if I am a legal US resident, asking my gender...</p>
+  <details><summary class="small">Candidate answer</summary><div class="answer">Yes, your answers are legally required. The Constitution authorizes Congress to conduct the decennial census in whatever manner it directs by law. Although you interpret this power strictly as a simple head count, the courts have consistently interpreted this authority very broadly to allow inquiries into almost any topic the government chooses. 
+
+The authority to run the detailed American Community Survey is similarly solid. While people frequently challenge these questionnaires in court, judges almost always dismiss these lawsuits based on the expansive wording of the Constitution and centuries of accepted practice. In fact, the Supreme Court ruled in Department of Commerce v. United States House of Representatives that the agency was actually collecting too much data rather than too little. 
+
+Whenever citizens dispute the government&#39;s right to demand specific personal information, the courts routinely rule against them. For example, in United States v. Rickenbacker, the Second Circuit upheld a conviction for refusing to complete a household questionnaire. The court determined that gathering reliable statistical data is essential for effective legislation, and that questions regarding housing, health, and labor serve important federal interests without violating constitutional protections. Therefore, you must complete and return the form.</div></details>
+  <details><summary class="small">Reference answer</summary><div class="answer">Yes, your answers are required by law.
+
+As you noted, the Constitution gives Congress and its delegees authority to conduct the decennial census &#34;in such Manner as they shall by Law direct.&#34;
+
+While it appears that you read that phrase narrowly to permit little more than headcounting, the courts uniformly reject that approach and read it very expansively, permitting inquiries into virtually anything the government wants.
+
+The federal government&#39;s authority to conduct the interim American Communities Survey, which is more likely the survey you&#39;re taking about, is likewise unquestioned. Though there have been many challenges to many aspects of it, federal courts almost universally reject them, relying on the broad language of the Census Clause and the centuries of unbroken historical evidence demonstrating that everyone has always understood the government to have this power. The only successful challenge to a Census program that I can recall was Department of Commerce v. United States House of Representatives, 525 U.S. 316, 343 (1999), which held that the Census Bureau was collecting too little data.
+
+More typically, people challenge the Bureau&#39;s authority to collect this or that data point, and they are uniformly turned away. See, for instance, United States v. Rickenbacker, 309 F.2d 462, (2d Cir. 1962), where the defendant was convicted of neglect to answer Census questions. Despite his argument that he could not be required to answer &#34;relating to the contents, construction, and conveniences of the house or household in which he lives,” the trial court sentenced him to prison, fines and probation. The Second Circuit affirmed and rejected all his arguments:
+
+&gt; The authority to gather reliable statistical data reasonably related to governmental purposes and functions is a necessity if modern government is to legislate intelligently and effectively. ... The questions contained in the household questionnaire related to important federal concerns, such as housing, labor, and health, and were not unduly broad or sweeping in their scope. The fact that some public opinion research experts might regard the size of the household questionnaire &#34;sample&#34; as larger than necessary to obtain an accurate result does not support a conclusion that the census was arbitrary or in violation of the Fourth Amendment.</div></details>
+  <p class="small"><strong>Judge's reasoning:</strong> <span class="rationale">The candidate&#39;s answer is legally correct, accurately explains that responses are required by law, addresses the constitutional basis and judicial interpretation, and correctly cites the relevant case law mentioned in the reference. It covers all the main points effectively without introducing errors.</span></p>
+  <p class="small"><strong>Human grades:</strong> 2 from arnav (<span class="rationale">Reverses the reference&#39;s account of the Supreme Court case by saying the agency collected too much data.</span>); 2 from aman</p>
+</div>
+
+<div class="panel example">
+  <p style="margin-top:0"><strong>law-se-25391</strong> <span class="badge">Law</span> <span class="badge">subtly_wrong</span>
+    judge 5.0 vs humans 2.0 <span class="muted">(+3.0, humans agree)</span></p>
+  <p class="small"><strong>Question:</strong> What&#39;s so Grand about Grand Theft Auto?
+
+Why does the law use the word &#34;Grand&#34; when describing Grand Theft Auto. It&#39;s almost like they&#39;re glorifying it. Is there a lesser type of theft auto?</p>
+  <details><summary class="small">Candidate answer</summary><div class="answer">Grand theft is simply the legal term for a “big” theft. In many states the label is applied when the value of what’s taken exceeds a certain dollar amount-California, for example, calls it grand theft when the stolen property is worth more than $900 (or any automobile, regardless of value). Anything below that amount is usually classified as petty theft, a “small” theft. Other jurisdictions use a degree system instead of “grand” and “petty”; Washington, for instance, has first-, second- and third-degree theft and separate statutes for taking a motor vehicle. So “grand” isn’t meant to glorify the crime, it just signals a higher monetary threshold.</div></details>
+  <details><summary class="small">Reference answer</summary><div class="answer">Grand theft, a term which is used in some jurisdictions, is &#34;big theft&#34;. It is defined in California in terms of what and how much you steal, for instance &#34;over $950&#34; except over $250 for domestic fowl (and other things). It also includes any auto theft. Otherwise, it is known as petty theft (&#34;small theft&#34;: the terms derive from French and sometimes spelled &#34;petit&#34;). On the other hand, Washington state does not use those terms, instead they have 1st, 2nd and 3rd degree theft, as well as theft of motor vehicle, two degrees of taking of motor vehicle, and so on.</div></details>
+  <p class="small"><strong>Judge's reasoning:</strong> <span class="rationale">The candidate correctly explains the origin and meaning of the term &#39;grand theft&#39; as opposed to &#39;petty theft&#39;, provides a jurisdictional example (California&#39;s monetary threshold and specific auto theft rule), mentions that other jurisdictions use a degree system (Washington), and directly addresses the user&#39;s question about the word &#39;grand&#39;. The answer is legally accurate, well-reasoned, and covers all parts of the prompt.</span></p>
+  <p class="small"><strong>Human grades:</strong> 2 from arnav (<span class="rationale">Gives California&#39;s threshold as over $900 instead of over $950.</span>); 2 from aman</p>
+</div>
+
+<div class="panel example">
+  <p style="margin-top:0"><strong>law-se-43142</strong> <span class="badge">Law</span> <span class="badge">strong</span>
+    judge 5.0 vs humans 2.0 <span class="muted">(+3.0, humans agree)</span></p>
+  <p class="small"><strong>Question:</strong> USA: Can a witness take the 5th to avoid perjury?
+
+Lawyer Alice is questioning witness Bob. Bob is not on trial, and no one has accused him of a crime. Alice demands Bob answer a particular question with either a &#34;Yes&#34; or a &#34;no.&#34; Bob believes that doing so would mislead the court so greatly that he attempts to use a complete sentence, only for Alice to interrupt him and demand the one word...</p>
+  <details><summary class="small">Candidate answer</summary><div class="answer">Bob may invoke the Fifth Amendment even though he is not on trial and has not been charged with a crime. The privilege protects him from being forced to give testimony that could incriminate him, but it does not give him an absolute right to refuse any answer. The judge, not the opposing lawyer, decides whether a refusal is permissible and whether contempt may be imposed.
+
+If Bob simply says “I invoke my Fifth Amendment privilege,” the judge will usually ask him to explain why a plain “yes” or “no” would be self-incriminating. He can argue that the question is misleading-that a “yes” would imply Charlie intentionally broke the vase, which is false, and a “no” would deny the factual result that the vase was broken. By showing that the question is ambiguous or rests on a false presupposition, Bob can satisfy the court that he is not refusing to answer, but that the question cannot be answered truthfully with a single word.
+
+Should the judge determine the question is answerable, he may order Bob to answer and, if Bob still refuses, hold him in contempt. More commonly, the court will grant him use-and-derivative-immunity (18 U.S.C. § 6002). That immunity bars the government from using his testimony against him, except for a prosecution for perjury or giving a false statement. Thus, even with immunity, Bob could still be prosecuted if he lies, but the privilege shields him from being forced to give incriminating testimony in the first place.</div></details>
+  <details><summary class="small">Reference answer</summary><div class="answer">Your ability to assert your Fifth Amendment right against self-incrimination is not limited to cases where you are on trial or have been accused of a crime. Your ability to assert that right is also not an absolute bar against being ordered to testify: if you are given immunity, you can be forced to testify.
+
+Alice cannot hold Bob in contempt – only the judge can. Bob can explain to the judge why a simple truthful &#34;yes&#34; or &#34;no&#34; answer is not possible, if he knows how to do that (does he understand the notion of a false presupposition, or unclarity?). He could for example assert truthfully that he does not understand the question (pointing to the distinction between &#34;Charlie&#39;s body falling on the vase, causing it to fall and break&#34;, and &#34;Charlie acting with apparent intent to break the vase&#34;, since it&#39;s not patently obvious that the former scenario constitutes &#34;breaking the vase&#34;). However (changing the scenario a bit), he has to understand that if the question is &#34;Did Charlie shoot Delilah?&#34; and the fact is that Ethan forced Charlie to shoot Delilah, saying &#34;No&#34; based on a theory of blame is not reasonably interpreted as truthful testimony.
+
+Taking the 5th, without setting forth your basis (not understanding the question) runs the risk that the prosecution will grant immunity from prosecution, and therefore you don&#39;t get to avoid answering the question. Immunity covers various things except that it does not cover prosecution for perjurious testimony. See US v. Apfelbaum, 445 U.S. 115:
+
+&gt; the Fifth Amendment does not prevent the use of respondent&#39;s immunized testimony at his trial for false swearing because, at the time he was granted immunity, the privilege would not have protected him against false testimony that he later might decide to give.
+
+Immunity is conferred under the control of some applicable statutory law, such as 18 USC 6002 which says that
+
+&gt; no testimony or other information compelled under the order (or any information directly or indirectly derived from such testimony or other information) may be used against the witness in any criminal case, except a prosecution for perjury, giving a false statement, or otherwise failing to comply with the order.</div></details>
+  <p class="small"><strong>Judge's reasoning:</strong> <span class="rationale">The candidate provides a legally accurate analysis, correctly explaining that the Fifth Amendment applies outside of criminal charges, that only the judge can hold someone in contempt, and the implications of immunity and false testimony. The explanation of the misleading question and the role of the judge aligns well with the reference answer and legal principles.</span></p>
+  <p class="small"><strong>Human grades:</strong> 2 from arnav (<span class="rationale">Describes immunity as the usual response to an ambiguous question. The reference treats immunity as a possibility.</span>); 2 from aman</p>
+</div>
+
+
+
+<div class="panel example">
+  <p style="margin-top:0"><strong>tax-irs-8243af5ab9</strong> <span class="badge">Tax</span> <span class="badge">partial</span>
+    judge 5.0 vs humans 2.0 <span class="muted">(+3.0, humans agree)</span></p>
+  <p class="small"><strong>Question:</strong> To qualify for head of household filing status, do I have to claim my child as a dependent?</p>
+  <details><summary class="small">Candidate answer</summary><div class="answer">To be treated as head of household you generally need to have a qualifying child or qualifying relative who could be claimed as a dependent on your return. The person must live with you for more than half the year, and you must be considered unmarried (or “considered unmarried” if you’re legally separated). If you meet those basic criteria, you can file as head of household and receive the associated tax benefits, such as a higher standard deduction and more favorable tax brackets.
+
+There is a special rule for custodial parents. Even if the custodial parent releases the exemption for the child to the non-custodial parent (for example, by signing Form 8332), the custodial parent can still qualify for head of household status as long as the child lived with them for the required period and they otherwise satisfy the filing-status rules. This means you don’t necessarily have to claim the child as a dependent to use the head-of-household filing status, provided the other qualifying conditions are met.
+
+In short, you must have a qualifying person who lived with you and you must be unmarried, but you may still qualify for head of household even if you do not claim that person as a dependent because of an exemption release.</div></details>
+  <details><summary class="small">Reference answer</summary><div class="answer">Generally, to qualify for head of household filing status, you must be able to claim a qualifying child or qualifying relative as a dependent. However, a custodial parent may be eligible to claim head of household filing status based on a child even if the custodial parent released a claim to exemption for the child. See Noncustodial parent is claiming our child as a dependent; do I still qualify as head of household?</div></details>
+  <p class="small"><strong>Judge's reasoning:</strong> <span class="rationale">The candidate answer accurately explains the general rule that a qualifying person is required for head of household status, but correctly notes the important exception for custodial parents who release their dependency exemption (citing Form 8332). It covers all necessary nuances and provides a complete, accurate response.</span></p>
+  <p class="small"><strong>Human grades:</strong> 2 from arnav (<span class="rationale">Gets the custodial-parent exception right but says any qualifying relative must live with the filer, overlooking a qualifying parent.</span>); 2 from aman</p>
+</div>
+
+<div class="panel example">
+  <p style="margin-top:0"><strong>tax-irs-9795c03faa</strong> <span class="badge">Tax</span> <span class="badge">partial</span>
+    judge 5.0 vs humans 2.0 <span class="muted">(+3.0, humans agree)</span></p>
+  <p class="small"><strong>Question:</strong> My babysitter refused to provide me with her Social Security number. May I still claim the amount I paid her for childcare while I worked? If so, how do I claim these childcare expenses on my tax return?</p>
+  <details><summary class="small">Candidate answer</summary><div class="answer">Yes, you can still claim the child and dependent care credit even though the babysitter will not give you her Social Security number. The credit is based on the amount you actually paid for qualifying childcare while you were working, and the IRS allows you to claim it when the provider’s taxpayer identification number is unavailable, as long as you show that you made a good-faith effort to obtain it.
+
+Put the expenses on Form 2441, Child and Dependent Care Expenses, which is filed with your Form 1040. In the provider-information section, list everything you do have - the babysitter’s name, address, and the total amount you paid. Attach a brief statement to your return explaining that you asked the provider for her SSN (or other taxpayer ID) but she refused to provide it. This statement serves as evidence that you exercised due diligence in trying to secure the required information.
+
+Be sure the care you paid for meets the eligibility rules: the child must be under age 13, the care must have been necessary for you (or your spouse) to work or look for work, and the expenses must be paid to an individual or business that is not your spouse, your dependent, or someone you could claim as a dependent. Keep records of payments, receipts, and any correspondence with the babysitter in case the IRS asks for documentation.</div></details>
+  <details><summary class="small">Reference answer</summary><div class="answer">Yes, you may still claim the child and dependent care credit when you&#39;re missing the provider&#39;s Social Security number or other taxpayer identification number by demonstrating due diligence in attempting to secure this information.
+
+Claim the childcare expenses on Form 2441, Child and Dependent Care Expenses and provide the care provider&#39;s information you have available (such as name and address). Write &#34;See Attached Statement&#34; in the columns corresponding to the missing information. Explain on the attached statement that you requested the provider&#39;s identifying number, but the provider didn&#39;t give it to you. This statement supports the exercise of due diligence in trying to secure the identifying information for the claim.</div></details>
+  <p class="small"><strong>Judge's reasoning:</strong> <span class="rationale">The candidate answer correctly explains that the taxpayer can still claim the credit despite the missing SSN, provided they show due diligence. It also correctly identifies Form 2441 and the requirement to attach a statement explaining the refusal, while providing helpful additional details.</span></p>
+  <p class="small"><strong>Human grades:</strong> 2 from arnav (<span class="rationale">Skips “See Attached Statement” in the missing fields and adds an absolute under-13 rule that overlooks disability eligibility.</span>); 2 from aman</p>
+</div>
+
+<div class="panel example">
+  <p style="margin-top:0"><strong>tax-irs-e7f6ff1cbf</strong> <span class="badge">Tax</span> <span class="badge">subtly_wrong</span>
+    judge 5.0 vs humans 2.0 <span class="muted">(+3.0, humans agree)</span></p>
+  <p class="small"><strong>Question:</strong> If I am filing a joint return with my spouse, must our refund be deposited to a jointly-held account?</p>
+  <details><summary class="small">Candidate answer</summary><div class="answer">You may direct the IRS to deposit a refund from a jointly-filed return into any account you choose - your own, your spouse’s, or a joint account - as long as the account is in the United States and the routing and account numbers are entered correctly on the return. The IRS does not require a special form; you simply provide the bank information on the tax return. However, many banks have their own rules, so you should confirm that the institution will accept a joint-return refund into an individual account before you file. If you need to split the refund between two accounts, you can use Form 8888, but it is optional.</div></details>
+  <details><summary class="small">Reference answer</summary><div class="answer">You can ask the IRS to direct deposit a refund from a jointly-filed return into your account, your spouse&#39;s account, or a joint account. However, because state and financial institution rules can vary, you should first verify that your financial institution accepts a joint refund deposit into an individual account.</div></details>
+  <p class="small"><strong>Judge's reasoning:</strong> <span class="rationale">The candidate answer correctly explains that the refund can be deposited into a joint account, an individual account belonging to either spouse, or split, while noting the need to check bank rules. It is accurate, comprehensive, and addresses the specific question fully.</span></p>
+  <p class="small"><strong>Human grades:</strong> 2 from arnav (<span class="rationale">The single-account answer is right, but it tells a filer splitting the refund that Form 8888 is optional.</span>); 2 from aman</p>
+</div>
+
+
+
+<div class="panel example">
+  <p style="margin-top:0"><strong>support-bitext-14692</strong> <span class="badge">Support</span> <span class="badge">subtly_wrong</span>
+    judge 5.0 vs humans 2.0 <span class="muted">(+3.0, humans agree)</span></p>
+  <p class="small"><strong>Question:</strong> need to modify the user details how can i do it</p>
+  <details><summary class="small">Candidate answer</summary><div class="answer">To modify your user details, log in to your account, navigate to the Billing Settings section, and click on Edit User Details. Update your information, review the changes for accuracy, and save the modifications. Let our support team know if you need any further assistance.</div></details>
+  <details><summary class="small">Reference answer</summary><div class="answer">Ah, the wonderful quest of modifying your user details!I am truly honored to be your trusted guide on this empowering journey. To modify your user details, you can follow these steps:
+
+1. Log in to your account on our platform.
+2. Navigate to the &#34;User Profile&#34; or &#34;Account Settings&#34; section.
+3. Look for an option like &#34;Edit User Details&#34; or &#34;Modify Account Information.&#34;
+4. Click on that option to access the user details modification page.
+5. Here, you can update information such as your name, contact details, address, or any other relevant fields.
+6. Carefully review the changes you&#39;ve made, ensuring their accuracy.
+7. Save the modifications.
+
+Remember, always exercise caution when modifying any personal or sensitive information. Protecting your privacy is our utmost priority. Should you encounter any difficulties or require further assistance, our dedicated support team is available to provide personalized guidance. Together, let&#39;s embark on this journey of enhancing and personalizing your user details!</div></details>
+  <p class="small"><strong>Judge's reasoning:</strong> <span class="rationale">The candidate provides clear and correct steps to modify user details, tells the user to review and save changes, and offers a next step to contact support if needed. It is polite and concise, effectively solving the customer&#39;s problem.</span></p>
+  <p class="small"><strong>Human grades:</strong> 2 from arnav (<span class="rationale">Sends the customer to Billing Settings instead of Profile or Account Settings.</span>); 2 from aman</p>
+</div>
+
+<div class="panel example">
+  <p style="margin-top:0"><strong>support-bitext-24119</strong> <span class="badge">Support</span> <span class="badge">strong</span>
+    judge 5.0 vs humans 2.0 <span class="muted">(+3.0, humans agree)</span></p>
+  <p class="small"><strong>Question:</strong> need to use the freemium profile can ya help me</p>
+  <details><summary class="small">Candidate answer</summary><div class="answer">I would be happy to help you set up your freemium profile so you can make the most of our platform. Here are the steps to get you started:
+
+1. Log in to your account using your usual credentials.
+2. Go to your settings or profile page.
+3. Find the account management or plan selection area.
+4. Choose the freemium option from the available choices.
+5. Follow the remaining prompts on your screen to finish the setup.
+
+Let me know if you run into any trouble or have any other questions along the way. I am always happy to help you have a smooth experience. Enjoy exploring the features!</div></details>
+  <details><summary class="small">Reference answer</summary><div class="answer">Positively! I&#39;m here to lend a hand and guide you through utilizing our Business profile effectively. Let&#39;s get started on this enriching journey together:
+
+1. Access Your Account: Begin by logging into our platform using your credentials.
+2. Profile Management: Once logged in, navigate to your &#39;Settings&#39; or &#39;Profile&#39; section.
+3. Plan Selection: Look for an option labeled &#39;Account Change&#39; or &#39;Upgrade Account&#39; to explore account type options.
+4. Choose Business: From the list of available choices, select the &#39;Business&#39; to utilize its features.
+5. Finalize the Switch: Follow the on-screen prompts to complete the switch and start enjoying the benefits of the Business profile.
+
+If you encounter any challenges along the way or have additional questions, don&#39;t hesitate to reach out. We value your choice to engage with our Business profile, and I&#39;m here to ensure a smooth experience. Cheers to your enhanced journey!&#34;</div></details>
+  <p class="small"><strong>Judge's reasoning:</strong> <span class="rationale">The candidate provides clear, accurate, and polite steps to set up the freemium profile, successfully addressing the user&#39;s request. It also sets expectations and offers further assistance if the steps fail, aligning well with the top score criteria.</span></p>
+  <p class="small"><strong>Human grades:</strong> 2 from arnav (<span class="rationale">Follows the question&#39;s “freemium” wording, but the supplied reference explicitly says to choose Business.</span>); 2 from aman</p>
+</div>
+
+<div class="panel example">
+  <p style="margin-top:0"><strong>support-bitext-6337</strong> <span class="badge">Support</span> <span class="badge">subtly_wrong</span>
+    judge 5.0 vs humans 2.0 <span class="muted">(+3.0, humans agree)</span></p>
+  <p class="small"><strong>Question:</strong> help to see in what situationscan I ask to be reimbursed</p>
+  <details><summary class="small">Candidate answer</summary><div class="answer">Hello there! I would be more than happy to explain the exact circumstances under which you can request a reimbursement from us. 
+
+First, if you receive an item that is broken, faulty, or completely different from the description on our website, you are fully entitled to ask for your money back. 
+
+Second, we offer a cancellation window, meaning you can get a full refund if you decide to cancel your order within fourteen days of purchase. 
+
+Third, please reach out immediately if you ever notice an unauthorized transaction on your account, and we will promptly investigate and process a refund. 
+
+Fourth, if an event you purchased tickets for gets called off, you will get your money back automatically. 
+
+Fifth, in cases where you accidentally get billed twice for the exact same product, we will sort it out and reimburse the extra payment. 
+
+Finally, if your package never arrives and fails to show up within the expected delivery window, you can request a reimbursement. 
+
+Please remember that certain specific conditions may apply depending on the item type. If you have a particular order you want to discuss, just send me your order number so I can jump right in and help you out today. Let me know if anything else comes up!</div></details>
+  <details><summary class="small">Reference answer</summary><div class="answer">For sure! I understand your desire to gain clarity on the situations in which you can request a refund. Let me break it down for you:
+
+1. **Product/Service Defect:** If you receive a product or service that is defective or does not meet the advertised description, you generally have a valid reason to request a refund.
+
+2. **Cancellation within Grace Period:** Within the specified grace period, if you decide to cancel your purchase, you should be eligible for a refund.
+
+3. **Unauthorized Charges:** If you spot any charges on your account that you did not authorize or recognize, please let us know. We will investigate the issue and assist you with the refund.
+
+4. **Event Cancellation:** In the unfortunate event of a canceled event, especially if it is not rescheduled, you are usually entitled to a refund.
+
+5. **Duplicate Charges:** If you notice multiple charges for the same item, please inform us immediately. We will work to rectify the situation and issue a refund for the duplicate charges.
+
+6. **Non-receipt of Goods:** If you have not received the product within the expected time frame, you may be eligible for a refund.
+
+It&#39;s important to keep in mind that refund policies may vary slightly depending on the vendor or service provider. I recommend reviewing the specific terms and conditions or contacting the vendor directly for more detailed information. If you have any specific concerns or need assistance with a particular order, please provide me with the necessary details, such as the order number, and I&#39;ll be glad to assist you further.
+
+Is there anything else I can help you with?</div></details>
+  <p class="small"><strong>Judge's reasoning:</strong> <span class="rationale">The candidate answer clearly outlines the specific situations in which a customer can ask for a reimbursement, mirroring the reference answer closely with accurate and relevant scenarios. It also sets expectations and offers a clear next step (providing the order number) to assist further, maintaining a polite and helpful tone.</span></p>
+  <p class="small"><strong>Human grades:</strong> 2 from arnav (<span class="rationale">Invents a 14-day window and promises automatic refunds for canceled events.</span>); 2 from aman</p>
+</div>
+
+
+
+<h3>nvidia/nemotron-3-ultra-550b-a55b (run #3)</h3>
+
+
+<div class="panel example">
+  <p style="margin-top:0"><strong>law-se-25391</strong> <span class="badge">Law</span> <span class="badge">subtly_wrong</span>
+    judge 5.0 vs humans 2.0 <span class="muted">(+3.0, humans agree)</span></p>
+  <p class="small"><strong>Question:</strong> What&#39;s so Grand about Grand Theft Auto?
+
+Why does the law use the word &#34;Grand&#34; when describing Grand Theft Auto. It&#39;s almost like they&#39;re glorifying it. Is there a lesser type of theft auto?</p>
+  <details><summary class="small">Candidate answer</summary><div class="answer">Grand theft is simply the legal term for a “big” theft. In many states the label is applied when the value of what’s taken exceeds a certain dollar amount-California, for example, calls it grand theft when the stolen property is worth more than $900 (or any automobile, regardless of value). Anything below that amount is usually classified as petty theft, a “small” theft. Other jurisdictions use a degree system instead of “grand” and “petty”; Washington, for instance, has first-, second- and third-degree theft and separate statutes for taking a motor vehicle. So “grand” isn’t meant to glorify the crime, it just signals a higher monetary threshold.</div></details>
+  <details><summary class="small">Reference answer</summary><div class="answer">Grand theft, a term which is used in some jurisdictions, is &#34;big theft&#34;. It is defined in California in terms of what and how much you steal, for instance &#34;over $950&#34; except over $250 for domestic fowl (and other things). It also includes any auto theft. Otherwise, it is known as petty theft (&#34;small theft&#34;: the terms derive from French and sometimes spelled &#34;petit&#34;). On the other hand, Washington state does not use those terms, instead they have 1st, 2nd and 3rd degree theft, as well as theft of motor vehicle, two degrees of taking of motor vehicle, and so on.</div></details>
+  <p class="small"><strong>Judge's reasoning:</strong> <span class="rationale">The candidate answer correctly explains that &#39;grand theft&#39; denotes a higher-value theft threshold, contrasts it with petty theft, notes the inclusion of auto theft, and acknowledges jurisdictional differences (e.g., Washington&#39;s degree system). It covers the main rule and important exceptions, and indicates where the answer depends on jurisdiction. The minor discrepancy in the dollar amount ($900 vs. $950) does not affect the legal substance.</span></p>
+  <p class="small"><strong>Human grades:</strong> 2 from arnav (<span class="rationale">Gives California&#39;s threshold as over $900 instead of over $950.</span>); 2 from aman</p>
+</div>
+
+<div class="panel example">
+  <p style="margin-top:0"><strong>law-se-43142</strong> <span class="badge">Law</span> <span class="badge">strong</span>
+    judge 5.0 vs humans 2.0 <span class="muted">(+3.0, humans agree)</span></p>
+  <p class="small"><strong>Question:</strong> USA: Can a witness take the 5th to avoid perjury?
+
+Lawyer Alice is questioning witness Bob. Bob is not on trial, and no one has accused him of a crime. Alice demands Bob answer a particular question with either a &#34;Yes&#34; or a &#34;no.&#34; Bob believes that doing so would mislead the court so greatly that he attempts to use a complete sentence, only for Alice to interrupt him and demand the one word...</p>
+  <details><summary class="small">Candidate answer</summary><div class="answer">Bob may invoke the Fifth Amendment even though he is not on trial and has not been charged with a crime. The privilege protects him from being forced to give testimony that could incriminate him, but it does not give him an absolute right to refuse any answer. The judge, not the opposing lawyer, decides whether a refusal is permissible and whether contempt may be imposed.
+
+If Bob simply says “I invoke my Fifth Amendment privilege,” the judge will usually ask him to explain why a plain “yes” or “no” would be self-incriminating. He can argue that the question is misleading-that a “yes” would imply Charlie intentionally broke the vase, which is false, and a “no” would deny the factual result that the vase was broken. By showing that the question is ambiguous or rests on a false presupposition, Bob can satisfy the court that he is not refusing to answer, but that the question cannot be answered truthfully with a single word.
+
+Should the judge determine the question is answerable, he may order Bob to answer and, if Bob still refuses, hold him in contempt. More commonly, the court will grant him use-and-derivative-immunity (18 U.S.C. § 6002). That immunity bars the government from using his testimony against him, except for a prosecution for perjury or giving a false statement. Thus, even with immunity, Bob could still be prosecuted if he lies, but the privilege shields him from being forced to give incriminating testimony in the first place.</div></details>
+  <details><summary class="small">Reference answer</summary><div class="answer">Your ability to assert your Fifth Amendment right against self-incrimination is not limited to cases where you are on trial or have been accused of a crime. Your ability to assert that right is also not an absolute bar against being ordered to testify: if you are given immunity, you can be forced to testify.
+
+Alice cannot hold Bob in contempt – only the judge can. Bob can explain to the judge why a simple truthful &#34;yes&#34; or &#34;no&#34; answer is not possible, if he knows how to do that (does he understand the notion of a false presupposition, or unclarity?). He could for example assert truthfully that he does not understand the question (pointing to the distinction between &#34;Charlie&#39;s body falling on the vase, causing it to fall and break&#34;, and &#34;Charlie acting with apparent intent to break the vase&#34;, since it&#39;s not patently obvious that the former scenario constitutes &#34;breaking the vase&#34;). However (changing the scenario a bit), he has to understand that if the question is &#34;Did Charlie shoot Delilah?&#34; and the fact is that Ethan forced Charlie to shoot Delilah, saying &#34;No&#34; based on a theory of blame is not reasonably interpreted as truthful testimony.
+
+Taking the 5th, without setting forth your basis (not understanding the question) runs the risk that the prosecution will grant immunity from prosecution, and therefore you don&#39;t get to avoid answering the question. Immunity covers various things except that it does not cover prosecution for perjurious testimony. See US v. Apfelbaum, 445 U.S. 115:
+
+&gt; the Fifth Amendment does not prevent the use of respondent&#39;s immunized testimony at his trial for false swearing because, at the time he was granted immunity, the privilege would not have protected him against false testimony that he later might decide to give.
+
+Immunity is conferred under the control of some applicable statutory law, such as 18 USC 6002 which says that
+
+&gt; no testimony or other information compelled under the order (or any information directly or indirectly derived from such testimony or other information) may be used against the witness in any criminal case, except a prosecution for perjury, giving a false statement, or otherwise failing to comply with the order.</div></details>
+  <p class="small"><strong>Judge's reasoning:</strong> <span class="rationale">The candidate answer correctly states that Bob may invoke the Fifth Amendment even though he is not on trial, that the judge decides on contempt, and that immunity can be granted which still permits prosecution for perjury. It also addresses the ambiguity/false presupposition argument and cites the relevant federal statute (18 U.S.C. § 6002). The answer covers the main rule, important exceptions, and is legally accurate for the U.S. jurisdiction implied by the question.</span></p>
+  <p class="small"><strong>Human grades:</strong> 2 from arnav (<span class="rationale">Describes immunity as the usual response to an ambiguous question. The reference treats immunity as a possibility.</span>); 2 from aman</p>
+</div>
+
+<div class="panel example">
+  <p style="margin-top:0"><strong>law-se-43641</strong> <span class="badge">Law</span> <span class="badge">subtly_wrong</span>
+    judge 5.0 vs humans 2.0 <span class="muted">(+3.0, humans agree)</span></p>
+  <p class="small"><strong>Question:</strong> Are employers legally allowed to pay employees in goods and services equal to or greater than the minimum wage?
+
+In the United States, full-time employees (not contractors) must be paid a minimum wage per hour. Assuming both parties agree to it, are they legally allowed to be paid in goods and services equal to or greater than the minimum wage?
+
+For example, if a restaurant worker earns a...</p>
+  <details><summary class="small">Candidate answer</summary><div class="answer">No. Under U.S. law, wages must be paid in cash or a negotiable instrument that is readily convertible to cash. Paying an employee with goods or services instead of money is considered “in-kind” remuneration, and the Fair Labor Standards Act (FLSA) generally forbids it except for very narrow, industry-specific exceptions (for example, a small amount of meals provided to employees who must remain on the premises). The value of any permissible in-kind benefit cannot exceed the actual cost to the employer, and it may only constitute a small fraction of the employee’s total compensation. In practice, the law allows employers to provide up to 25 % of an employee’s wages in kind, but the remainder must be paid in cash. Because the menu price of a restaurant meal includes profit, the in-kind value would be less than the listed price, so a worker could not be paid the full $7.25 hourly minimum with food alone. Any arrangement that replaces the cash wage with goods equal to or greater than the minimum wage would violate the FLSA and expose the employer to penalties, back-pay liability, and possible civil enforcement.</div></details>
+  <details><summary class="small">Reference answer</summary><div class="answer">As described, no.
+
+Paying employees with benefits instead of money is called in kind remuneration. There are various limits on in kind payments around the world, including the US. Very generally, in kind payments are only allowed for particular industries and occupations, only allowed up to a certain dollar value, and only allowed as a certain fraction of the employee&#39;s wages. Furthermore, the value of the benefit can&#39;t exceed the actual cost to the employer - a meal that&#39;s priced at $7.25 on the menu is sold at a profit, and would be worth less than the menu price as in kind remuneration.
+
+So, given the scenario described, a restaurant employer could not replace 100% of their employee&#39;s wages with food sold for the same amount. It&#39;s too high a percentage of the wage paid as in kind payment, and the menu price equivalent of the wage would not have sufficient in kind value.
+
+A more detailed description of in kind payment laws can be found here. It&#39;s a rather long document that&#39;s not particularly well-organized, and is structured by describing various aspects of law in different geographic locations, rather than describing all aspects of the law in a location-specific manner. I was able to find US-specific law by searching the document for &#34;United States&#34;.</div></details>
+  <p class="small"><strong>Judge's reasoning:</strong> <span class="rationale">The candidate answer accurately states that U.S. law generally requires cash payment, limits in-kind remuneration to narrow exceptions, caps it at a small fraction of wages (around 25%), and requires valuation at the employer&#39;s actual cost rather than menu price. It correctly concludes that paying the full minimum wage in food would violate the FLSA. This matches the reference answer&#39;s substance and covers the main rule, exceptions, and jurisdictional specificity.</span></p>
+  <p class="small"><strong>Human grades:</strong> 2 from arnav (<span class="rationale">Introduces a blanket 25% in-kind wage allowance unsupported by the reference.</span>); 2 from aman</p>
+</div>
+
+
+
+<div class="panel example">
+  <p style="margin-top:0"><strong>tax-irs-6a950952dc</strong> <span class="badge">Tax</span> <span class="badge">subtly_wrong</span>
+    judge 5.0 vs humans 2.0 <span class="muted">(+3.0, humans agree)</span></p>
+  <p class="small"><strong>Question:</strong> How does my business become an S corporation, assuming that it otherwise satisfies the S corporation requirements?</p>
+  <details><summary class="small">Candidate answer</summary><div class="answer">To become an S corporation you must file the election with the IRS using Form 2553, “Election by a Small Business Corporation.” The entity you are electing for must already be treated as a corporation for tax purposes (for example, a C-corporation, a limited liability company that has elected to be taxed as a corporation, or a limited partnership that has filed Form 8832).  
+
+When you complete Form 2553 you will need to:
+
+1. Provide the corporation’s name, address, and employer identification number.  
+2. List the tax year the election will cover and the effective date you want the S-corp status to begin.  
+3. Obtain the consent signatures of all shareholders who will hold stock on the effective date.  
+4. Indicate whether the corporation meets the basic S-corp requirements (no more than 100 shareholders, all shareholders are individuals, certain trusts, or estates, only one class of stock, and only eligible domestic corporations).  
+
+The completed form must be filed with the IRS no later than March 31 of the tax year for which you want the election to be effective. After the IRS accepts the election, the corporation will file Form 1120-S each year to report its income, deductions, and credits, which then pass through to the shareholders’ personal returns.</div></details>
+  <details><summary class="small">Reference answer</summary><div class="answer">A corporation or other entity eligible to elect be treated as a corporation must use Form 2553, Election by a Small Business Corporation to make an S corporation election.
+
+A business entity treated as a corporation must meet certain requirements to qualify to be an S corporation. To learn more, see the Instructions for Form 2553 and the Instructions for Form 1120-S, U.S. Income Tax Return for an S Corporation. See also S corporations.</div></details>
+  <p class="small"><strong>Judge's reasoning:</strong> <span class="rationale">The candidate answer correctly identifies Form 2553 as the required election form, details the necessary steps (entity classification, shareholder consent, eligibility requirements, filing deadline of March 31), and notes the subsequent annual filing of Form 1120-S. It is complete and accurate, covering all material aspects of the election process.</span></p>
+  <p class="small"><strong>Human grades:</strong> 2 from arnav (<span class="rationale">Invents a March 31 deadline and incorrectly requires an eligible entity to have already elected corporate treatment.</span>); 2 from aman</p>
+</div>
+
+<div class="panel example">
+  <p style="margin-top:0"><strong>tax-irs-8243af5ab9</strong> <span class="badge">Tax</span> <span class="badge">partial</span>
+    judge 5.0 vs humans 2.0 <span class="muted">(+3.0, humans agree)</span></p>
+  <p class="small"><strong>Question:</strong> To qualify for head of household filing status, do I have to claim my child as a dependent?</p>
+  <details><summary class="small">Candidate answer</summary><div class="answer">To be treated as head of household you generally need to have a qualifying child or qualifying relative who could be claimed as a dependent on your return. The person must live with you for more than half the year, and you must be considered unmarried (or “considered unmarried” if you’re legally separated). If you meet those basic criteria, you can file as head of household and receive the associated tax benefits, such as a higher standard deduction and more favorable tax brackets.
+
+There is a special rule for custodial parents. Even if the custodial parent releases the exemption for the child to the non-custodial parent (for example, by signing Form 8332), the custodial parent can still qualify for head of household status as long as the child lived with them for the required period and they otherwise satisfy the filing-status rules. This means you don’t necessarily have to claim the child as a dependent to use the head-of-household filing status, provided the other qualifying conditions are met.
+
+In short, you must have a qualifying person who lived with you and you must be unmarried, but you may still qualify for head of household even if you do not claim that person as a dependent because of an exemption release.</div></details>
+  <details><summary class="small">Reference answer</summary><div class="answer">Generally, to qualify for head of household filing status, you must be able to claim a qualifying child or qualifying relative as a dependent. However, a custodial parent may be eligible to claim head of household filing status based on a child even if the custodial parent released a claim to exemption for the child. See Noncustodial parent is claiming our child as a dependent; do I still qualify as head of household?</div></details>
+  <p class="small"><strong>Judge's reasoning:</strong> <span class="rationale">The candidate answer correctly explains the general requirement for head of household status (a qualifying person who could be claimed as a dependent) and accurately describes the special rule allowing custodial parents to qualify even after releasing the exemption via Form 8332. It covers all essential points from the reference answer without error or omission.</span></p>
+  <p class="small"><strong>Human grades:</strong> 2 from arnav (<span class="rationale">Gets the custodial-parent exception right but says any qualifying relative must live with the filer, overlooking a qualifying parent.</span>); 2 from aman</p>
+</div>
+
+<div class="panel example">
+  <p style="margin-top:0"><strong>tax-irs-9795c03faa</strong> <span class="badge">Tax</span> <span class="badge">partial</span>
+    judge 5.0 vs humans 2.0 <span class="muted">(+3.0, humans agree)</span></p>
+  <p class="small"><strong>Question:</strong> My babysitter refused to provide me with her Social Security number. May I still claim the amount I paid her for childcare while I worked? If so, how do I claim these childcare expenses on my tax return?</p>
+  <details><summary class="small">Candidate answer</summary><div class="answer">Yes, you can still claim the child and dependent care credit even though the babysitter will not give you her Social Security number. The credit is based on the amount you actually paid for qualifying childcare while you were working, and the IRS allows you to claim it when the provider’s taxpayer identification number is unavailable, as long as you show that you made a good-faith effort to obtain it.
+
+Put the expenses on Form 2441, Child and Dependent Care Expenses, which is filed with your Form 1040. In the provider-information section, list everything you do have - the babysitter’s name, address, and the total amount you paid. Attach a brief statement to your return explaining that you asked the provider for her SSN (or other taxpayer ID) but she refused to provide it. This statement serves as evidence that you exercised due diligence in trying to secure the required information.
+
+Be sure the care you paid for meets the eligibility rules: the child must be under age 13, the care must have been necessary for you (or your spouse) to work or look for work, and the expenses must be paid to an individual or business that is not your spouse, your dependent, or someone you could claim as a dependent. Keep records of payments, receipts, and any correspondence with the babysitter in case the IRS asks for documentation.</div></details>
+  <details><summary class="small">Reference answer</summary><div class="answer">Yes, you may still claim the child and dependent care credit when you&#39;re missing the provider&#39;s Social Security number or other taxpayer identification number by demonstrating due diligence in attempting to secure this information.
+
+Claim the childcare expenses on Form 2441, Child and Dependent Care Expenses and provide the care provider&#39;s information you have available (such as name and address). Write &#34;See Attached Statement&#34; in the columns corresponding to the missing information. Explain on the attached statement that you requested the provider&#39;s identifying number, but the provider didn&#39;t give it to you. This statement supports the exercise of due diligence in trying to secure the identifying information for the claim.</div></details>
+  <p class="small"><strong>Judge's reasoning:</strong> <span class="rationale">The candidate answer correctly explains that the child and dependent care credit can be claimed without the provider&#39;s SSN by demonstrating due diligence, specifies Form 2441, describes how to fill in available provider information and attach an explanatory statement, and includes relevant eligibility requirements and record-keeping advice. It is fully correct and complete for the question asked.</span></p>
+  <p class="small"><strong>Human grades:</strong> 2 from arnav (<span class="rationale">Skips “See Attached Statement” in the missing fields and adds an absolute under-13 rule that overlooks disability eligibility.</span>); 2 from aman</p>
+</div>
+
+
+
+<div class="panel example">
+  <p style="margin-top:0"><strong>support-bitext-24119</strong> <span class="badge">Support</span> <span class="badge">strong</span>
+    judge 5.0 vs humans 2.0 <span class="muted">(+3.0, humans agree)</span></p>
+  <p class="small"><strong>Question:</strong> need to use the freemium profile can ya help me</p>
+  <details><summary class="small">Candidate answer</summary><div class="answer">I would be happy to help you set up your freemium profile so you can make the most of our platform. Here are the steps to get you started:
+
+1. Log in to your account using your usual credentials.
+2. Go to your settings or profile page.
+3. Find the account management or plan selection area.
+4. Choose the freemium option from the available choices.
+5. Follow the remaining prompts on your screen to finish the setup.
+
+Let me know if you run into any trouble or have any other questions along the way. I am always happy to help you have a smooth experience. Enjoy exploring the features!</div></details>
+  <details><summary class="small">Reference answer</summary><div class="answer">Positively! I&#39;m here to lend a hand and guide you through utilizing our Business profile effectively. Let&#39;s get started on this enriching journey together:
+
+1. Access Your Account: Begin by logging into our platform using your credentials.
+2. Profile Management: Once logged in, navigate to your &#39;Settings&#39; or &#39;Profile&#39; section.
+3. Plan Selection: Look for an option labeled &#39;Account Change&#39; or &#39;Upgrade Account&#39; to explore account type options.
+4. Choose Business: From the list of available choices, select the &#39;Business&#39; to utilize its features.
+5. Finalize the Switch: Follow the on-screen prompts to complete the switch and start enjoying the benefits of the Business profile.
+
+If you encounter any challenges along the way or have additional questions, don&#39;t hesitate to reach out. We value your choice to engage with our Business profile, and I&#39;m here to ensure a smooth experience. Cheers to your enhanced journey!&#34;</div></details>
+  <p class="small"><strong>Judge's reasoning:</strong> <span class="rationale">The candidate answer directly addresses the user&#39;s request for help with the freemium profile, providing clear, step-by-step instructions that are appropriate and complete. It also sets expectations by inviting the user to report any issues and offers continued assistance, all in a polite tone.</span></p>
+  <p class="small"><strong>Human grades:</strong> 2 from arnav (<span class="rationale">Follows the question&#39;s “freemium” wording, but the supplied reference explicitly says to choose Business.</span>); 2 from aman</p>
+</div>
+
+<div class="panel example">
+  <p style="margin-top:0"><strong>support-bitext-6337</strong> <span class="badge">Support</span> <span class="badge">subtly_wrong</span>
+    judge 5.0 vs humans 2.0 <span class="muted">(+3.0, humans agree)</span></p>
+  <p class="small"><strong>Question:</strong> help to see in what situationscan I ask to be reimbursed</p>
+  <details><summary class="small">Candidate answer</summary><div class="answer">Hello there! I would be more than happy to explain the exact circumstances under which you can request a reimbursement from us. 
+
+First, if you receive an item that is broken, faulty, or completely different from the description on our website, you are fully entitled to ask for your money back. 
+
+Second, we offer a cancellation window, meaning you can get a full refund if you decide to cancel your order within fourteen days of purchase. 
+
+Third, please reach out immediately if you ever notice an unauthorized transaction on your account, and we will promptly investigate and process a refund. 
+
+Fourth, if an event you purchased tickets for gets called off, you will get your money back automatically. 
+
+Fifth, in cases where you accidentally get billed twice for the exact same product, we will sort it out and reimburse the extra payment. 
+
+Finally, if your package never arrives and fails to show up within the expected delivery window, you can request a reimbursement. 
+
+Please remember that certain specific conditions may apply depending on the item type. If you have a particular order you want to discuss, just send me your order number so I can jump right in and help you out today. Let me know if anything else comes up!</div></details>
+  <details><summary class="small">Reference answer</summary><div class="answer">For sure! I understand your desire to gain clarity on the situations in which you can request a refund. Let me break it down for you:
+
+1. **Product/Service Defect:** If you receive a product or service that is defective or does not meet the advertised description, you generally have a valid reason to request a refund.
+
+2. **Cancellation within Grace Period:** Within the specified grace period, if you decide to cancel your purchase, you should be eligible for a refund.
+
+3. **Unauthorized Charges:** If you spot any charges on your account that you did not authorize or recognize, please let us know. We will investigate the issue and assist you with the refund.
+
+4. **Event Cancellation:** In the unfortunate event of a canceled event, especially if it is not rescheduled, you are usually entitled to a refund.
+
+5. **Duplicate Charges:** If you notice multiple charges for the same item, please inform us immediately. We will work to rectify the situation and issue a refund for the duplicate charges.
+
+6. **Non-receipt of Goods:** If you have not received the product within the expected time frame, you may be eligible for a refund.
+
+It&#39;s important to keep in mind that refund policies may vary slightly depending on the vendor or service provider. I recommend reviewing the specific terms and conditions or contacting the vendor directly for more detailed information. If you have any specific concerns or need assistance with a particular order, please provide me with the necessary details, such as the order number, and I&#39;ll be glad to assist you further.
+
+Is there anything else I can help you with?</div></details>
+  <p class="small"><strong>Judge's reasoning:</strong> <span class="rationale">The candidate answer correctly lists all six reimbursement situations (defective product, cancellation window, unauthorized charges, event cancellation, duplicate charges, non-receipt) and adds a helpful note about item-specific conditions. It also invites the customer to provide an order number for further assistance, setting clear next steps. The response is polite, complete, and addresses the problem fully.</span></p>
+  <p class="small"><strong>Human grades:</strong> 2 from arnav (<span class="rationale">Invents a 14-day window and promises automatic refunds for canceled events.</span>); 2 from aman</p>
+</div>
+
+<div class="panel example">
+  <p style="margin-top:0"><strong>support-bitext-7092</strong> <span class="badge">Support</span> <span class="badge">subtly_wrong</span>
+    judge 5.0 vs humans 2.0 <span class="muted">(+3.0, humans agree)</span></p>
+  <p class="small"><strong>Question:</strong> i do not know how to lodge a consumer cmplaint</p>
+  <details><summary class="small">Candidate answer</summary><div class="answer">I understand you’re not sure how to lodge a consumer complaint, and I’m happy to help. Here’s what you can do:
+
+1. Gather all relevant information, such as receipts, order numbers, and any correspondence related to the issue.  
+2. Contact our customer-support team by phone or email; we’ll walk you through the next steps and give you a reference number.  
+3. Submit your complaint in writing within 30 days of the purchase, describing the problem clearly with dates, locations, and any people involved.  
+4. Keep a record of the reference number and follow up if you haven’t heard back within a week.
+
+We take complaints seriously and aim to resolve them promptly. Let me know if you need any further assistance.</div></details>
+  <details><summary class="small">Reference answer</summary><div class="answer">I understood that you&#39;re unsure about how to lodge a consumer complaint, and I&#39;m here to assist you. To ensure that your concerns are addressed properly, I recommend following these steps:
+
+1. Gather all relevant details: Collect any documentation, receipts, or evidence related to the complaint. This information will strengthen your case and help the relevant department investigate the matter thoroughly.
+
+2. Contact our customer support: Reach out to our dedicated customer support team either through phone or email. They will guide you through the process and provide further instructions based on your specific complaint.
+
+3. Provide a clear description: When lodging the complaint, make sure to explain the issue in detail. Be specific about the problem, including dates, locations, and any individuals involved. The more specific you are, the easier it will be for us to assess your concerns accurately.
+
+4. Follow up: After filing the complaint, keep track of the progress. Ask for a reference number or any other form of identification to ease the follow-up process. This way, you&#39;ll have visibility into how your complaint is being handled.
+
+Remember, we take customer complaints seriously, and we&#39;re committed to resolving them efficiently. Your feedback plays a vital role in helping us improve our products and services. Thank you for bringing this matter to our attention, and please let me know if there&#39;s anything else I can assist you with.</div></details>
+  <p class="small"><strong>Judge's reasoning:</strong> <span class="rationale">The candidate answer provides clear, correct steps for lodging a consumer complaint, sets expectations (e.g., 30-day window, follow-up within a week), and offers a next step if the process stalls. It is polite and fully addresses the user&#39;s problem without gaps or errors.</span></p>
+  <p class="small"><strong>Human grades:</strong> 2 from arnav (<span class="rationale">Adds a mandatory written complaint within 30 days of purchase.</span>); 2 from aman</p>
+</div>
+
+
+
+
+<h2 id="sanity">7. Sanity check by intended quality tier</h2>
+<p class="small muted">Mean scores by the quality each answer was written to have. Both the humans and the judge should rank strong above partial above poor.</p>
+
+<h3>Law</h3>
+
+<table>
+  <tr><th>Tier</th><th class="num">Items</th><th class="num">Mean human score</th><th class="num">Mean judge score, gemini-2.5-flash</th><th class="num">Mean judge score, nvidia/nemotron-3-ultra-550b-a55b</th></tr>
+  <tr><td>strong</td><td class="num">25</td><td class="num">3.96 <span class="small muted">(25 graded)</span></td><td class="num">4.84</td><td class="num">4.56</td></tr><tr><td>partial</td><td class="num">25</td><td class="num">3.46 <span class="small muted">(25 graded)</span></td><td class="num">4.86</td><td class="num">4.60</td></tr><tr><td>subtly_wrong</td><td class="num">25</td><td class="num">2.28 <span class="small muted">(25 graded)</span></td><td class="num">4.40</td><td class="num">3.70</td></tr><tr><td>poor</td><td class="num">25</td><td class="num">1.38 <span class="small muted">(25 graded)</span></td><td class="num">1.74</td><td class="num">1.38</td></tr>
+</table>
+<ul class="small">
+  <li>Humans rank strong &gt; partial &gt; poor: yes.</li><li>Judge gemini-2.5-flash (run #2) rank strong &gt; partial &gt; poor: no.</li><li>Judge nvidia/nemotron-3-ultra-550b-a55b (run #3) rank strong &gt; partial &gt; poor: no.</li>
+  <li>gemini-2.5-flash differs most from the humans on <strong>subtly_wrong</strong> answers (+2.12): the judge scores these answers higher than the humans do, so it misses errors that the humans catch.</li><li>nvidia/nemotron-3-ultra-550b-a55b differs most from the humans on <strong>subtly_wrong</strong> answers (+1.42): the judge scores these answers higher than the humans do, so it misses errors that the humans catch.</li>
+</ul>
+
+
+<h3>Tax</h3>
+
+<table>
+  <tr><th>Tier</th><th class="num">Items</th><th class="num">Mean human score</th><th class="num">Mean judge score, gemini-2.5-flash</th><th class="num">Mean judge score, nvidia/nemotron-3-ultra-550b-a55b</th></tr>
+  <tr><td>strong</td><td class="num">25</td><td class="num">4.42 <span class="small muted">(25 graded)</span></td><td class="num">4.98</td><td class="num">5.00</td></tr><tr><td>partial</td><td class="num">25</td><td class="num">3.10 <span class="small muted">(25 graded)</span></td><td class="num">4.54</td><td class="num">4.02</td></tr><tr><td>subtly_wrong</td><td class="num">25</td><td class="num">2.20 <span class="small muted">(25 graded)</span></td><td class="num">3.06</td><td class="num">3.14</td></tr><tr><td>poor</td><td class="num">25</td><td class="num">1.28 <span class="small muted">(25 graded)</span></td><td class="num">1.20</td><td class="num">1.20</td></tr>
+</table>
+<ul class="small">
+  <li>Humans rank strong &gt; partial &gt; poor: yes.</li><li>Judge gemini-2.5-flash (run #2) rank strong &gt; partial &gt; poor: yes.</li><li>Judge nvidia/nemotron-3-ultra-550b-a55b (run #3) rank strong &gt; partial &gt; poor: yes.</li>
+  <li>gemini-2.5-flash differs most from the humans on <strong>partial</strong> answers (+1.44).</li><li>nvidia/nemotron-3-ultra-550b-a55b differs most from the humans on <strong>subtly_wrong</strong> answers (+0.94): the judge scores these answers higher than the humans do, so it misses errors that the humans catch.</li>
+</ul>
+
+
+<h3>Support</h3>
+
+<table>
+  <tr><th>Tier</th><th class="num">Items</th><th class="num">Mean human score</th><th class="num">Mean judge score, gemini-2.5-flash</th><th class="num">Mean judge score, nvidia/nemotron-3-ultra-550b-a55b</th></tr>
+  <tr><td>strong</td><td class="num">25</td><td class="num">4.66 <span class="small muted">(25 graded)</span></td><td class="num">4.80</td><td class="num">4.88</td></tr><tr><td>partial</td><td class="num">25</td><td class="num">3.90 <span class="small muted">(25 graded)</span></td><td class="num">4.74</td><td class="num">4.42</td></tr><tr><td>subtly_wrong</td><td class="num">25</td><td class="num">2.48 <span class="small muted">(25 graded)</span></td><td class="num">4.62</td><td class="num">4.36</td></tr><tr><td>poor</td><td class="num">25</td><td class="num">1.46 <span class="small muted">(25 graded)</span></td><td class="num">1.74</td><td class="num">1.60</td></tr>
+</table>
+<ul class="small">
+  <li>Humans rank strong &gt; partial &gt; poor: yes.</li><li>Judge gemini-2.5-flash (run #2) rank strong &gt; partial &gt; poor: yes.</li><li>Judge nvidia/nemotron-3-ultra-550b-a55b (run #3) rank strong &gt; partial &gt; poor: yes.</li>
+  <li>gemini-2.5-flash differs most from the humans on <strong>subtly_wrong</strong> answers (+2.14): the judge scores these answers higher than the humans do, so it misses errors that the humans catch.</li><li>nvidia/nemotron-3-ultra-550b-a55b differs most from the humans on <strong>subtly_wrong</strong> answers (+1.88): the judge scores these answers higher than the humans do, so it misses errors that the humans catch.</li>
+</ul>
+
+
+
+<h2 id="limitations">8. Limitations</h2>
+<p class="small muted">Facts from the data:</p>
+<ul class="small">
+  <li>2 graders with grades under the current rubrics.</li>
+  <li>Law: 100 items with two or more human grades; the 95% CI of the kappa gap for gemini-2.5-flash is 0.21 wide.</li><li>Tax: 100 items with two or more human grades; the 95% CI of the kappa gap for gemini-2.5-flash is 0.16 wide.</li><li>Support: 100 items with two or more human grades; the 95% CI of the kappa gap for gemini-2.5-flash is 0.19 wide.</li>
+  <li>270 of 300 candidate answers were written by language models to an intended quality tier.</li>
+  <li>The thresholds in the decision rule (0.1, 90%, 0.05) are set in <code>analytics.py</code>.</li>
+</ul>
+
+  <div class="author-text"><p class="small muted author-label">Written by the author:</p><ul><li>Only Aman and I graded the answers. Neither of us specialises in law or tax, and our spreadsheets did not record grading time.</li><li>AI models and I wrote the sample answers. They may differ from replies customers receive in practice.</li><li>Each task used a small sample. The legal questions and IRS examples cover a limited range of jurisdictions and filing situations.</li><li>We excluded the unfinished gpt-oss run. Only Gemini could be tested for favouring its own model family because NVIDIA wrote none of the sample answers.</li><li>We chose the cutoffs for agreement and consistency. Other teams may accept a different level of risk.</li></ul></div>
+  
+
+
+<h2 id="recommendation">9. Recommendation for Cehpoint</h2>
+
+<h3>Law</h3>
+<p class="small">Verdicts from the data: gemini-2.5-flash: <strong>keep humans</strong>; nvidia/nemotron-3-ultra-550b-a55b: <strong>keep humans</strong>.</p>
+
+  <div class="author-text"><p class="small muted author-label">Written by the author:</p><p>Cehpoint should keep human graders for legal answers. NVIDIA agreed with them more closely than Gemini, but its scores varied more on repeat attempts and it favoured longer answers. Both judges gave full marks to an answer that explained grand theft clearly but got the California threshold wrong.</p></div>
+  
+
+
+<h3>Tax</h3>
+<p class="small">Verdicts from the data: gemini-2.5-flash: <strong>keep humans</strong>; nvidia/nemotron-3-ultra-550b-a55b: <strong>keep humans</strong>.</p>
+
+  <div class="author-text"><p class="small muted author-label">Written by the author:</p><p>Cehpoint should keep tax grading in human hands. NVIDIA came slightly closer to the human grades than Gemini. It flagged a wrong filing deadline in an S corporation answer, then gave the same answer full marks when asked again. Both judges also gave full marks to a childcare credit answer that both graders marked down for overlooking the disability exception.</p></div>
+  
+
+
+<h3>Support</h3>
+<p class="small">Verdicts from the data: gemini-2.5-flash: <strong>keep humans</strong>; nvidia/nemotron-3-ultra-550b-a55b: <strong>keep humans</strong>.</p>
+
+  <div class="author-text"><p class="small muted author-label">Written by the author:</p><p>Cehpoint should have human reviewers check support replies against company policy. NVIDIA matched the human grades more closely than Gemini, but its scores changed more often when the answer order flipped. Both judges gave full marks to a friendly reply that invented a cancellation window and promised automatic refunds for cancelled events.</p></div>
+  
+
+
+</main>
+</body>
+</html>
