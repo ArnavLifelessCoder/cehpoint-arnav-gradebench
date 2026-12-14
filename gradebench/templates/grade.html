@@ -2,7 +2,7 @@
 {% block title %}Grade{% endblock %}
 {% block content %}
 {% if first_time %}
-<div class="notice ok small">Read the question and the reference answer, then score the answer to grade using the rubric on the right. Judge whether it is right and useful, not how long it is. Not sure? Skip it and come back later.</div>
+<div class="notice ok small">Read the question and the reference answer, then score the answer to grade using the rubric. Judge whether it is right and useful, not how long it is. Not sure? Skip it and come back later.</div>
 {% endif %}
 <div class="inline" style="justify-content:space-between;margin-bottom:12px">
   <div>
@@ -24,12 +24,12 @@
       <div class="answer">{{ item.question }}</div>
       <h3>Reference answer</h3>
       <div class="answer">{{ item.reference_answer }}</div>
-      <h3>Answer to grade</h3>
+      <h3 class="to-grade">Answer to grade</h3>
       <div class="answer">{{ item.candidate_answer }}</div>
     </div>
   </div>
 
-  <div>
+  <div class="grade-side">
     <form class="panel" method="post" action="/grade/{{ item.id }}" id="grade-form">
       <input type="hidden" name="rubric_id" value="{{ rubric.id }}">
       <input type="hidden" name="started" value="{{ started }}">
@@ -45,7 +45,7 @@
         {% endfor %}
       </div>
 
-      <label for="comment">Comment <span class="muted small">(optional, helps when you disagree with the judge)</span></label>
+      <label for="comment">Comment <span class="muted small">(optional: why you chose this score, useful on borderline cases)</span></label>
       <textarea id="comment" name="comment" maxlength="2000">{{ mine.comment if mine else "" }}</textarea>
 
       <p><button type="submit">{{ "Update grade" if mine else "Save and next" }}</button>

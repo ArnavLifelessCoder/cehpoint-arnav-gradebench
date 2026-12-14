@@ -32,6 +32,19 @@ def test_setup_only_once_and_login_required(app_client):
     assert r.headers["location"] == "/login"
 
 
+def test_stylesheet_address_follows_its_contents(admin):
+    # A browser that cached an old stylesheet must get the new one after an update, so the address carries
+    # a fingerprint of the file rather than the app version.
+    import hashlib
+    from pathlib import Path
+
+    css = Path(__file__).parent.parent / "gradebench" / "static" / "style.css"
+    tag = hashlib.sha256(css.read_bytes()).hexdigest()[:10]
+    page = admin.get("/").text
+    assert f'href="/static/style.css?v={tag}"' in page
+    assert admin.get(f"/static/style.css?v={tag}").status_code == 200
+
+
 def test_bad_login_and_short_password(admin):
     r = admin.post("/users", data={"username": "ann", "password": "short"})
     assert r.status_code == 400 and "at least 8" in r.text

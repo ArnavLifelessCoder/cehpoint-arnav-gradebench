@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Log in{% endblock %}
 {% block content %}
-<div class="panel" style="max-width:380px;margin:40px auto">
+<div class="panel auth-card">
   <h1>Log in</h1>
+  <p class="muted small" style="margin-top:0">Grade answers and compare people with LLM judges.</p>
   {% if error %}<div class="notice error">{{ error }}</div>{% endif %}
   <form method="post" action="/login">
     <input type="hidden" name="next" value="{{ next }}">

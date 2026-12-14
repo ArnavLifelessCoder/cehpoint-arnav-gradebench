@@ -1,6 +1,7 @@
 """FastAPI app: server-rendered pages for grading, judging and analytics."""
 from __future__ import annotations
 
+import hashlib
 import logging
 import math
 import random
@@ -71,6 +72,8 @@ def create_app(settings: Settings, client_factory: Callable[[JudgeProfile], Chat
     templates = Jinja2Templates(directory=HERE / "templates")
     templates.env.filters["fmt"] = _fmt
     templates.env.globals["version"] = __version__
+    # The stylesheet address changes whenever the file does, so browsers never keep an old copy after an update.
+    templates.env.globals["css_tag"] = hashlib.sha256((HERE / "static" / "style.css").read_bytes()).hexdigest()[:10]
     templates.env.globals["task_types"] = TASK_TYPES
 
     def render(request: Request, name: str, user: User | None = None, status_code: int = 200, **ctx) -> HTMLResponse:
@@ -177,6 +180,7 @@ def create_app(settings: Settings, client_factory: Callable[[JudgeProfile], Chat
         if user.is_admin:
             ctx["progress"] = assignments.progress(db)
             ctx["runs"] = db.scalars(select(JudgeRun).order_by(JudgeRun.id.desc()).limit(5)).all()
+            ctx["run_counts"] = dict(db.execute(select(JudgeRun.status, func.count()).group_by(JudgeRun.status)).all())
             ctx["judge_configured"] = judges().configured
         return render(request, "home.html", user, **ctx)
 

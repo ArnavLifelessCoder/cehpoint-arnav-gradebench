@@ -17,9 +17,12 @@
   </div>
   {% if user.is_admin %}
   <div class="panel">
-    <div class="muted small">Judge</div>
+    <div class="muted small">{{ "Judge runs finished" if judge_configured else "Judge" }}</div>
     {% if judge_configured %}
-      <div>Configured. <a href="/judge">Start or view runs</a></div>
+      {% set working = run_counts.get("running", 0) + run_counts.get("queued", 0) %}
+      <div class="stat">{{ run_counts.get("done", 0) }}</div>
+      <div class="small muted">{% if working %}{{ working }} working now{% else %}None working now{% endif %}{% if run_counts.get("failed") %} · {{ run_counts["failed"] }} stopped, can be resumed{% endif %}</div>
+      <p style="margin-bottom:0"><a href="/judge">Start or view judge runs</a></p>
     {% else %}
       <div class="notice warn small" style="margin:6px 0 0">Not configured. Set <code>JUDGE_BASE_URL</code> and <code>JUDGE_MODEL</code> (and <code>JUDGE_API_KEY</code> if needed) in <code>.env</code>, then restart.</div>
     {% endif %}

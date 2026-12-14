@@ -31,6 +31,8 @@
 - `generate --redo SOURCE_ID` makes one answer again even if it is cached.
 
 ### Fixed
+- Admin pages no longer scroll sideways on a phone: wide tables scroll inside their own box and long file paths wrap.
+- Browsers could keep an old stylesheet after a change within the same version; its address now follows the file's contents.
 - After an update, browsers could keep the old stylesheet; its address now includes the version.
 - The Judge page no longer scrolls sideways on narrow screens.
 - Importing a file whose items are already in the database with the same values reports them as "already the same" instead of "updated" or "left unchanged because they already have grades".
@@ -55,6 +57,10 @@
 - Dataset collector no longer copies Stack Exchange tag badges such as "united-states" into reference answers.
 
 ### Changed
+- New look across the app: sticky top bar, card panels, clearer tables, buttons, fields, badges and progress bars, and a centred login page.
+- Grading page: the score form stays in view while you scroll a long answer, and the answer being graded stands out from the question and reference.
+- The overview's judge card shows how many judge runs finished, are working or stopped.
+- The comment hint on the grading page no longer mentions the judge.
 - Different judges can run at the same time; only the same judge is limited to one run at a time.
 - The navigation marks the current page; task types are capitalised in labels; the Import page's lower section is called Export; clearer keyboard focus outlines.
 - README rewritten: Windows commands for every step, how to read the verdict, more troubleshooting, data licences.
