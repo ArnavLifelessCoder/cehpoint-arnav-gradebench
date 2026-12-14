@@ -12,7 +12,7 @@ from tests.conftest import SMALL_DATASET, fake_judge_transport, length_based_sco
 @pytest.fixture
 def cli_env(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)  # no .env here, so real keys are never read
-    for var in ("JUDGE_PROFILES", "DATABASE_URL"):
+    for var in ("JUDGE_PROFILES", "DATABASE_URL", "LOAD_SAMPLE_DATA"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv("GRADEBENCH_DATA_DIR", str(tmp_path / "data"))
     monkeypatch.setenv("JUDGE_BASE_URL", "http://judge.test/v1")
@@ -54,3 +54,21 @@ def test_cli_judge_resume_continues_a_failed_run(cli_env, capsys):
     assert "resumed" in out and "Run #1: done, 8/8 calls, 0 failed." in out
     assert cli.main(["judge", "--resume", "1"]) == 1  # done runs cannot be resumed
     assert "is not failed or cancelled" in capsys.readouterr().err
+
+
+def test_cli_import_without_the_sample_items(cli_env, tmp_path, capsys, monkeypatch):
+    monkeypatch.setenv("LOAD_SAMPLE_DATA", "false")
+    items = [{"external_id": f"own-{i}", "task_type": "support", "question": "Q?", "reference_answer": "R.",
+              "candidate_answer": "A."} for i in range(3)]
+    (tmp_path / "own.json").write_text(json.dumps(items), encoding="utf-8")
+    assert cli.main(["import", str(tmp_path / "own.json")]) == 0
+    assert "3 new" in capsys.readouterr().out
+    import sqlite3
+    with sqlite3.connect(tmp_path / "data" / "gradebench.db") as db:
+        assert db.execute("select count(*) from items").fetchone()[0] == 3
+
+
+def test_cli_reports_a_setting_it_cannot_read(cli_env, capsys, monkeypatch):
+    monkeypatch.setenv("LOAD_SAMPLE_DATA", "maybe")
+    assert cli.main(["import", "missing.json"]) == 2
+    assert "LOAD_SAMPLE_DATA must be true or false" in capsys.readouterr().err

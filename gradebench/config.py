@@ -34,6 +34,18 @@ class Settings:
     judge_rpm: int
     judge_timeout_s: float
     log_level: str
+    load_sample_data: bool = True
+
+
+def _flag(name: str, default: bool) -> bool:
+    raw = os.environ.get(name, "").strip().lower()
+    if not raw:
+        return default
+    if raw in ("1", "true", "yes", "on"):
+        return True
+    if raw in ("0", "false", "no", "off"):
+        return False
+    raise ValueError(f"{name} must be true or false, not {raw!r}.")
 
 
 def _secret_key(data_dir: Path) -> str:
@@ -63,4 +75,5 @@ def load_settings() -> Settings:
         judge_rpm=int(os.environ.get("JUDGE_RPM", "15")),
         judge_timeout_s=float(os.environ.get("JUDGE_TIMEOUT_S", "60")),
         log_level=os.environ.get("LOG_LEVEL", "INFO").upper(),
+        load_sample_data=_flag("LOAD_SAMPLE_DATA", True),
     )

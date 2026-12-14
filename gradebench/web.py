@@ -57,7 +57,7 @@ def create_app(settings: Settings, client_factory: Callable[[JudgeProfile], Chat
     init_engine(settings.database_url)
     with session_scope() as db:
         seed_rubrics(db)
-        seed_sample_items(db)
+        seed_sample_items(db, settings.load_sample_data)
         recover_interrupted_runs(db)
 
     if client_factory is None:

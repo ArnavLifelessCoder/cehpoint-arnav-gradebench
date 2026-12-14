@@ -27,8 +27,12 @@ def seed_rubrics(db: Session) -> int:
     return len(rubrics)
 
 
-def seed_sample_items(db: Session) -> int:
+def seed_sample_items(db: Session, enabled: bool = True) -> int:
+    """Load the 300 bundled items, but only into a database that has no items yet."""
     if db.scalar(select(func.count()).select_from(Item)):
+        return 0
+    if not enabled:
+        log.info("Sample items not loaded because LOAD_SAMPLE_DATA is off. Import your own items on the Import page.")
         return 0
     result = import_items(db, SAMPLE_DATASET.read_bytes(), SAMPLE_DATASET.name)
     if not result.ok:  # the bundled file is tested, so this means someone edited it badly

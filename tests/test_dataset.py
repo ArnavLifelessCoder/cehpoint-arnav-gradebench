@@ -1,4 +1,5 @@
 """Tests for the bundled 300-item dataset and the assemble step that builds it."""
+import dataclasses
 import json
 from collections import Counter
 
@@ -50,6 +51,19 @@ def test_app_loads_bundled_dataset_once(tmp_path):
     for _ in range(2):  # a second start must not add the items again
         with TestClient(create_app(settings)) as client:
             assert client.get("/health").json()["items"] == 300
+
+
+def test_app_can_start_without_the_sample_items(tmp_path):
+    from gradebench.web import create_app
+
+    settings = Settings(data_dir=tmp_path, database_url=f"sqlite:///{tmp_path / 'empty.db'}", secret_key="s",
+                        judge_base_url="", judge_api_key="", judge_model="", judge_rpm=0, judge_timeout_s=5,
+                        log_level="WARNING", load_sample_data=False)
+    with TestClient(create_app(settings)) as client:
+        assert client.get("/health").json()["items"] == 0
+    # Turning it back on later loads them into the still-empty database, as on a first start.
+    with TestClient(create_app(dataclasses.replace(settings, load_sample_data=True))) as client:
+        assert client.get("/health").json()["items"] == 300
 
 
 def _raw_and_generated(status="ok"):

@@ -1,4 +1,6 @@
 """Every admin page on an empty install says what to do next, and errors get the normal error page."""
+import dataclasses
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -6,10 +8,10 @@ from tests.conftest import login
 
 
 @pytest.fixture
-def empty(settings, monkeypatch):
+def empty(settings):
     from gradebench import web
-    monkeypatch.setattr(web, "seed_sample_items", lambda db: 0)  # no sample data: a fresh, empty install
-    with TestClient(web.create_app(settings)) as c:
+    # LOAD_SAMPLE_DATA=false: a fresh install with no items.
+    with TestClient(web.create_app(dataclasses.replace(settings, load_sample_data=False))) as c:
         c.post("/setup", data={"username": "lead", "password": "lead-pass-1"})
         yield c
 

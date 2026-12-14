@@ -34,7 +34,7 @@ def _setup(settings) -> None:  # noqa: ANN001
     from .seed import seed_rubrics, seed_sample_items
     with session_scope() as db:
         seed_rubrics(db)
-        seed_sample_items(db)
+        seed_sample_items(db, settings.load_sample_data)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -66,7 +66,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--task", choices=["law", "tax", "support"])
     args = parser.parse_args(argv)
 
-    settings = load_settings()
+    try:
+        settings = load_settings()
+    except ValueError as exc:  # a setting in .env or the environment has a value that cannot be read
+        print(f"Setting error: {exc}", file=sys.stderr)
+        return 2
 
     if args.cmd == "serve":
         import uvicorn
