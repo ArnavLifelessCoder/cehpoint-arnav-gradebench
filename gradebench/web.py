@@ -35,6 +35,9 @@ log = logging.getLogger(__name__)
 HERE = Path(__file__).parent
 USERNAME_RE = re.compile(r"^[a-z0-9_.-]{2,50}$")
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+FAVICON_SVG = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' "
+               "x2='1' y2='1'><stop offset='0' stop-color='#2b5c8f'/><stop offset='1' stop-color='#4f8fcf'/>"
+               "</linearGradient></defs><rect width='32' height='32' rx='9' fill='url(#g)'/></svg>")
 
 
 def _fmt(value, digits: int = 2) -> str:  # noqa: ANN001
@@ -183,6 +186,11 @@ def create_app(settings: Settings, client_factory: Callable[[JudgeProfile], Chat
             ctx["run_counts"] = dict(db.execute(select(JudgeRun.status, func.count()).group_by(JudgeRun.status)).all())
             ctx["judge_configured"] = judges().configured
         return render(request, "home.html", user, **ctx)
+
+    @app.get("/favicon.ico", include_in_schema=False)
+    def favicon():
+        # Browsers ask for this address even when the page names an icon; answering avoids a 404 on every page.
+        return Response(FAVICON_SVG, media_type="image/svg+xml", headers={"Cache-Control": "max-age=86400"})
 
     @app.get("/health")
     def health(db: Session = Depends(get_session)):

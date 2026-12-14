@@ -50,7 +50,9 @@ th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--lin
 th { font-weight: 650; font-size: 12.5px; color: var(--muted); background: var(--head); }
 tr:last-child > td { border-bottom: none; }
 tbody tr:hover > td, table tr:hover > td { background: var(--hover); }
-td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.num, .nowrap { white-space: nowrap; }
+td code { overflow-wrap: normal; white-space: nowrap; }
 .panel table { border: none; border-radius: 0; box-shadow: none; overflow: visible; }
 .panel table th { background: transparent; border-bottom-color: var(--line-strong); }
 .table-wrap { overflow-x: auto; margin-bottom: 16px; border-radius: var(--radius); }
@@ -133,11 +135,18 @@ pre.prompt { white-space: pre-wrap; word-break: break-word; font: 13px/1.5 ui-mo
 /* keyboard focus */
 a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 
-/* narrow screens: name and log out on one row, the menu on one scrollable row under them */
+/* when the menu no longer fits beside the name: name and log out on one row, the menu on its own row under them */
+@media (max-width: 1180px) {
+  .topbar { row-gap: 4px; }
+  .topbar .logout { margin-left: auto; }
+  .topbar nav { order: 3; flex: 1 0 100%; margin-left: -10px; }
+}
+/* narrower still: the menu row scrolls sideways instead of wrapping */
+@media (max-width: 900px) {
+  .topbar nav { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; white-space: nowrap; scrollbar-width: none; }
+}
 @media (max-width: 640px) {
   .topbar { padding: 8px 14px; gap: 6px 12px; }
-  .topbar .logout { margin-left: auto; }
-  .topbar nav { order: 3; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; white-space: nowrap; scrollbar-width: none; }
   main { padding: 18px 14px 40px; }
   main table, main .panel table { display: block; overflow-x: auto; }
   h1 { font-size: 21px; }

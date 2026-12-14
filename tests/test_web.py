@@ -45,6 +45,11 @@ def test_stylesheet_address_follows_its_contents(admin):
     assert admin.get(f"/static/style.css?v={tag}").status_code == 200
 
 
+def test_favicon_is_served_without_login(app_client):
+    r = app_client.get("/favicon.ico")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("image/svg+xml")
+
+
 def test_bad_login_and_short_password(admin):
     r = admin.post("/users", data={"username": "ann", "password": "short"})
     assert r.status_code == 400 and "at least 8" in r.text

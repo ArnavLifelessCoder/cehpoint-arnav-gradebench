@@ -23,7 +23,7 @@
 <table>
   <tr><th>Item</th><th>Order</th><th class="num">Repeat</th><th class="num">Score</th><th>Rationale or error</th><th class="num">ms</th></tr>
   {% for g, ext in recent %}
-  <tr><td>{{ ext }}</td><td>{{ g.order }}</td><td class="num">{{ g.repeat_idx + 1 }}</td><td class="num">{{ g.score if g.score is not none else "–" }}</td>
+  <tr><td class="nowrap">{{ ext }}</td><td class="nowrap">{{ g.order }}</td><td class="num">{{ g.repeat_idx + 1 }}</td><td class="num">{{ g.score if g.score is not none else "–" }}</td>
       <td class="rationale">{% if g.error %}<span style="color:var(--bad)">{{ g.error }}</span>{% else %}{{ g.rationale }}{% endif %}</td><td class="num">{{ g.latency_ms or "" }}</td></tr>
   {% endfor %}
 </table>

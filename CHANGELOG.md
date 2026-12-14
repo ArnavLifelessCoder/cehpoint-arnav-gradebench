@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- A tab icon that matches the logo.
 - `docs/grading_guide.md`, the guide every grader reads before starting.
 - Grading in a spreadsheet: download your remaining items as a CSV, fill in the scores, upload it back. Also as the `sheet` command.
 - MIT licence.
@@ -31,6 +32,10 @@
 - `generate --redo SOURCE_ID` makes one answer again even if it is cached.
 
 ### Fixed
+- The menu no longer wraps onto several lines on mid-size windows.
+- The Report page no longer scrolls sideways when it compares three judges.
+- Column names and addresses in tables no longer break mid-word, and item names stay on one line in the list of judge calls.
+- The spreadsheet page says there is nothing to download once every item is graded, instead of offering an empty sheet.
 - Admin pages no longer scroll sideways on a phone: wide tables scroll inside their own box and long file paths wrap.
 - Browsers could keep an old stylesheet after a change within the same version; its address now follows the file's contents.
 - After an update, browsers could keep the old stylesheet; its address now includes the version.

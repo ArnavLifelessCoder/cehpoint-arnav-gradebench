@@ -14,11 +14,15 @@
 <div class="panel">
   <h2 style="margin-top:0">1. Download your items</h2>
   <p>The sheet lists the items you have not graded yet: the question, the reference answer (treat it as correct), the answer to grade and the rubric. Items shared with other graders come first, because agreement is measured on them.</p>
+  {% set total = left.values() | sum %}
+  {% if total %}
   <p>
-    {% set total = left.values() | sum %}
     <a class="button" href="/grading-sheet.csv">All my items ({{ total }})</a>
     {% for t, n in left.items() %}{% if n %} <a class="button secondary" href="/grading-sheet.csv?task={{ t }}">{{ t | capitalize }} only ({{ n }})</a>{% endif %}{% endfor %}
   </p>
+  {% else %}
+  <div class="notice ok">You have graded every item, so there is nothing left to download. To change a grade, open it on the Grade page.</div>
+  {% endif %}
   <h2>2. Fill in the score column</h2>
   <ul>
     <li>Open the file in Excel, LibreOffice or Google Sheets. Type a whole number in <strong>score</strong> (the rubric column gives the range), and a short <strong>comment</strong> if the answer is borderline or has a specific error.</li>
