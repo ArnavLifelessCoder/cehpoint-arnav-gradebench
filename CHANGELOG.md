@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- NVIDIA in the README's list of judge providers, with the timeout its reasoning model needs.
 - The study report, `study_report.html`, in the repo root: Gemini 2.5 Flash and NVIDIA Nemotron 3 Ultra against two human graders on 300 items.
 - A tab icon that matches the logo.
 - `docs/grading_guide.md`, the guide every grader reads before starting.
@@ -33,6 +34,7 @@
 - `generate --redo SOURCE_ID` makes one answer again even if it is cached.
 
 ### Fixed
+- DESIGN.md described statistics the app does not show (exact agreement, unweighted Cohen's kappa) and said Fleiss' kappa needs three graders.
 - The menu no longer wraps onto several lines on mid-size windows.
 - The Report page no longer scrolls sideways when it compares three judges.
 - Column names and addresses in tables no longer break mid-word, and item names stay on one line in the list of judge calls.

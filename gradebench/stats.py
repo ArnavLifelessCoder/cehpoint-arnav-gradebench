@@ -83,12 +83,6 @@ def spearman(a: Sequence[float], b: Sequence[float]) -> tuple[float, float]:
     return float(res.statistic), float(res.pvalue)
 
 
-def exact_agreement(a: Sequence[int], b: Sequence[int]) -> float:
-    if not a:
-        return math.nan
-    return sum(x == y for x, y in zip(a, b)) / len(a)
-
-
 N_BOOT = 2000  # bootstrap resamples for every confidence interval
 
 

@@ -70,6 +70,7 @@ The judge works with any OpenAI-compatible chat endpoint. Set these in `.env` an
 |---|---|---|
 | Gemini (free tier) | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-2.5-flash` |
 | Groq (free tier) | `https://api.groq.com/openai/v1` | `openai/gpt-oss-120b` |
+| NVIDIA (free API key from build.nvidia.com) | `https://integrate.api.nvidia.com/v1` | `nvidia/nemotron-3-ultra-550b-a55b` (a reasoning model: set `JUDGE_TIMEOUT_S=180`, or `timeout_s` in a profile) |
 | Ollama on the same machine | `http://host.docker.internal:11434/v1` (Docker) or `http://localhost:11434/v1` | `llama3.1:8b` |
 
 Put the key in `JUDGE_API_KEY` (Ollama needs none). Keep `JUDGE_RPM` under your provider's per-minute limit. Calls that hit rate limits are retried with backoff.

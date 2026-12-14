@@ -34,8 +34,8 @@ The reasoning: humans disagree with each other too. A judge only needs to be abo
 
 ## Statistics
 
-- Scores are ordinal (1 to 5), so the headline metric is quadratic weighted kappa. Unweighted kappa and exact agreement are also shown.
-- Fleiss' kappa covers items graded by all humans (3 or more raters).
+- Scores are ordinal (1 to 5), so the headline metric is quadratic weighted kappa.
+- Fleiss' kappa (unweighted) covers the items graded by every human grader. With exactly two graders it equals Scott's pi, and it is lower than the weighted kappa because a one-point difference counts as a full disagreement.
 - Spearman rho between judge median and human mean.
 - 95% CIs from item-level bootstrap (2,000 resamples, fixed seed).
 - The kappa and Fleiss implementations are tested against scikit-learn and against the worked example on Wikipedia's Fleiss' kappa page (0.210).
