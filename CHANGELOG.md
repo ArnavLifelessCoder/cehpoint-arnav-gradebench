@@ -35,6 +35,7 @@
 - `generate --redo SOURCE_ID` makes one answer again even if it is cached.
 
 ### Fixed
+- Analytics no longer offers to grade a task type that has no items; it points to the Import page instead.
 - DESIGN.md described statistics the app does not show (exact agreement, unweighted Cohen's kappa) and said Fleiss' kappa needs three graders.
 - The menu no longer wraps onto several lines on mid-size windows.
 - The Report page no longer scrolls sideways when it compares three judges.

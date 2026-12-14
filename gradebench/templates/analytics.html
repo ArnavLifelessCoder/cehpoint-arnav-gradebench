@@ -59,7 +59,9 @@
   <h2 style="margin-top:0">{{ rep.task_type | capitalize }} <span class="badge {{ vclass }}">{{ rep.verdict }}</span></h2>
   <ul class="small">{% for r in rep.verdict_reasons %}<li>{{ r }}</li>{% endfor %}</ul>
   {% if rep.other_version_calls %}<div class="notice warn small">{{ rep.other_version_calls }} judge call{{ "s" if rep.other_version_calls != 1 }} in this run used another version of the {{ rep.task_type }} rubric and {{ "are" if rep.other_version_calls != 1 else "is" }} left out. Start a new judge run to compare against rubric version {{ rep.rubric_version }}.</div>{% endif %}
-  {% if rep.n_human_graded == 0 and rep.n_judged == 0 %}
+  {% if rep.n_items == 0 %}
+  <p class="muted" style="margin-bottom:0">There are no {{ rep.task_type }} items. To add some, use the <a href="/import">Import page</a>.</p>
+  {% elif rep.n_human_graded == 0 and rep.n_judged == 0 %}
   <p class="muted" style="margin-bottom:0">No {{ rep.task_type }} item has a human grade or a judge score yet. <a href="/grade?task={{ rep.task_type }}">Grade {{ rep.task_type }} items</a>.</p>
   {% else %}
 

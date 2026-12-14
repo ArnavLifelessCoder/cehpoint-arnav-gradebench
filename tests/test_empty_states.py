@@ -33,6 +33,15 @@ def test_empty_pages_point_to_the_next_step(empty, path, hint):
     assert r.status_code == 200 and hint in r.text
 
 
+def test_analytics_names_task_types_that_have_no_items(empty):
+    own = ("external_id,task_type,question,reference_answer,candidate_answer\n"
+           "own-1,support,Where is my order?,It ships in 5 days.,It ships soon.\n")
+    assert empty.post("/import", files={"file": ("own.csv", own, "text/csv")}).status_code == 200
+    page = empty.get("/analytics").text
+    assert "There are no law items" in page and "There are no tax items" in page
+    assert "No support item has a human grade" in page and "Grade law items" not in page
+
+
 def test_judge_page_with_items_but_no_runs(admin):
     page = admin.get("/judge").text
     assert "No runs yet. Start one with the form above." in page
