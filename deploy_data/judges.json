@@ -1,0 +1,10 @@
+[
+  {
+    "name": "nvidia-nemotron-ultra",
+    "base_url": "https://integrate.api.nvidia.com/v1",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b",
+    "api_key_env": "NVIDIA_API_KEY",
+    "rpm": 30,
+    "timeout_s": 180
+  }
+]
