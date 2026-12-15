@@ -64,7 +64,10 @@ def test_compare_two_judges_on_the_same_items(admin, settings):
     page = admin.get(f"/analytics?run_id={a}&compare_id={b}").text
     assert f"Compare judges: #{a} gemini-test and #{b} llama-test" in page
     law = page.split("<h3>Law</h3>")[1].split("<h3>Tax</h3>")[0]
-    assert "4 (4 with 2+ human grades)" in law and "gemini; 0 / 4" in law and "llama; 0 / 4" in law
+    assert "4 (4 with 2+ human grades)" in law
+    # Neither judge's family wrote any of the answers, so self-preference says why it was not tested.
+    assert "Not tested: no answers in this data were written by the gemini family." in law
+    assert "Not tested: no answers in this data were written by the llama family." in law
     tax = page.split("<h3>Tax</h3>")[1].split("<h3>Support</h3>")[0]
     assert "No tax item was scored by both runs" in tax  # run b only judged law
     assert "Compare judges" not in admin.get(f"/analytics?run_id={a}").text
@@ -199,3 +202,19 @@ def test_fast_gap_statistic_equals_the_plain_definition():
     flat = [ItemRow(r.item, {"ann": 3, "bob": 3}, {}, [JudgeGrade(order="ref_first", repeat_idx=0, score=3)])
             for r in rows[:5]]
     assert math.isnan(analytics.gap_statistic(flat, [("ann", "bob")], [("__judge__", "ann")], labels)(np.arange(5)))
+
+
+def test_compare_explains_a_self_preference_check_with_too_few_answers(admin, settings):
+    from gradebench.db import session_scope
+    with session_scope() as db:
+        for item in db.query(Item).filter(Item.task_type == "law").limit(2):
+            item.candidate_source = "gemini-2.5-flash"
+    (settings.data_dir / "judges.json").write_text(json.dumps(
+        [{"name": "second", "base_url": "http://other.test/v1", "model": "llama-test", "rpm": 0}]), encoding="utf-8")
+    grade_all(admin, lambda html: 3)
+    first = admin.post("/judge", data={"profile": "default", "task_type": "law", "repeats": 1}, follow_redirects=False)
+    second = admin.post("/judge", data={"profile": "second", "task_type": "law", "repeats": 1}, follow_redirects=False)
+    a = int(re.search(r"/judge/(\d+)", first.headers["location"]).group(1))
+    b = int(re.search(r"/judge/(\d+)", second.headers["location"]).group(1))
+    law = admin.get(f"/analytics?run_id={a}&compare_id={b}").text.split("<h3>Law</h3>")[1].split("<h3>Tax</h3>")[0]
+    assert "Not tested: 2 answers from the gemini family and 2 from others; it needs at least" in law

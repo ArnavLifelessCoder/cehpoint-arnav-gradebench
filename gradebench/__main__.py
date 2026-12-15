@@ -13,6 +13,8 @@ import argparse
 import getpass
 import logging
 import sys
+import threading
+import time
 from pathlib import Path
 
 from sqlalchemy import select
@@ -35,6 +37,20 @@ def _setup(settings) -> None:  # noqa: ANN001
     with session_scope() as db:
         seed_rubrics(db)
         seed_sample_items(db, settings.load_sample_data)
+
+
+def _warm_analytics() -> None:
+    """Build the Analytics reports in the background after a start, so the first visit to the page is fast."""
+    from . import analytics
+    from .db import session_scope
+    log = logging.getLogger("gradebench")
+    started = time.monotonic()
+    try:
+        with session_scope() as db:
+            analytics.warm_cache(db)
+        log.info("Analytics reports ready in %.1f s", time.monotonic() - started)
+    except Exception:
+        log.exception("Could not prepare the Analytics reports in advance; they will be built on first view")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -77,7 +93,9 @@ def main(argv: list[str] | None = None) -> int:
 
         from .web import create_app
         configure_logging(settings)
-        uvicorn.run(create_app(settings), host=args.host, port=args.port, log_level="warning")
+        app = create_app(settings)
+        threading.Thread(target=_warm_analytics, daemon=True, name="warm-analytics").start()
+        uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
         return 0
 
     _setup(settings)

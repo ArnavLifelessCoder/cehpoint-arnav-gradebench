@@ -1,7 +1,7 @@
 services:
   gradebench:
     build: .
-    image: gradebench:1.0.0
+    image: gradebench:1.0.2
     ports:
       - "8000:8000"
     env_file:

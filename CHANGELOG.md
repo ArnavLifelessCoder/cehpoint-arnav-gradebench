@@ -2,7 +2,21 @@
 
 ## Unreleased
 
+## 1.0.2 (2026-12-15)
+
 ### Changed
+- Analytics is much faster: each report is kept and reused until a grade, item, rubric or judge run changes, and the server prepares them in the background when it starts. The numbers are the same as before; tests check that a change to the data or the settings is picked up at once.
+
+### Fixed
+- When comparing two judges, a self-preference check that could not be run showed only "n/a". It now says why, for example that no answers in the data were written by that judge's model family.
+
+## 1.0.1 (2026-12-15)
+
+### Added
+- `docs/new_data_test/`: the 10 support items from the new-data test, with a note on how to import them and what the author's run found. A test checks that they import with no errors.
+
+### Changed
+- README links the live demo, which runs the real study from the `deploy` branch.
 - `docs/demo_script.md` rewritten for 1.0.0, with recording and editing instructions.
 
 ## 1.0.0 (2026-12-14): first full release
