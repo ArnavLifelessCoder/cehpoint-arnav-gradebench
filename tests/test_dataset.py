@@ -127,3 +127,12 @@ def test_replace_section_needs_markers():
     assert assemble.replace_section(text, "x", "new") == "a\n<!-- generated:x start -->\nnew\n<!-- generated:x end -->\nb"
     with pytest.raises(assemble.AssembleError):
         assemble.replace_section("no markers", "x", "new")
+
+
+def test_new_data_test_items_import_cleanly():
+    from pathlib import Path
+    path = Path(__file__).resolve().parent.parent / "docs" / "new_data_test" / "new_items.csv"
+    items, errors = parse_items(path.read_bytes(), path.name)
+    assert errors == []
+    assert [i.external_id for i in items] == [f"new-{n:02d}" for n in range(1, 11)]
+    assert {i.task_type for i in items} == {"support"}

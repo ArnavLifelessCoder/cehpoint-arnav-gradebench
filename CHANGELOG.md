@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.0.1 (2026-12-15)
+
+### Added
+- `docs/new_data_test/`: the 10 support items from the new-data test, with a note on how to import them and what the author's run found. A test checks that they import with no errors.
+
 ### Changed
 - README links the live demo, which runs the real study from the `deploy` branch.
 - `docs/demo_script.md` rewritten for 1.0.0, with recording and editing instructions.
