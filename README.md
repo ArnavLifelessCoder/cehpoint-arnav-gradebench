@@ -203,7 +203,7 @@ With Docker (`-v` also deletes the volume with all grades, so export first):
 docker compose down -v
 ```
 ```powershell
-docker image rm gradebench:1.0.1
+docker image rm gradebench:1.0.2
 ```
 
 Without Docker, delete the project folder. The data is in `./var` inside it.

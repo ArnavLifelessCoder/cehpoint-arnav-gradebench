@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 1.0.2 (2026-12-15)
+
+### Changed
+- Analytics is much faster: each report is kept and reused until a grade, item, rubric or judge run changes, and the server prepares them in the background when it starts. The numbers are the same as before; tests check that a change to the data or the settings is picked up at once.
+
+### Fixed
+- When comparing two judges, a self-preference check that could not be run showed only "n/a". It now says why, for example that no answers in the data were written by that judge's model family.
+
 ## 1.0.1 (2026-12-15)
 
 ### Added

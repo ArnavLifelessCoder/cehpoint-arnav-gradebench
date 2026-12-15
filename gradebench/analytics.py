@@ -1,16 +1,18 @@
 """Turns stored grades into the numbers on the Analytics page and in the study report."""
 from __future__ import annotations
 
+import copy
 import itertools
 import math
 import re
 import statistics
+import threading
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
 import numpy as np
 from scipy import stats as sps
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from . import stats
@@ -174,9 +176,67 @@ def kappa_statistic(rows: list[ItemRow], pairs: list[tuple[str, str]],
     return mean_kappa
 
 
+# ---------- cache ----------
+# A report takes about a second of bootstrap work, far longer on a small server. It depends only on the data
+# and the settings, so it is kept and reused until either changes. The key holds the database, a fingerprint of
+# every table a report reads, and every decision setting, so a stale report cannot be shown.
+_CACHE: dict = {}
+_CACHE_LOCK = threading.Lock()
+_CACHE_MAX = 128
+
+_FINGERPRINT_SQL = text("""select
+  (select count(*) || ':' || coalesce(max(id), 0) || ':' || coalesce(sum(id * score + rubric_id * 7 + grader_id * 13), 0) from human_grades),
+  (select count(*) || ':' || coalesce(max(id), 0) || ':' || coalesce(sum(id * coalesce(score, 0) + rubric_id * 7 + length("order")), 0) from judge_grades),
+  (select count(*) || ':' || coalesce(max(id), 0) || ':' || coalesce(sum(id * (length(candidate_answer) + length(coalesce(candidate_source, '')) + length(task_type))), 0) from items),
+  (select count(*) || ':' || coalesce(sum(id * (is_active + 1) + scale_min * 3 + scale_max * 5 + version), 0) from rubrics),
+  (select count(*) || ':' || coalesce(sum(id * done_calls + length(model)), 0) from judge_runs),
+  (select count(*) || ':' || coalesce(sum(id * length(username)), 0) from users)""")
+
+
+def data_fingerprint(db: Session) -> tuple:
+    return (str(db.get_bind().url),) + tuple(db.execute(_FINGERPRINT_SQL).one())
+
+
+def _settings_key() -> tuple:
+    return tuple((name, value) for module in (globals(), vars(stats)) for name, value in sorted(module.items())
+                 if name.isupper() and isinstance(value, (int, float)))
+
+
+def clear_cache() -> None:
+    with _CACHE_LOCK:
+        _CACHE.clear()
+
+
 def build_task_report(db: Session, task_type: str, run: JudgeRun | None,
                       item_ids: set[int] | None = None, kappa_cis: bool = False) -> TaskReport:
-    """Agreement report for one task type. With item_ids, only those items count (used to compare judges)."""
+    """Agreement report for one task type. With item_ids, only those items count (used to compare judges).
+    Served from the cache when nothing it depends on has changed."""
+    key = (data_fingerprint(db), _settings_key(), task_type, run.id if run else None,
+           frozenset(item_ids) if item_ids is not None else None, kappa_cis)
+    with _CACHE_LOCK:
+        hit = _CACHE.get(key)
+    if hit is not None:
+        return copy.deepcopy(hit)
+    rep = _build_task_report(db, task_type, run, item_ids, kappa_cis)
+    with _CACHE_LOCK:
+        if len(_CACHE) >= _CACHE_MAX:
+            _CACHE.clear()
+        _CACHE[key] = copy.deepcopy(rep)
+    return rep
+
+
+def warm_cache(db: Session) -> None:
+    """Build the reports the Analytics page shows first: every finished run, and the two latest runs compared."""
+    runs = db.scalars(select(JudgeRun).where(JudgeRun.done_calls > 0).order_by(JudgeRun.id.desc())).all()
+    for run in runs:
+        for task in TASK_TYPES:
+            build_task_report(db, task, run)
+    if len(runs) >= 2:
+        compare_runs(db, runs[0], runs[1])
+
+
+def _build_task_report(db: Session, task_type: str, run: JudgeRun | None,
+                       item_ids: set[int] | None = None, kappa_cis: bool = False) -> TaskReport:
     rubric = db.scalar(select(Rubric).where(Rubric.task_type == task_type, Rubric.is_active))
     labels = list(range(rubric.scale_min, rubric.scale_max + 1)) if rubric else [1, 2, 3, 4, 5]
     rows = load_rows(db, task_type, run.id if run else None, rubric.id if rubric else None)

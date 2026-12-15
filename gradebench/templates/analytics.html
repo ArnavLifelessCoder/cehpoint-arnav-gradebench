@@ -22,6 +22,7 @@
 
 <p class="small muted">Scores are ordinal, so kappa is quadratic weighted. The judge "can replace humans" on a task when the upper end of the 95% CI of (human-human kappa minus judge-human kappa) is below {{ thresholds.gap }}, the judge gives the same score on every call for at least {{ (thresholds.stability * 100) | int }}% of items, and no bias check is significant (p &lt; {{ thresholds.alpha }} after Holm correction).</p>
 
+{% macro probe_cell(pr) %}{% if pr.name == "Self-preference" and (pr.n < thresholds.probe_group or pr.n_other < thresholds.probe_group) %}<span class="self-pref">Not tested: {% if not pr.family %}the judge's model family is not known.{% elif pr.n == 0 %}no answers in this data were written by the {{ pr.family }} family.{% else %}{{ pr.n }} answer{{ "s" if pr.n != 1 }} from the {{ pr.family }} family and {{ pr.n_other }} from others; it needs at least {{ thresholds.probe_group }} on each side.{% endif %}</span>{% else %}{{ pr.effect | fmt }}, {{ pr.p_holm | fmt(3) }}{% if pr.name == "Self-preference" %}<br><span class="small muted">{{ pr.family }}; {{ pr.n }} / {{ pr.n_other }}</span>{% endif %}{% endif %}{% endmacro %}
 {% macro pct(x) %}{{ (x * 100) | round(0) | int ~ "%" if x == x else "n/a" }}{% endmacro %}
 {% if comparison %}
 <div class="panel">
@@ -43,8 +44,8 @@
     <tr><td>Position flips</td><td class="num">{{ pct(a.position_flip_rate) }}</td><td class="num">{{ pct(b.position_flip_rate) }}</td></tr>
     {% for pa in a.probes %}{% set pb = b.probes[loop.index0] %}
     <tr><td>{{ pa.name }} bias: effect, p (Holm){% if pa.name == "Self-preference" %}<br><span class="small muted">family; own / other answers</span>{% endif %}</td>
-        <td class="num">{{ pa.effect | fmt }}, {{ pa.p_holm | fmt(3) }}{% if pa.name == "Self-preference" %}<br><span class="small muted">{{ pa.family }}; {{ pa.n }} / {{ pa.n_other }}</span>{% endif %}</td>
-        <td class="num">{{ pb.effect | fmt }}, {{ pb.p_holm | fmt(3) }}{% if pb.name == "Self-preference" %}<br><span class="small muted">{{ pb.family }}; {{ pb.n }} / {{ pb.n_other }}</span>{% endif %}</td></tr>
+        <td class="num">{{ probe_cell(pa) }}</td>
+        <td class="num">{{ probe_cell(pb) }}</td></tr>
     {% endfor %}
     <tr><td>Verdict on these items</td><td class="num">{{ a.verdict }}</td><td class="num">{{ b.verdict }}</td></tr>
   </table>
