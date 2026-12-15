@@ -1,0 +1,30 @@
+# Render blueprint for the live demo of GradeBench (deploy branch only).
+# It runs the app as plain Python, without Docker, on Render's free plan.
+# The study data in deploy_data/ is a snapshot: every restart or redeploy
+# starts again from it, so changes made on the live site do not last.
+services:
+  - type: web
+    name: gradebench
+    runtime: python
+    plan: free
+    branch: deploy
+    autoDeploy: false
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m gradebench serve --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: GRADEBENCH_DATA_DIR
+        value: deploy_data
+      - key: LOAD_SAMPLE_DATA
+        value: "false"
+      - key: SECRET_KEY
+        generateValue: true
+      # Filled in by hand on Render when the blueprint is created.
+      - key: JUDGE_BASE_URL
+        sync: false
+      - key: JUDGE_MODEL
+        sync: false
+      - key: JUDGE_API_KEY
+        sync: false
