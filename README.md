@@ -6,6 +6,8 @@ It ships with 300 items (100 law questions, 100 tax questions, 100 customer supp
 
 > **Status: feature complete.** Every flow works end to end and is covered by tests. The study report fills in as real human grades and judge runs come in; see [CHANGELOG.md](CHANGELOG.md).
 
+**Live demo:** https://cehpoint-arnav-gradebench.onrender.com runs the real study (300 items, 600 human grades, the judge runs). The login is shared with reviewers directly. It runs on a free plan, so the first visit after a quiet spell takes about a minute to wake up, and every restart goes back to the study snapshot. The setup is on the `deploy` branch (`render.yaml` and `deploy_data/`).
+
 ## Install
 
 ### With Docker (recommended)

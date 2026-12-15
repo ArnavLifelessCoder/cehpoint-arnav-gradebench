@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Changed
+- README links the live demo, which runs the real study from the `deploy` branch.
 - `docs/demo_script.md` rewritten for 1.0.0, with recording and editing instructions.
 
 ## 1.0.0 (2026-12-14): first full release
